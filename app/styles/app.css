@@ -15125,6 +15125,338 @@ html.header-primary-hidden
   width: 100%;
 }
 
+/* /showroom hero: black copy panel left, the Street View tour bleeding to
+   the right edge, a white strip of visit facts underneath. Anton (loaded by
+   routes/showroom.tsx) is for the headline only. */
+/* Same width and side padding as the page's other sections (.section-inner),
+   so the hero lines up with "Hours and directions" below on every screen. */
+.showroom-hero {
+  margin: 0 auto clamp(1rem, 3vw, 2rem);
+  max-width: var(--content-max-width);
+  /* No top padding: flush under the header (a generic section rule would
+     otherwise add 16px of white above it). */
+  padding: 0 var(--section-pad);
+}
+
+.showroom-hero-grid {
+  background: #0b0b0b;
+  color: #fff;
+  display: grid;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  min-height: clamp(30rem, 72vh, 44rem);
+}
+
+.showroom-hero-copy {
+  align-self: center;
+  padding: clamp(2.5rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.showroom-title {
+  font-family: 'Anton', 'Arial Narrow', Impact, sans-serif;
+  font-size: clamp(2.8rem, 6vw, 5.25rem);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  line-height: 0.95;
+  margin: 0;
+  /* body's break-word would split "DOWNTOWN" mid-word in a narrow column. */
+  overflow-wrap: normal;
+  text-transform: uppercase;
+}
+
+.showroom-lede {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: clamp(0.98rem, 1.3vw, 1.08rem);
+  line-height: 1.6;
+  margin: 1.5rem 0 0;
+  max-width: 30rem;
+}
+
+.showroom-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.showroom-btn {
+  align-items: center;
+  /* Transparent base: a <button> otherwise gets the UA's light grey fill,
+     which hid the ghost button's white text. Variants set their own. */
+  background: transparent;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 1.4rem;
+  text-decoration: none;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
+}
+
+.showroom-btn--gold {
+  background: var(--color-gold);
+  border-color: var(--color-gold);
+  color: #0b0b0b;
+}
+
+.showroom-btn--gold:hover {
+  background: #e0bf4e;
+  border-color: #e0bf4e;
+}
+
+.showroom-btn--ghost {
+  border-color: #fff;
+  color: #fff;
+}
+
+.showroom-btn--ghost:hover {
+  background: #fff;
+  color: #0b0b0b;
+  text-decoration: none;
+}
+
+.showroom-btn:focus-visible,
+.showroom-strip a:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+.showroom-tour {
+  background: #1a1a1a;
+  min-height: 22rem;
+  overflow: hidden;
+  position: relative;
+}
+
+/* The embed is cross-origin, so Google's place card ("Gold Custom Los
+   Angeles… View on Google Maps") can't be styled away. Instead the iframe
+   is drawn 80px taller and shifted up by that much, so the frame crops the
+   card off the top. The bottom edge (Google logo, Terms) stays visible. */
+.showroom-tour iframe {
+  border: 0;
+  display: block;
+  height: calc(100% + 80px);
+  left: 0;
+  position: absolute;
+  top: -80px;
+  width: 100%;
+}
+
+.showroom-tour-label {
+  align-items: center;
+  background: #fff;
+  bottom: 1.25rem;
+  color: #0b0b0b;
+  display: inline-flex;
+  font-size: 0.82rem;
+  font-weight: 700;
+  gap: 0.65rem;
+  left: 1.25rem;
+  padding: 0.4rem 0.9rem 0.4rem 0.4rem;
+  pointer-events: none;
+  position: absolute;
+}
+
+.showroom-tour-icon {
+  background: #0b0b0b;
+  color: #fff;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  padding: 0.45rem 0.5rem;
+}
+
+.showroom-strip {
+  background: #fff;
+  border: 1px solid var(--svc-rule);
+  border-top: 0;
+  color: #0b0b0b;
+  display: grid;
+  font-size: 0.85rem;
+  font-weight: 600;
+  gap: 0.75rem 1.5rem;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  list-style: none;
+  margin: 0;
+  padding: 1rem clamp(1.25rem, 3vw, 2rem);
+}
+
+.showroom-strip a {
+  color: inherit;
+}
+
+.showroom-strip a:hover {
+  color: var(--color-gold-deep);
+}
+
+@media (max-width: 60em) {
+  /* Phones and tablets: the hero runs edge to edge, flush under the header
+     (a generic section rule otherwise adds 16px of white above it). */
+  .showroom-hero {
+    padding: 0;
+  }
+
+  .showroom-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .showroom-hero-copy {
+    padding: 2.25rem var(--section-pad);
+  }
+
+  .showroom-strip {
+    border-inline: 0;
+    padding-inline: var(--section-pad);
+  }
+
+  /* Square, not tall: a swipe inside the tour pans it instead of scrolling
+     the page, so leave the page room to scroll past. */
+  .showroom-tour {
+    aspect-ratio: 1 / 1;
+    min-height: 0;
+  }
+
+  .showroom-tour-label {
+    bottom: 0.85rem;
+    font-size: 0.74rem;
+    left: 0.85rem;
+  }
+
+  .showroom-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Phones: the strip only repeats what the hero already says. */
+@media (max-width: 47.99em) {
+  .showroom-strip {
+    display: none;
+  }
+}
+
+@media (max-width: 30em) {
+  .showroom-btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* /showroom "Meet Mr. 10K": portrait left, copy right; reuses the hero's
+   Anton headline and .showroom-btn. */
+/* A soft grey band; a small fixed portrait with the copy beside it, the
+   pair centred on desktop (a 5fr/7fr split blew the portrait up to most of a
+   wide screen). Phones stack to one full-width column, so it reads left. */
+.showroom-jeweler {
+  align-items: center;
+  background: #f3f3f1;
+  display: grid;
+  gap: clamp(1.75rem, 4vw, 3.25rem);
+  grid-template-columns: minmax(0, 17.5rem) minmax(0, 34rem);
+  justify-content: center;
+  padding-block: clamp(3rem, 6vw, 4.5rem);
+}
+
+.showroom-jeweler-copy:only-child {
+  grid-column: 1 / -1;
+  max-width: 44rem;
+}
+
+.showroom-jeweler-media {
+  aspect-ratio: 4 / 5;
+  background: #ebebeb;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+/* Pinned to the frame so the 4/5 box alone sets the size; the img's own
+   width/height attributes can't stretch it. */
+.showroom-jeweler-media img {
+  display: block;
+  height: 100%;
+  inset: 0;
+  max-width: none;
+  object-fit: cover;
+  position: absolute;
+  object-position: 65% top;
+  width: 100%;
+}
+
+.showroom-jeweler-kicker {
+  color: var(--color-gold-deep);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  margin: 0 0 1rem;
+  text-transform: uppercase;
+}
+
+.showroom-jeweler-title {
+  font-family: 'Anton', 'Arial Narrow', Impact, sans-serif;
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  font-weight: 400;
+  line-height: 1;
+  margin: 0 0 1.25rem;
+  overflow-wrap: normal;
+  text-transform: uppercase;
+}
+
+.showroom-jeweler-copy p:not(.showroom-jeweler-kicker) {
+  font-size: clamp(1rem, 1.3vw, 1.1rem);
+  line-height: 1.65;
+  margin: 0 0 1rem;
+  max-width: 38rem;
+}
+
+.showroom-jeweler-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.showroom-btn--ink {
+  background: #0b0b0b;
+  border-color: #0b0b0b;
+  color: #fff;
+}
+
+.showroom-btn--ink:hover {
+  background: #2a2a2a;
+  border-color: #2a2a2a;
+  color: #fff;
+  text-decoration: none;
+}
+
+.showroom-btn--outline {
+  border-color: #0b0b0b;
+  color: #0b0b0b;
+}
+
+.showroom-btn--outline:hover {
+  background: #0b0b0b;
+  color: #fff;
+  text-decoration: none;
+}
+
+@media (max-width: 60em) {
+  .showroom-jeweler {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Phones: full column width, inside the section's side padding. */
+  .showroom-jeweler-media {
+    width: 100%;
+  }
+}
+
 .svc-map-caption {
   font-size: 0.74rem;
   font-weight: 700;

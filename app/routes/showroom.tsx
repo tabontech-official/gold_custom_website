@@ -1,10 +1,17 @@
+import {useRef} from 'react';
 import {Link} from 'react-router';
-import {Image} from '@shopify/hydrogen';
-import {Breadcrumb} from '~/components/Breadcrumb';
-import {cdnLoader} from '~/lib/cdnImage';
 import type {Route} from './+types/showroom';
 import {AppointmentModal} from '~/components/AppointmentModal';
 import {PHONE, SITE, absoluteUrl, pageSeo, rootDataFrom, siteOrigin} from '~/lib/seo';
+
+/* Condensed display face for the hero headline only. */
+export const links: Route.LinksFunction = () => [
+  {rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous'},
+  {
+    rel: 'stylesheet',
+    href: 'https://fonts.googleapis.com/css2?family=Anton&display=swap',
+  },
+];
 
 export const meta: Route.MetaFunction = ({matches}) =>
   pageSeo({
@@ -14,14 +21,24 @@ export const meta: Route.MetaFunction = ({matches}) =>
     url: absoluteUrl(siteOrigin(rootDataFrom(matches)), '/showroom'),
   });
 
-/* Hero photograph, from the store's Shopify Files. Dimensions are the
-   original's — Hydrogen's <Image> needs them to reserve the box and to
-   build the srcSet, and the CDN serves the resized copies. */
-const HERO_IMAGE = {
-  url: 'https://cdn.shopify.com/s/files/1/0806/9568/9464/files/gold-custom-showroom-hill-street-la_webp.png?v=1783323755',
-  width: 1264,
-  height: 848,
-  altText: 'The Gold Custom showroom on Hill Street, downtown Los Angeles',
+const DIRECTIONS_URL = 'https://maps.app.goo.gl/252CwsjSZfhSae4B6';
+const TOUR_URL =
+  'https://www.google.com/maps/embed?pb=!4v1795779170360!6m8!1m7!1sCAoSHENJQUJJaEJYbzNpQ0Nsdld5NTVEUTYzeTdHRUM.!2m2!1d34.04772768137797!2d-118.2526079191636!3f140!4f4.212907604223233!5f0.7820865974627469';
+
+const INSTAGRAM_URL = 'https://www.instagram.com/goldcustom_la';
+
+/* Portrait for "Meet Mr. 10K" — a Shopify Files URL plus its real size.
+   null hides the photo and the copy takes the full width. */
+const JEWELER_IMAGE: {
+  url: string;
+  width: number;
+  height: number;
+  alt: string;
+} | null = {
+  url: '/mr-10k-jeweler.jpg',
+  width: 900,
+  height: 1152,
+  alt: 'Mr. 10K in the Gold Custom showroom on Hill Street',
 };
 
 /* These must stay in step with `openingHoursSpecification` in app/lib/seo.ts —
@@ -59,58 +76,86 @@ const EXPECT = [
 ];
 
 export default function Showroom() {
+  const tourRef = useRef<HTMLDivElement>(null);
+
+  /* "Visit in 360°": the tour full screen where the browser allows it
+     (iPhone Safari has no element fullscreen), otherwise scroll to it. */
+  const openTour = () => {
+    const tour = tourRef.current;
+    if (!tour) return;
+    if (tour.requestFullscreen) {
+      tour.requestFullscreen().catch(() =>
+        tour.scrollIntoView({behavior: 'smooth', block: 'center'}),
+      );
+    } else {
+      tour.scrollIntoView({behavior: 'smooth', block: 'center'});
+    }
+  };
+
   return (
     <main className="svc-page">
-      <div className="section-inner svc-crumb">
-        <Breadcrumb items={[{label: 'Home', to: '/'}, {label: 'Showroom'}]} />
-      </div>
-      <section className="svc-hero">
-        <div className="section-inner svc-hero-inner">
-          <div className="svc-hero-content">
-            <p className="svc-kicker">Showroom · Jewelry District</p>
-            <h1>See it in person.</h1>
-            <p className="svc-hero-lede">
-              Suite 660, six floors above Hill Street in downtown Los Angeles.
-              Walk in during business hours, or book the room to yourself.
+      {/* Hero: dark copy panel left, the Google Street View tour bleeding to
+          the right edge, a strip of visit facts underneath. */}
+      <section className="showroom-hero" aria-labelledby="showroom-title">
+        <div className="showroom-hero-grid">
+          <div className="showroom-hero-copy">
+            <h1 id="showroom-title" className="showroom-title">
+              Real gold.
+              <br />
+              In person.
+              <br />
+              Downtown LA.
+            </h1>
+            <p className="showroom-lede">
+              Walk the showroom from here, then come try it on. Six floors above
+              Hill Street, walk in during business hours or book the room to
+              yourself.
             </p>
-            <div className="svc-actions">
+            <div className="showroom-actions">
               <AppointmentModal
                 triggerLabel="Book a private appointment"
-                triggerClassName="btn btn-primary svc-cta"
+                triggerClassName="showroom-btn showroom-btn--gold"
               />
-              <a
-                className="btn svc-cta svc-cta-ghost"
-                href="https://maps.app.goo.gl/252CwsjSZfhSae4B6"
-                target="_blank"
-                rel="noreferrer"
+              <button
+                type="button"
+                className="showroom-btn showroom-btn--ghost"
+                onClick={openTour}
               >
-                Get directions
-              </a>
+                Visit in 360°
+              </button>
             </div>
-            <ul className="svc-facts">
-              <li>
-                <strong>550 S Hill St #660</strong>
-                <span>Los Angeles, CA 90013</span>
-              </li>
-              <li>
-                <strong>Mon–Sat, 12–5</strong>
-                <span>Walk-ins welcome</span>
-              </li>
-              <li>
-                <strong>Private room</strong>
-                <span>Available by appointment</span>
-              </li>
-            </ul>
           </div>
 
-          <div className="svc-hero-media">
-            <Image
-              loader={cdnLoader}
-              data={HERO_IMAGE}
-              sizes="(min-width: 60em) 50vw, 100vw"
+          {/* The label sits over the tour with pointer-events: none, so drag
+              and the walk arrows still reach it. */}
+          <div className="showroom-tour" id="showroom-tour" ref={tourRef}>
+            <iframe
+              title="3D walkthrough of the Gold Custom showroom"
+              src={TOUR_URL}
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
             />
+            <span className="showroom-tour-label" aria-hidden="true">
+              <span className="showroom-tour-icon">360°</span>
+              Drag to walk through the showroom
+            </span>
           </div>
         </div>
+
+        <ul className="showroom-strip">
+          <li>550 S Hill St #660, Los Angeles</li>
+          <li>Mon–Sat 12–5 · Walk-ins welcome</li>
+          <li>Financing and layaway</li>
+          <li>
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noreferrer"
+            >
+              @goldcustom_la on Instagram
+            </a>
+          </li>
+        </ul>
       </section>
 
       <section className="section-inner svc-section">
@@ -154,11 +199,58 @@ export default function Showroom() {
             />
             <a
               className="svc-map-caption"
-              href="https://maps.app.goo.gl/252CwsjSZfhSae4B6"
+              href={DIRECTIONS_URL}
               target="_blank"
               rel="noreferrer"
             >
               Open in Google Maps <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section
+        className="section-inner svc-section showroom-jeweler"
+        aria-labelledby="jeweler-title"
+      >
+        {JEWELER_IMAGE && (
+          <div className="showroom-jeweler-media">
+            <img
+              src={JEWELER_IMAGE.url}
+              width={JEWELER_IMAGE.width}
+              height={JEWELER_IMAGE.height}
+              alt={JEWELER_IMAGE.alt}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        )}
+        <div className="showroom-jeweler-copy">
+          <p className="showroom-jeweler-kicker">The jeweler</p>
+          <h2 id="jeweler-title" className="showroom-jeweler-title">
+            Meet Mr. 10K
+          </h2>
+          <p>
+            The person you see on Instagram is the person behind the counter.
+            Every piece is real solid gold, with the karat stated on every
+            piece, and you can hold it in your hand at the Hill Street showroom
+            before you buy.
+          </p>
+          <p>
+            Want something that does not exist yet? Send a photo or an idea and
+            get a price on a custom piece.
+          </p>
+          <div className="showroom-jeweler-actions">
+            <Link className="showroom-btn showroom-btn--ink" to="/custom-jewelry">
+              Start a custom piece
+            </Link>
+            <a
+              className="showroom-btn showroom-btn--outline"
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noreferrer"
+            >
+              DM @goldcustom_la
             </a>
           </div>
         </div>
