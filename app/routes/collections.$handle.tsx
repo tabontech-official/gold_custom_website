@@ -497,6 +497,41 @@ function groupForGrid<T extends {groupName?: {value?: string | null} | null}>(
   return ungrouped ? products : groupProducts(products);
 }
 
+/** The two metals every top showing ring is sold in, in display order. */
+const TOP_METALS = ['yellow gold', 'white gold'];
+
+/**
+ * Every top showing ring is sold in yellow and white gold, but each card
+ * showed the product's single featured photo, so the head of the page read as
+ * one metal at a time. The cards alternate instead: yellow, white, yellow…
+ * `cardMetal` is what the grid passes on as the card's metal (ProductItem then
+ * shows, links and plays that variant's media), unless the shopper has
+ * picked a Metal filter, which always wins.
+ *
+ * The plain grid query has no per-variant media, so the top cards on the page
+ * are re-read with the filtered grid's card query (loadCards): one cached
+ * query of at most a few dozen ids.
+ */
+async function alternateTopMetals<T extends {id: string; tags?: string[] | null}>(
+  storefront: Route.LoaderArgs['context']['storefront'],
+  nodes: T[],
+): Promise<T[]> {
+  const topIds = nodes.filter(isTopPiece).map((node) => node.id);
+  if (!topIds.length) return nodes;
+  const cards = new Map<string, any>(
+    (await loadCards(storefront, topIds).catch(() => [])).map((card: any) => [
+      card.id,
+      card,
+    ]),
+  );
+  let position = 0;
+  return nodes.map((node) => {
+    const card = cards.get(node.id);
+    if (!card) return node;
+    return {...card, cardMetal: TOP_METALS[position++ % TOP_METALS.length]};
+  });
+}
+
 /** Shown first on the engagement pages. Matches Shopify's tag exactly. */
 const TOP_TAG = 'Top showing rings';
 
@@ -601,6 +636,7 @@ async function loadCollectionProducts(
   const hasMore = nodes.length > count;
   const groupedAway = raw.length - nodes.length;
   nodes = nodes.slice(0, count);
+  if (allPieces) nodes = await alternateTopMetals(storefront, nodes);
 
   return {
     ...collection,
@@ -1102,7 +1138,12 @@ export default function Collection() {
                             key={product.id}
                             product={product}
                             collectionHandle={collection.handle}
-                            selectedMetals={selectedMetals}
+                            selectedMetals={
+                              selectedMetals.length ||
+                              !(product as {cardMetal?: string}).cardMetal
+                                ? selectedMetals
+                                : [(product as {cardMetal?: string}).cardMetal!]
+                            }
                             selectedKarats={selectedKarats}
                             loading={index < DEFAULT_COLUMNS ? 'eager' : 'lazy'}
                           />

@@ -331,6 +331,8 @@ export const PRODUCT_ITEM_FRAGMENT = `#graphql
     # ExternalVideo is the YouTube embed most products use.
     cardVideo: media(first: 5) {
       nodes {
+        # Metal tag (t4optionN_M), matched to the card photo.
+        alt
         ... on Video {
           sources {
             url

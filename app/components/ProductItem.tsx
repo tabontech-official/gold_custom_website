@@ -78,7 +78,7 @@ export function ProductItem({
     pricing?.price.amount,
     pricing?.compareAtPrice?.amount,
   );
-  const video = cardVideoSource(product);
+  const video = cardVideoSource(product, image);
   /** Drives CardVideo: a mouse resting on the card, or a long press. */
   const [previewing, setPreviewing] = useState(false);
   const cardRef = useRef<HTMLElement>(null);
@@ -320,8 +320,30 @@ type CardVideoSource =
  * cards render at most ~400px). Most products only have a YouTube video
  * (ExternalVideo), which plays through the YouTube embed instead.
  */
-function cardVideoSource(product: any): CardVideoSource | undefined {
-  const nodes: any[] = product?.cardVideo?.nodes ?? [];
+function cardVideoSource(
+  product: any,
+  image: {url?: string; altText?: string | null} | null | undefined,
+): CardVideoSource | undefined {
+  // A product sold in two metals carries one video per metal, tagged like
+  // its photos (t4optionN_M in the alt text). Only a video for the metal the
+  // card is showing, or an untagged one, may play over it: taking simply the
+  // first video put a yellow gold ring's video over a white gold photo. With
+  // no fitting video the card keeps its photo.
+  const shownTag = mediaOptionTag(
+    (product?.media?.nodes ?? []).find(
+      (item: any) => item?.image?.url && item.image.url === image?.url,
+    )?.alt ?? image?.altText,
+  );
+  const nodes: any[] = (product?.cardVideo?.nodes ?? []).filter(
+    (node: any) => {
+      const tag = mediaOptionTag(node?.alt);
+      return (
+        !tag ||
+        (tag.optionIndex === shownTag?.optionIndex &&
+          tag.valueIndex === shownTag?.valueIndex)
+      );
+    },
+  );
   const mp4s = (
     (nodes.find((node) => node?.sources?.length)?.sources ?? []) as any[]
   )

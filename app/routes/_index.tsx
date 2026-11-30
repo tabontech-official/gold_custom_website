@@ -1153,6 +1153,8 @@ const FEATURED_COLLECTION_QUERY = `#graphql
         # Hover video — see CardVideo in ProductItem.tsx.
         cardVideo: media(first: 5) {
           nodes {
+            # Metal tag (t4optionN_M), matched to the card photo.
+            alt
             ... on Video {
               sources {
                 url
@@ -1339,6 +1341,8 @@ const RECOMMENDED_PRODUCTS_QUERY = `#graphql
     # Hover video — see CardVideo in ProductItem.tsx.
     cardVideo: media(first: 5) {
       nodes {
+        # Metal tag (t4optionN_M), matched to the card photo.
+        alt
         ... on Video {
           sources {
             url
@@ -1513,6 +1517,8 @@ const BEST_SELLING_PRODUCTS_QUERY = `#graphql
     # Hover video — see CardVideo in ProductItem.tsx.
     cardVideo: media(first: 5) {
       nodes {
+        # Metal tag (t4optionN_M), matched to the card photo.
+        alt
         ... on Video {
           sources {
             url
@@ -1596,6 +1602,8 @@ const NEW_ARRIVALS_BY_GENDER_QUERY = `#graphql
     # Hover video — see CardVideo in ProductItem.tsx.
     cardVideo: media(first: 5) {
       nodes {
+        # Metal tag (t4optionN_M), matched to the card photo.
+        alt
         ... on Video {
           sources {
             url
