@@ -9105,12 +9105,12 @@ html.header-primary-hidden
  * Every mark ends at the same height, and the row fills its container at any
  * width. Each item grows by its mark's aspect ratio (see FINANCING_PARTNERS),
  * so width-over-aspect — the rendered height — comes out identical for all
- * four, and scales with the column instead of being pinned.
+ * of them, and scales with the column instead of being pinned.
  *
  * Not `justify-content: space-between` with fixed-size logos: in a wide
  * container that leaves the marks small and pushes every spare pixel into the
- * gaps. Not equal columns either — a 4.5:1 mark like synchrony would render
- * half the height of a squarer one like acima.
+ * gaps. Not equal columns either — a wide mark like progressive would render
+ * shorter than a squarer one like acima.
  *
  * `max-width` is the only ceiling, so a very wide product column gives a
  * centred strip rather than absurdly large logos.
@@ -9119,7 +9119,7 @@ html.header-primary-hidden
   display: flex;
   align-items: center;
   /* The weights make width the only size control (see FINANCING_PARTNERS), so
-     capping the row is what scales all four marks down together — roughly half
+     capping the row is what scales the marks down together — roughly half
      the previous height — while keeping them at equal optical weight. Left
      aligned, not centred: it hangs off the same edge as everything else in the
      column instead of floating as its own centred block. */
@@ -9131,9 +9131,11 @@ html.header-primary-hidden
      the left edge. */
   margin: 0 auto;
   /* Width is the only size control here (the weights turn it into height), so
-     this cap is what scales all four marks. Full colour, readable size — a
-     lender mark nobody can read is worth nothing as reassurance. */
-  max-width: 28rem;
+     this cap is what scales every mark. Full colour, readable size — a
+     lender mark nobody can read is worth nothing as reassurance. Sized for
+     three marks at ~35px tall; adding or dropping a lender changes the sum of
+     the weights, so revisit this with it. */
+  max-width: 18rem;
   padding: 0;
 }
 
@@ -9164,12 +9166,9 @@ html.header-primary-hidden
     padding: 0.85rem 0.9rem 0.95rem;
   }
 
-  /* Phone columns are already narrow, so the row runs full width here and the
-     gap does the shrinking — the desktop cap would leave the marks
-     hairline-thin on a 360px screen. */
+  /* Wider gap on phones; the desktop cap still holds the marks at ~35px. */
   .product-financing-list {
     gap: clamp(1.1rem, 6vw, 1.75rem);
-    max-width: 100%;
   }
 
   .product-financing-label {

@@ -13,7 +13,7 @@ import {SITE, absoluteUrl, pageSeo, rootDataFrom, siteOrigin} from '~/lib/seo';
 export const meta: Route.MetaFunction = ({matches}) =>
   pageSeo({
     title: 'Financing & Payment Plans',
-    description: `Split your purchase into monthly installments with ${SITE.name}. Apply with Acima, Progressive Leasing, Synchrony or American First Finance.`,
+    description: `Split your purchase into monthly installments with ${SITE.name}. Apply with Acima, Progressive Leasing or American First Finance.`,
     url: absoluteUrl(siteOrigin(rootDataFrom(matches)), '/policies/finance'),
   });
 
@@ -53,14 +53,6 @@ export default function Finance() {
               Progressive Leasing
             </FinancingLink>{' '}
             — lease-to-own financing. Not available in all states.
-          </li>
-          <li>
-            <FinancingLink
-              partner={{name: 'Synchrony', href: FINANCE_LINKS.synchrony}}
-            >
-              Synchrony
-            </FinancingLink>{' '}
-            — flexible retail financing programs.
           </li>
           <li>
             <FinancingLink

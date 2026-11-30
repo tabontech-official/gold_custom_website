@@ -39,6 +39,10 @@ export default async function handleRequest(
       // injects via createElement and which therefore carries no nonce.
       'https://www.googletagmanager.com',
       'https://connect.facebook.net',
+      // Jeweler Studio design widget (/custom-jewelry) and the Cloudflare
+      // Turnstile bot check it loads before submitting a design.
+      'https://embed.jewelerstudio.ai',
+      'https://challenges.cloudflare.com',
     ],
     // Allow embedded product videos (YouTube / Vimeo) and hosted Shopify video.
     frameSrc: [
@@ -58,6 +62,8 @@ export default async function handleRequest(
       // fbevents.js opens a hidden facebook.com iframe as a cookie bridge for
       // ad attribution matching.
       'https://www.facebook.com',
+      // Turnstile renders its challenge in a Cloudflare iframe.
+      'https://challenges.cloudflare.com',
     ],
     // Hosted product videos are served from the store's primary domain
     // (checkout.goldcustom.com/cdn/shop/videos/...), not cdn.shopify.com.
@@ -108,6 +114,11 @@ export default async function handleRequest(
       // Google Ads remarketing beacon (ga-audiences) fires at the visitor's
       // own regional Google domain, not google.com.
       'https://www.google.com.pk',
+      // Jeweler Studio: gem/metal swatches and design renders live in
+      // Cloudflare R2 public buckets (pub-<id>.r2.dev, one per asset set);
+      // vumbnail serves Vimeo thumbnails in its how-to videos.
+      'https://*.r2.dev',
+      'https://vumbnail.com',
       'data:',
     ],
     // Google Fonts (stylesheet + font files).
@@ -172,6 +183,11 @@ export default async function handleRequest(
       // Meta pixel: the bundle, and the /tr endpoint it posts events to.
       'https://connect.facebook.net',
       'https://www.facebook.com',
+      // Jeweler Studio widget API, its admin host (phone-upload handoff) and
+      // Turnstile.
+      'https://jeweler-studio-backend-prod.onrender.com',
+      'https://app.jewelerstudio.ai',
+      'https://challenges.cloudflare.com',
     ],
   });
 

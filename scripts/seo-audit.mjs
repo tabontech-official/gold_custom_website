@@ -235,14 +235,13 @@ section('financing page');
   for (const host of [
     'apply.acima.com',
     'approve.me',
-    'synchrony.com/mmc',
     'americanfirstfinance.com',
   ]) {
     check(`links ${host}`, body.includes(host));
   }
   check(
     'lender links are rel=nofollow',
-    (body.match(/rel="noopener noreferrer nofollow"/g) ?? []).length >= 4,
+    (body.match(/rel="noopener noreferrer nofollow"/g) ?? []).length >= 3,
   );
 }
 

@@ -1,0 +1,31 @@
+/* /custom-jewelry reuses the /showroom hero (.showroom-*) and the shared
+   .svc-* sections. The only addition: a photo in the slot where the showroom
+   has its 360° tour, sized the same way. */
+.custom-hero-media {
+  background: #1a1a1a;
+  min-height: 22rem;
+  overflow: hidden;
+  position: relative;
+}
+
+.custom-hero-media img {
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  position: absolute;
+  width: 100%;
+}
+
+/* The request form opened from the closing band. The scroll margin keeps
+   its top clear of the sticky header when the page scrolls to it. */
+.custom-request-form {
+  padding-top: clamp(2rem, 4vw, 3rem);
+  scroll-margin-top: 6rem;
+}
+
+@media (max-width: 60em) {
+  .custom-hero-media {
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+  }
+}

@@ -1419,12 +1419,12 @@ const SHOPIFY_FILES = 'https://cdn.shopify.com/s/files/1/0806/9568/9464/files';
  * Every file is 200x102, but the mark inside is letterboxed vertically by a
  * different amount. Measured ink bounding boxes:
  *
- *   acima 200x90 · american 193x94 · progressive 200x75 · synchrony 200x44
+ *   acima 200x90 · american 193x94 · progressive 200x75
  *
  * That letterboxing is the whole problem. Left uncropped in a row of equal
  * cells, each logo fills the cell width and its height falls out of its own
- * aspect ratio — so synchrony's 4.5:1 mark renders about 19px tall next to
- * acima's 39px, and the row looks broken rather than set.
+ * aspect ratio — so progressive's wide mark renders shorter than acima's,
+ * and the row looks broken rather than set.
  *
  * So each file is cropped to its own mark, and the row is then sized by height
  * instead of width (see .product-financing-list): equal height, natural
@@ -1437,7 +1437,7 @@ const SHOPIFY_FILES = 'https://cdn.shopify.com/s/files/1/0806/9568/9464/files';
  * for more. For the same reason there is no 2x retina variant to request:
  * 200x102 is all these files have.
  *
- * Note there is no horizontal margin to reclaim either — three of the four run
+ * Note there is no horizontal margin to reclaim either — the marks run
  * edge to edge — so scaling a logo past its box only collides its neighbour.
  */
 const LOGO_INK_PAD = 4;
@@ -1463,8 +1463,7 @@ function financingLogo(file: string, ink: number) {
 /**
  * These are Gold Custom's own merchant application links, not the lenders'
  * marketing homepages — each carries a code that attributes the application to
- * this store (Acima `location_guid`, Progressive's `GoldCustomLA` portal,
- * Synchrony's `mmc` merchant code). Sending a customer to the bare homepage
+ * this store (Acima `location_guid`, Progressive's `GoldCustomLA` portal). Sending a customer to the bare homepage
  * instead loses that attribution, so keep the query strings intact.
  *
  * Shared with the /policies/finance page via FINANCE_LINKS.
@@ -1484,11 +1483,6 @@ const FINANCING_PARTNERS = [
     name: 'Progressive Leasing',
     href: FINANCE_LINKS.progressive,
     ...financingLogo('progressive_leasing', 75),
-  },
-  {
-    name: 'Synchrony',
-    href: FINANCE_LINKS.synchrony,
-    ...financingLogo('synchrony', 44),
   },
 ];
 
