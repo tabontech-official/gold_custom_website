@@ -85,6 +85,7 @@ export function ProductItem({
   const pressTimer = useRef<number>();
   /** Set when a long press fired, so the release doesn't open the product. */
   const longPressed = useRef(false);
+  const scrolledDuringPress = useRef(false);
   const cancelPress = () => window.clearTimeout(pressTimer.current);
 
   // A touch-started preview keeps playing after the finger lifts, until the
@@ -125,23 +126,32 @@ export function ProductItem({
       }`}
       // The whole card (photo, title, price) starts the hover video. Touch
       // has no hover, so there a press held past LONG_PRESS_MS starts it.
-      onPointerDown={
+      //
+      // Touch events, not pointer events: once a scroll starts the browser
+      // cancels the pointer, but a finger resting on a card while scrolling is
+      // still "holding" it (the card moves with the finger), so the timer
+      // keeps running through the scroll and only lifting the finger stops it.
+      onTouchStart={
         video
-          ? (e) => {
+          ? () => {
               longPressed.current = false;
-              if (e.pointerType === 'mouse') return;
+              scrolledDuringPress.current = false;
               cancelPress();
               pressTimer.current = window.setTimeout(() => {
                 longPressed.current = true;
-                navigator.vibrate?.(15);
+                // A buzz confirms a still hold; mid-scroll it would just jar.
+                if (!scrolledDuringPress.current) navigator.vibrate?.(15);
                 setPreviewing(true);
               }, LONG_PRESS_MS);
             }
           : undefined
       }
-      // Lifting early is a normal tap; a scroll fires pointercancel.
-      onPointerUp={video ? cancelPress : undefined}
-      onPointerCancel={video ? cancelPress : undefined}
+      onTouchMove={
+        video ? () => (scrolledDuringPress.current = true) : undefined
+      }
+      // Lifting early is a normal tap or a quick flick: no preview.
+      onTouchEnd={video ? cancelPress : undefined}
+      onTouchCancel={video ? cancelPress : undefined}
       onClickCapture={
         video
           ? (e) => {
