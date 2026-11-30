@@ -28,7 +28,7 @@ export function BlackFridayFeature({
           Fine Jewellery Offers <span>2026</span>
         </p>
         <p className="black-friday-feature-description">
-          Up to 50% off selected jewellery.*
+          Up to 50% off selected jewellery.
         </p>
         <div className="black-friday-feature-actions">
           <Link to="/blackfriday#engagement-rings" prefetch="intent">

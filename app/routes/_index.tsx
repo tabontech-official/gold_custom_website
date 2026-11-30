@@ -1136,6 +1136,22 @@ const FEATURED_COLLECTION_QUERY = `#graphql
           width
           height
         }
+        # Hover video — see CardVideo in ProductItem.tsx.
+        cardVideo: media(first: 5) {
+          nodes {
+            ... on Video {
+              sources {
+                url
+                mimeType
+                height
+              }
+            }
+            ... on ExternalVideo {
+              embedUrl
+              host
+            }
+          }
+        }
         # Card badges. Tags drive Karat/Diamond and best-sellers
         # membership drives Best Seller. See cardBadges() in
         # ProductItem.tsx for why only those, and only from here.
@@ -1306,6 +1322,22 @@ const RECOMMENDED_PRODUCTS_QUERY = `#graphql
       width
       height
     }
+    # Hover video — see CardVideo in ProductItem.tsx.
+    cardVideo: media(first: 5) {
+      nodes {
+        ... on Video {
+          sources {
+            url
+            mimeType
+            height
+          }
+        }
+        ... on ExternalVideo {
+          embedUrl
+          host
+        }
+      }
+    }
     # Card badges. Tags drive Karat/Diamond and best-sellers
     # membership drives Best Seller. See cardBadges() in
     # ProductItem.tsx for why only those, and only from here.
@@ -1464,6 +1496,22 @@ const BEST_SELLING_PRODUCTS_QUERY = `#graphql
       width
       height
     }
+    # Hover video — see CardVideo in ProductItem.tsx.
+    cardVideo: media(first: 5) {
+      nodes {
+        ... on Video {
+          sources {
+            url
+            mimeType
+            height
+          }
+        }
+        ... on ExternalVideo {
+          embedUrl
+          host
+        }
+      }
+    }
     # Card badges. Tags drive Karat/Diamond and best-sellers
     # membership drives Best Seller. See cardBadges() in
     # ProductItem.tsx for why only those, and only from here.
@@ -1530,6 +1578,22 @@ const NEW_ARRIVALS_BY_GENDER_QUERY = `#graphql
       altText
       width
       height
+    }
+    # Hover video — see CardVideo in ProductItem.tsx.
+    cardVideo: media(first: 5) {
+      nodes {
+        ... on Video {
+          sources {
+            url
+            mimeType
+            height
+          }
+        }
+        ... on ExternalVideo {
+          embedUrl
+          host
+        }
+      }
     }
     # Card badges. Tags drive Karat/Diamond and best-sellers
     # membership drives Best Seller. See cardBadges() in

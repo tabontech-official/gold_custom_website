@@ -1101,6 +1101,16 @@ export type ProductItemFragment = Pick<
   featuredImage?: StorefrontAPI.Maybe<
     Pick<StorefrontAPI.Image, 'id' | 'altText' | 'url' | 'width' | 'height'>
   >;
+  cardVideo: {
+    nodes: Array<
+      | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+      | {
+          sources: Array<
+            Pick<StorefrontAPI.VideoSource, 'url' | 'mimeType' | 'height'>
+          >;
+        }
+    >;
+  };
   collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
   selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
     Pick<StorefrontAPI.ProductVariant, 'id' | 'availableForSale' | 'sku'> & {
@@ -1235,6 +1245,16 @@ export type FeaturedCollectionFragment = Pick<
             'id' | 'url' | 'altText' | 'width' | 'height'
           >
         >;
+        cardVideo: {
+          nodes: Array<
+            | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+            | {
+                sources: Array<
+                  Pick<StorefrontAPI.VideoSource, 'url' | 'mimeType' | 'height'>
+                >;
+              }
+          >;
+        };
         collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
         selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
           Pick<StorefrontAPI.ProductVariant, 'id' | 'availableForSale'> & {
@@ -1278,6 +1298,19 @@ export type FeaturedCollectionQuery = {
                 'id' | 'url' | 'altText' | 'width' | 'height'
               >
             >;
+            cardVideo: {
+              nodes: Array<
+                | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+                | {
+                    sources: Array<
+                      Pick<
+                        StorefrontAPI.VideoSource,
+                        'url' | 'mimeType' | 'height'
+                      >
+                    >;
+                  }
+              >;
+            };
             collections: {
               nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>;
             };
@@ -1454,6 +1487,16 @@ export type RecommendedProductFragment = Pick<
   featuredImage?: StorefrontAPI.Maybe<
     Pick<StorefrontAPI.Image, 'id' | 'url' | 'altText' | 'width' | 'height'>
   >;
+  cardVideo: {
+    nodes: Array<
+      | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+      | {
+          sources: Array<
+            Pick<StorefrontAPI.VideoSource, 'url' | 'mimeType' | 'height'>
+          >;
+        }
+    >;
+  };
   collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
   selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
     Pick<StorefrontAPI.ProductVariant, 'id' | 'availableForSale'> & {
@@ -1496,6 +1539,19 @@ export type RecommendedProductsQuery = {
               'id' | 'url' | 'altText' | 'width' | 'height'
             >
           >;
+          cardVideo: {
+            nodes: Array<
+              | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+              | {
+                  sources: Array<
+                    Pick<
+                      StorefrontAPI.VideoSource,
+                      'url' | 'mimeType' | 'height'
+                    >
+                  >;
+                }
+            >;
+          };
           collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
           selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
             Pick<StorefrontAPI.ProductVariant, 'id' | 'availableForSale'> & {
@@ -1534,6 +1590,19 @@ export type RecommendedProductsQuery = {
               'id' | 'url' | 'altText' | 'width' | 'height'
             >
           >;
+          cardVideo: {
+            nodes: Array<
+              | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+              | {
+                  sources: Array<
+                    Pick<
+                      StorefrontAPI.VideoSource,
+                      'url' | 'mimeType' | 'height'
+                    >
+                  >;
+                }
+            >;
+          };
           collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
           selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
             Pick<StorefrontAPI.ProductVariant, 'id' | 'availableForSale'> & {
@@ -1572,6 +1641,19 @@ export type RecommendedProductsQuery = {
               'id' | 'url' | 'altText' | 'width' | 'height'
             >
           >;
+          cardVideo: {
+            nodes: Array<
+              | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+              | {
+                  sources: Array<
+                    Pick<
+                      StorefrontAPI.VideoSource,
+                      'url' | 'mimeType' | 'height'
+                    >
+                  >;
+                }
+            >;
+          };
           collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
           selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
             Pick<StorefrontAPI.ProductVariant, 'id' | 'availableForSale'> & {
@@ -1610,6 +1692,19 @@ export type RecommendedProductsQuery = {
               'id' | 'url' | 'altText' | 'width' | 'height'
             >
           >;
+          cardVideo: {
+            nodes: Array<
+              | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+              | {
+                  sources: Array<
+                    Pick<
+                      StorefrontAPI.VideoSource,
+                      'url' | 'mimeType' | 'height'
+                    >
+                  >;
+                }
+            >;
+          };
           collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
           selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
             Pick<StorefrontAPI.ProductVariant, 'id' | 'availableForSale'> & {
@@ -1648,6 +1743,19 @@ export type RecommendedProductsQuery = {
               'id' | 'url' | 'altText' | 'width' | 'height'
             >
           >;
+          cardVideo: {
+            nodes: Array<
+              | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+              | {
+                  sources: Array<
+                    Pick<
+                      StorefrontAPI.VideoSource,
+                      'url' | 'mimeType' | 'height'
+                    >
+                  >;
+                }
+            >;
+          };
           collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
           selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
             Pick<StorefrontAPI.ProductVariant, 'id' | 'availableForSale'> & {
@@ -1686,6 +1794,19 @@ export type RecommendedProductsQuery = {
               'id' | 'url' | 'altText' | 'width' | 'height'
             >
           >;
+          cardVideo: {
+            nodes: Array<
+              | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+              | {
+                  sources: Array<
+                    Pick<
+                      StorefrontAPI.VideoSource,
+                      'url' | 'mimeType' | 'height'
+                    >
+                  >;
+                }
+            >;
+          };
           collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
           selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
             Pick<StorefrontAPI.ProductVariant, 'id' | 'availableForSale'> & {
@@ -1713,6 +1834,16 @@ export type BestSellingProductFragment = Pick<
   featuredImage?: StorefrontAPI.Maybe<
     Pick<StorefrontAPI.Image, 'id' | 'url' | 'altText' | 'width' | 'height'>
   >;
+  cardVideo: {
+    nodes: Array<
+      | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+      | {
+          sources: Array<
+            Pick<StorefrontAPI.VideoSource, 'url' | 'mimeType' | 'height'>
+          >;
+        }
+    >;
+  };
   collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
   selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
     Pick<StorefrontAPI.ProductVariant, 'id' | 'availableForSale'> & {
@@ -1756,6 +1887,19 @@ export type BestSellingProductsQuery = {
                 'id' | 'url' | 'altText' | 'width' | 'height'
               >
             >;
+            cardVideo: {
+              nodes: Array<
+                | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+                | {
+                    sources: Array<
+                      Pick<
+                        StorefrontAPI.VideoSource,
+                        'url' | 'mimeType' | 'height'
+                      >
+                    >;
+                  }
+              >;
+            };
             collections: {
               nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>;
             };
@@ -1786,6 +1930,16 @@ export type GenderArrivalProductFragment = Pick<
   featuredImage?: StorefrontAPI.Maybe<
     Pick<StorefrontAPI.Image, 'id' | 'url' | 'altText' | 'width' | 'height'>
   >;
+  cardVideo: {
+    nodes: Array<
+      | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+      | {
+          sources: Array<
+            Pick<StorefrontAPI.VideoSource, 'url' | 'mimeType' | 'height'>
+          >;
+        }
+    >;
+  };
   collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
   selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
     Pick<StorefrontAPI.ProductVariant, 'id' | 'availableForSale'> & {
@@ -1828,6 +1982,19 @@ export type NewArrivalsByGenderQuery = {
               'id' | 'url' | 'altText' | 'width' | 'height'
             >
           >;
+          cardVideo: {
+            nodes: Array<
+              | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+              | {
+                  sources: Array<
+                    Pick<
+                      StorefrontAPI.VideoSource,
+                      'url' | 'mimeType' | 'height'
+                    >
+                  >;
+                }
+            >;
+          };
           collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
           selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
             Pick<StorefrontAPI.ProductVariant, 'id' | 'availableForSale'> & {
@@ -1866,6 +2033,19 @@ export type NewArrivalsByGenderQuery = {
               'id' | 'url' | 'altText' | 'width' | 'height'
             >
           >;
+          cardVideo: {
+            nodes: Array<
+              | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+              | {
+                  sources: Array<
+                    Pick<
+                      StorefrontAPI.VideoSource,
+                      'url' | 'mimeType' | 'height'
+                    >
+                  >;
+                }
+            >;
+          };
           collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
           selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
             Pick<StorefrontAPI.ProductVariant, 'id' | 'availableForSale'> & {
@@ -2126,6 +2306,16 @@ export type BlackFridayCollectionFragment = Pick<
             'id' | 'altText' | 'url' | 'width' | 'height'
           >
         >;
+        cardVideo: {
+          nodes: Array<
+            | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+            | {
+                sources: Array<
+                  Pick<StorefrontAPI.VideoSource, 'url' | 'mimeType' | 'height'>
+                >;
+              }
+          >;
+        };
         collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
         selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
           Pick<
@@ -2184,6 +2374,19 @@ export type BlackFridayLandingQuery = {
                 'id' | 'altText' | 'url' | 'width' | 'height'
               >
             >;
+            cardVideo: {
+              nodes: Array<
+                | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+                | {
+                    sources: Array<
+                      Pick<
+                        StorefrontAPI.VideoSource,
+                        'url' | 'mimeType' | 'height'
+                      >
+                    >;
+                  }
+              >;
+            };
             collections: {
               nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>;
             };
@@ -2236,6 +2439,19 @@ export type BlackFridayLandingQuery = {
                 'id' | 'altText' | 'url' | 'width' | 'height'
               >
             >;
+            cardVideo: {
+              nodes: Array<
+                | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+                | {
+                    sources: Array<
+                      Pick<
+                        StorefrontAPI.VideoSource,
+                        'url' | 'mimeType' | 'height'
+                      >
+                    >;
+                  }
+              >;
+            };
             collections: {
               nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>;
             };
@@ -2288,6 +2504,19 @@ export type BlackFridayLandingQuery = {
                 'id' | 'altText' | 'url' | 'width' | 'height'
               >
             >;
+            cardVideo: {
+              nodes: Array<
+                | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+                | {
+                    sources: Array<
+                      Pick<
+                        StorefrontAPI.VideoSource,
+                        'url' | 'mimeType' | 'height'
+                      >
+                    >;
+                  }
+              >;
+            };
             collections: {
               nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>;
             };
@@ -2340,6 +2569,19 @@ export type BlackFridayLandingQuery = {
                 'id' | 'altText' | 'url' | 'width' | 'height'
               >
             >;
+            cardVideo: {
+              nodes: Array<
+                | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+                | {
+                    sources: Array<
+                      Pick<
+                        StorefrontAPI.VideoSource,
+                        'url' | 'mimeType' | 'height'
+                      >
+                    >;
+                  }
+              >;
+            };
             collections: {
               nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>;
             };
@@ -2392,6 +2634,19 @@ export type BlackFridayLandingQuery = {
                 'id' | 'altText' | 'url' | 'width' | 'height'
               >
             >;
+            cardVideo: {
+              nodes: Array<
+                | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+                | {
+                    sources: Array<
+                      Pick<
+                        StorefrontAPI.VideoSource,
+                        'url' | 'mimeType' | 'height'
+                      >
+                    >;
+                  }
+              >;
+            };
             collections: {
               nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>;
             };
@@ -2444,6 +2699,19 @@ export type BlackFridayLandingQuery = {
                 'id' | 'altText' | 'url' | 'width' | 'height'
               >
             >;
+            cardVideo: {
+              nodes: Array<
+                | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+                | {
+                    sources: Array<
+                      Pick<
+                        StorefrontAPI.VideoSource,
+                        'url' | 'mimeType' | 'height'
+                      >
+                    >;
+                  }
+              >;
+            };
             collections: {
               nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>;
             };
@@ -2498,6 +2766,16 @@ export type BlackFridayTaggedRingsQuery = {
             'id' | 'altText' | 'url' | 'width' | 'height'
           >
         >;
+        cardVideo: {
+          nodes: Array<
+            | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+            | {
+                sources: Array<
+                  Pick<StorefrontAPI.VideoSource, 'url' | 'mimeType' | 'height'>
+                >;
+              }
+          >;
+        };
         collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
         selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
           Pick<
@@ -2586,6 +2864,19 @@ export type GuideCollectionQuery = {
                 'id' | 'altText' | 'url' | 'width' | 'height'
               >
             >;
+            cardVideo: {
+              nodes: Array<
+                | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+                | {
+                    sources: Array<
+                      Pick<
+                        StorefrontAPI.VideoSource,
+                        'url' | 'mimeType' | 'height'
+                      >
+                    >;
+                  }
+              >;
+            };
             collections: {
               nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>;
             };
@@ -2866,6 +3157,16 @@ export type CollectionFacetCardsQuery = {
             'id' | 'altText' | 'url' | 'width' | 'height'
           >
         >;
+        cardVideo: {
+          nodes: Array<
+            | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+            | {
+                sources: Array<
+                  Pick<StorefrontAPI.VideoSource, 'url' | 'mimeType' | 'height'>
+                >;
+              }
+          >;
+        };
         collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
         selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
           Pick<
@@ -2926,6 +3227,19 @@ export type CollectionProductsPageQuery = {
               'id' | 'altText' | 'url' | 'width' | 'height'
             >
           >;
+          cardVideo: {
+            nodes: Array<
+              | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+              | {
+                  sources: Array<
+                    Pick<
+                      StorefrontAPI.VideoSource,
+                      'url' | 'mimeType' | 'height'
+                    >
+                  >;
+                }
+            >;
+          };
           collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
           selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
             Pick<
@@ -3010,6 +3324,19 @@ export type CollectionQuery = {
                 'id' | 'altText' | 'url' | 'width' | 'height'
               >
             >;
+            cardVideo: {
+              nodes: Array<
+                | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+                | {
+                    sources: Array<
+                      Pick<
+                        StorefrontAPI.VideoSource,
+                        'url' | 'mimeType' | 'height'
+                      >
+                    >;
+                  }
+              >;
+            };
             collections: {
               nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>;
             };
@@ -3059,6 +3386,19 @@ export type CollectionQuery = {
                 'id' | 'altText' | 'url' | 'width' | 'height'
               >
             >;
+            cardVideo: {
+              nodes: Array<
+                | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+                | {
+                    sources: Array<
+                      Pick<
+                        StorefrontAPI.VideoSource,
+                        'url' | 'mimeType' | 'height'
+                      >
+                    >;
+                  }
+              >;
+            };
             collections: {
               nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>;
             };
@@ -3732,6 +4072,16 @@ export type RecommendedItemFragment = Pick<
   featuredImage?: StorefrontAPI.Maybe<
     Pick<StorefrontAPI.Image, 'id' | 'url' | 'altText' | 'width' | 'height'>
   >;
+  cardVideo: {
+    nodes: Array<
+      | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+      | {
+          sources: Array<
+            Pick<StorefrontAPI.VideoSource, 'url' | 'mimeType' | 'height'>
+          >;
+        }
+    >;
+  };
   collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
   selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
     Pick<StorefrontAPI.ProductVariant, 'id' | 'availableForSale'> & {
@@ -3774,6 +4124,16 @@ export type ProductRecommendationsQuery = {
             'id' | 'url' | 'altText' | 'width' | 'height'
           >
         >;
+        cardVideo: {
+          nodes: Array<
+            | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+            | {
+                sources: Array<
+                  Pick<StorefrontAPI.VideoSource, 'url' | 'mimeType' | 'height'>
+                >;
+              }
+          >;
+        };
         collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
         selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
           Pick<StorefrontAPI.ProductVariant, 'id' | 'availableForSale'> & {
@@ -3820,6 +4180,19 @@ export type RecommendationTopUpQuery = {
               'id' | 'url' | 'altText' | 'width' | 'height'
             >
           >;
+          cardVideo: {
+            nodes: Array<
+              | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host'>
+              | {
+                  sources: Array<
+                    Pick<
+                      StorefrontAPI.VideoSource,
+                      'url' | 'mimeType' | 'height'
+                    >
+                  >;
+                }
+            >;
+          };
           collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
           selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
             Pick<StorefrontAPI.ProductVariant, 'id' | 'availableForSale'> & {
@@ -4377,7 +4750,7 @@ interface GeneratedQueryTypes {
     return: StoreRobotsQuery;
     variables: StoreRobotsQueryVariables;
   };
-  '#graphql\n  fragment FeaturedCollection on Collection {\n    id\n    title\n    image {\n      id\n      url\n      altText\n      width\n      height\n    }\n    handle\n    # No sortKey: the default is COLLECTION_DEFAULT, which is the collection\'s\n    # OWN order — the manual arrangement set in the admin. Naming MANUAL here\n    # instead would break the rail the day someone switches "All" to sort by\n    # best-selling or price, because MANUAL returns nothing then.\n    #\n    # 24, not 12: the rail reveals RAIL_BATCH (8) at a time as you scroll, so\n    # 12 ran dry after a single reveal.\n    products(first: 24) {\n      nodes {\n        id\n        title\n        handle\n        # Products sharing a group name render as one card — see groupProducts.\n        groupName: metafield(namespace: "custom", key: "group_name") {\n          value\n        }\n        priceRange {\n          minVariantPrice {\n            amount\n            currencyCode\n          }\n        }\n        featuredImage {\n          id\n          url\n          altText\n          width\n          height\n        }\n        # Card badges. Tags drive Karat/Diamond and best-sellers\n        # membership drives Best Seller. See cardBadges() in\n        # ProductItem.tsx for why only those, and only from here.\n        tags\n        collections(first: 15) {\n          nodes {\n            handle\n          }\n        }\n        selectedOrFirstAvailableVariant {\n          id\n          availableForSale\n          # Card badges: a Sale badge must come from a real\n          # compare-at price, never from a tag someone typed.\n          price {\n            amount\n            currencyCode\n          }\n          compareAtPrice {\n            amount\n            currencyCode\n          }\n        }\n      }\n    }\n  }\n  query FeaturedCollection($country: CountryCode, $language: LanguageCode)\n    @inContext(country: $country, language: $language) {\n    collection(handle: "all") {\n      ...FeaturedCollection\n    }\n  }\n': {
+  '#graphql\n  fragment FeaturedCollection on Collection {\n    id\n    title\n    image {\n      id\n      url\n      altText\n      width\n      height\n    }\n    handle\n    # No sortKey: the default is COLLECTION_DEFAULT, which is the collection\'s\n    # OWN order — the manual arrangement set in the admin. Naming MANUAL here\n    # instead would break the rail the day someone switches "All" to sort by\n    # best-selling or price, because MANUAL returns nothing then.\n    #\n    # 24, not 12: the rail reveals RAIL_BATCH (8) at a time as you scroll, so\n    # 12 ran dry after a single reveal.\n    products(first: 24) {\n      nodes {\n        id\n        title\n        handle\n        # Products sharing a group name render as one card — see groupProducts.\n        groupName: metafield(namespace: "custom", key: "group_name") {\n          value\n        }\n        priceRange {\n          minVariantPrice {\n            amount\n            currencyCode\n          }\n        }\n        featuredImage {\n          id\n          url\n          altText\n          width\n          height\n        }\n        # Hover video — see CardVideo in ProductItem.tsx.\n        cardVideo: media(first: 5) {\n          nodes {\n            ... on Video {\n              sources {\n                url\n                mimeType\n                height\n              }\n            }\n            ... on ExternalVideo {\n              embedUrl\n              host\n            }\n          }\n        }\n        # Card badges. Tags drive Karat/Diamond and best-sellers\n        # membership drives Best Seller. See cardBadges() in\n        # ProductItem.tsx for why only those, and only from here.\n        tags\n        collections(first: 15) {\n          nodes {\n            handle\n          }\n        }\n        selectedOrFirstAvailableVariant {\n          id\n          availableForSale\n          # Card badges: a Sale badge must come from a real\n          # compare-at price, never from a tag someone typed.\n          price {\n            amount\n            currencyCode\n          }\n          compareAtPrice {\n            amount\n            currencyCode\n          }\n        }\n      }\n    }\n  }\n  query FeaturedCollection($country: CountryCode, $language: LanguageCode)\n    @inContext(country: $country, language: $language) {\n    collection(handle: "all") {\n      ...FeaturedCollection\n    }\n  }\n': {
     return: FeaturedCollectionQuery;
     variables: FeaturedCollectionQueryVariables;
   };
@@ -4389,15 +4762,15 @@ interface GeneratedQueryTypes {
     return: HeroContentQuery;
     variables: HeroContentQueryVariables;
   };
-  '#graphql\n  fragment RecommendedProduct on Product {\n    id\n    title\n    handle\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # Resolve each card\'s canonical /collections/<category>/products/<handle>\n    # link. Without them the card falls back to the flat path, which 301s.\n    productType\n    category {\n      name\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n  }\n  # One newest-first slice per department, not one flat newest-first query\n  # across the whole catalogue. A flat query reads as "New Arrivals" but is\n  # really "whatever category got bulk-uploaded most recently" — a single\n  # same-day batch of earrings can fill all 24 slots and shut out every other\n  # department for as long as it stays the most recent thing in the store.\n  # Six aliased department collections, eight each, interleaved client-side\n  # (see balancedNewArrivals below), keeps the rail representative of the\n  # whole catalogue instead of whichever category shipped last.\n  #\n  # Not engagement-rings or diamond: both are cross-cuts of the six below\n  # (57/144 engagement-rings products are also in rings; 184/309 diamond\n  # products are also in pendants) rather than distinct product types, so\n  # including them risks the same product filling two of the rail\'s slots.\n  query RecommendedProducts ($country: CountryCode, $language: LanguageCode)\n    @inContext(country: $country, language: $language) {\n    bracelets: collection(handle: "bracelets") {\n      products(first: 8, sortKey: CREATED, reverse: true) {\n        nodes {\n          ...RecommendedProduct\n        }\n      }\n    }\n    chains: collection(handle: "chains") {\n      products(first: 8, sortKey: CREATED, reverse: true) {\n        nodes {\n          ...RecommendedProduct\n        }\n      }\n    }\n    necklaces: collection(handle: "necklaces") {\n      products(first: 8, sortKey: CREATED, reverse: true) {\n        nodes {\n          ...RecommendedProduct\n        }\n      }\n    }\n    earrings: collection(handle: "earrings") {\n      products(first: 8, sortKey: CREATED, reverse: true) {\n        nodes {\n          ...RecommendedProduct\n        }\n      }\n    }\n    pendants: collection(handle: "pendants") {\n      products(first: 8, sortKey: CREATED, reverse: true) {\n        nodes {\n          ...RecommendedProduct\n        }\n      }\n    }\n    rings: collection(handle: "rings") {\n      products(first: 8, sortKey: CREATED, reverse: true) {\n        nodes {\n          ...RecommendedProduct\n        }\n      }\n    }\n  }\n': {
+  '#graphql\n  fragment RecommendedProduct on Product {\n    id\n    title\n    handle\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # Resolve each card\'s canonical /collections/<category>/products/<handle>\n    # link. Without them the card falls back to the flat path, which 301s.\n    productType\n    category {\n      name\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    # Hover video — see CardVideo in ProductItem.tsx.\n    cardVideo: media(first: 5) {\n      nodes {\n        ... on Video {\n          sources {\n            url\n            mimeType\n            height\n          }\n        }\n        ... on ExternalVideo {\n          embedUrl\n          host\n        }\n      }\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n  }\n  # One newest-first slice per department, not one flat newest-first query\n  # across the whole catalogue. A flat query reads as "New Arrivals" but is\n  # really "whatever category got bulk-uploaded most recently" — a single\n  # same-day batch of earrings can fill all 24 slots and shut out every other\n  # department for as long as it stays the most recent thing in the store.\n  # Six aliased department collections, eight each, interleaved client-side\n  # (see balancedNewArrivals below), keeps the rail representative of the\n  # whole catalogue instead of whichever category shipped last.\n  #\n  # Not engagement-rings or diamond: both are cross-cuts of the six below\n  # (57/144 engagement-rings products are also in rings; 184/309 diamond\n  # products are also in pendants) rather than distinct product types, so\n  # including them risks the same product filling two of the rail\'s slots.\n  query RecommendedProducts ($country: CountryCode, $language: LanguageCode)\n    @inContext(country: $country, language: $language) {\n    bracelets: collection(handle: "bracelets") {\n      products(first: 8, sortKey: CREATED, reverse: true) {\n        nodes {\n          ...RecommendedProduct\n        }\n      }\n    }\n    chains: collection(handle: "chains") {\n      products(first: 8, sortKey: CREATED, reverse: true) {\n        nodes {\n          ...RecommendedProduct\n        }\n      }\n    }\n    necklaces: collection(handle: "necklaces") {\n      products(first: 8, sortKey: CREATED, reverse: true) {\n        nodes {\n          ...RecommendedProduct\n        }\n      }\n    }\n    earrings: collection(handle: "earrings") {\n      products(first: 8, sortKey: CREATED, reverse: true) {\n        nodes {\n          ...RecommendedProduct\n        }\n      }\n    }\n    pendants: collection(handle: "pendants") {\n      products(first: 8, sortKey: CREATED, reverse: true) {\n        nodes {\n          ...RecommendedProduct\n        }\n      }\n    }\n    rings: collection(handle: "rings") {\n      products(first: 8, sortKey: CREATED, reverse: true) {\n        nodes {\n          ...RecommendedProduct\n        }\n      }\n    }\n  }\n': {
     return: RecommendedProductsQuery;
     variables: RecommendedProductsQueryVariables;
   };
-  '#graphql\n  fragment BestSellingProduct on Product {\n    id\n    title\n    handle\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # See RecommendedProduct — canonical link resolution.\n    productType\n    category {\n      name\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n  }\n  query BestSellingProducts ($country: CountryCode, $language: LanguageCode)\n    @inContext(country: $country, language: $language) {\n    collection(handle: "best-sellers") {\n      handle\n      products(first: 24) {\n        nodes {\n          ...BestSellingProduct\n        }\n      }\n    }\n  }\n': {
+  '#graphql\n  fragment BestSellingProduct on Product {\n    id\n    title\n    handle\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # See RecommendedProduct — canonical link resolution.\n    productType\n    category {\n      name\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    # Hover video — see CardVideo in ProductItem.tsx.\n    cardVideo: media(first: 5) {\n      nodes {\n        ... on Video {\n          sources {\n            url\n            mimeType\n            height\n          }\n        }\n        ... on ExternalVideo {\n          embedUrl\n          host\n        }\n      }\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n  }\n  query BestSellingProducts ($country: CountryCode, $language: LanguageCode)\n    @inContext(country: $country, language: $language) {\n    collection(handle: "best-sellers") {\n      handle\n      products(first: 24) {\n        nodes {\n          ...BestSellingProduct\n        }\n      }\n    }\n  }\n': {
     return: BestSellingProductsQuery;
     variables: BestSellingProductsQueryVariables;
   };
-  '#graphql\n  fragment GenderArrivalProduct on Product {\n    id\n    title\n    handle\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # See RecommendedProduct — canonical link resolution.\n    productType\n    category {\n      name\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n  }\n  query NewArrivalsByGender($country: CountryCode, $language: LanguageCode)\n    @inContext(country: $country, language: $language) {\n    womens: collection(handle: "womens") {\n      products(first: 24, sortKey: CREATED, reverse: true) {\n        nodes {\n          ...GenderArrivalProduct\n        }\n      }\n    }\n    mens: collection(handle: "mens") {\n      products(first: 24, sortKey: CREATED, reverse: true) {\n        nodes {\n          ...GenderArrivalProduct\n        }\n      }\n    }\n  }\n': {
+  '#graphql\n  fragment GenderArrivalProduct on Product {\n    id\n    title\n    handle\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # See RecommendedProduct — canonical link resolution.\n    productType\n    category {\n      name\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    # Hover video — see CardVideo in ProductItem.tsx.\n    cardVideo: media(first: 5) {\n      nodes {\n        ... on Video {\n          sources {\n            url\n            mimeType\n            height\n          }\n        }\n        ... on ExternalVideo {\n          embedUrl\n          host\n        }\n      }\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n  }\n  query NewArrivalsByGender($country: CountryCode, $language: LanguageCode)\n    @inContext(country: $country, language: $language) {\n    womens: collection(handle: "womens") {\n      products(first: 24, sortKey: CREATED, reverse: true) {\n        nodes {\n          ...GenderArrivalProduct\n        }\n      }\n    }\n    mens: collection(handle: "mens") {\n      products(first: 24, sortKey: CREATED, reverse: true) {\n        nodes {\n          ...GenderArrivalProduct\n        }\n      }\n    }\n  }\n': {
     return: NewArrivalsByGenderQuery;
     variables: NewArrivalsByGenderQueryVariables;
   };
@@ -4421,11 +4794,11 @@ interface GeneratedQueryTypes {
     return: CollectionByHandleQuery;
     variables: CollectionByHandleQueryVariables;
   };
-  '#graphql\n  fragment BlackFridayCollection on Collection {\n    handle\n    # The collection\'s own photograph: hero (engagement rings) and the\n    # category tiles.\n    image {\n      id\n      url\n      altText\n      width\n      height\n    }\n    products(first: $first) {\n      nodes {\n        ...ProductItem\n      }\n    }\n  }\n  query BlackFridayLanding(\n    $country: CountryCode\n    $language: LanguageCode\n    $first: Int!\n    $specialsHandle: String!\n  ) @inContext(country: $country, language: $language) {\n    engagementRings: collection(handle: "engagement-rings") {\n      ...BlackFridayCollection\n    }\n    todaysSpecials: collection(handle: $specialsHandle) {\n      ...BlackFridayCollection\n    }\n    bestSellers: collection(handle: "best-sellers") {\n      ...BlackFridayCollection\n    }\n    chains: collection(handle: "chains") {\n      ...BlackFridayCollection\n    }\n    earrings: collection(handle: "earrings") {\n      ...BlackFridayCollection\n    }\n    bracelets: collection(handle: "bracelets") {\n      ...BlackFridayCollection\n    }\n  }\n  #graphql\n  fragment MoneyProductItem on MoneyV2 {\n    amount\n    currencyCode\n  }\n  fragment ProductItem on Product {\n    id\n    handle\n    title\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # Only used to resolve each product card\'s collection-nested link path\n    # (productCanonicalPath). Without them that falls back to the flat\n    # /products/<handle>, which serves the product too.\n    productType\n    category {\n      name\n    }\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # The one real identifier in the ItemList\'s Product nodes — what an\n      # agent or a feed matches this piece by when the title is ambiguous.\n      # See collectionItemListJsonLd.\n      sku\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n    priceRange {\n      minVariantPrice {\n        ...MoneyProductItem\n      }\n      maxVariantPrice {\n        ...MoneyProductItem\n      }\n    }\n  }\n\n': {
+  '#graphql\n  fragment BlackFridayCollection on Collection {\n    handle\n    # The collection\'s own photograph: hero (engagement rings) and the\n    # category tiles.\n    image {\n      id\n      url\n      altText\n      width\n      height\n    }\n    products(first: $first) {\n      nodes {\n        ...ProductItem\n      }\n    }\n  }\n  query BlackFridayLanding(\n    $country: CountryCode\n    $language: LanguageCode\n    $first: Int!\n    $specialsHandle: String!\n  ) @inContext(country: $country, language: $language) {\n    engagementRings: collection(handle: "engagement-rings") {\n      ...BlackFridayCollection\n    }\n    todaysSpecials: collection(handle: $specialsHandle) {\n      ...BlackFridayCollection\n    }\n    bestSellers: collection(handle: "best-sellers") {\n      ...BlackFridayCollection\n    }\n    chains: collection(handle: "chains") {\n      ...BlackFridayCollection\n    }\n    earrings: collection(handle: "earrings") {\n      ...BlackFridayCollection\n    }\n    bracelets: collection(handle: "bracelets") {\n      ...BlackFridayCollection\n    }\n  }\n  #graphql\n  fragment MoneyProductItem on MoneyV2 {\n    amount\n    currencyCode\n  }\n  fragment ProductItem on Product {\n    id\n    handle\n    title\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # Only used to resolve each product card\'s collection-nested link path\n    # (productCanonicalPath). Without them that falls back to the flat\n    # /products/<handle>, which serves the product too.\n    productType\n    category {\n      name\n    }\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    # Hover video — see CardVideo in ProductItem.tsx. Aliased so it can\'t\n    # clash with the media(first: 25) some card queries select alongside this\n    # fragment. Store videos sit third in the gallery, so five covers them.\n    # ExternalVideo is the YouTube embed most products use.\n    cardVideo: media(first: 5) {\n      nodes {\n        ... on Video {\n          sources {\n            url\n            mimeType\n            height\n          }\n        }\n        ... on ExternalVideo {\n          embedUrl\n          host\n        }\n      }\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # The one real identifier in the ItemList\'s Product nodes — what an\n      # agent or a feed matches this piece by when the title is ambiguous.\n      # See collectionItemListJsonLd.\n      sku\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n    priceRange {\n      minVariantPrice {\n        ...MoneyProductItem\n      }\n      maxVariantPrice {\n        ...MoneyProductItem\n      }\n    }\n  }\n\n': {
     return: BlackFridayLandingQuery;
     variables: BlackFridayLandingQueryVariables;
   };
-  '#graphql\n  query BlackFridayTaggedRings($first: Int!, $country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    products(first: $first, query: "tag:\'Top showing rings\'") {\n      nodes {\n        ...ProductItem\n      }\n    }\n  }\n  #graphql\n  fragment MoneyProductItem on MoneyV2 {\n    amount\n    currencyCode\n  }\n  fragment ProductItem on Product {\n    id\n    handle\n    title\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # Only used to resolve each product card\'s collection-nested link path\n    # (productCanonicalPath). Without them that falls back to the flat\n    # /products/<handle>, which serves the product too.\n    productType\n    category {\n      name\n    }\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # The one real identifier in the ItemList\'s Product nodes — what an\n      # agent or a feed matches this piece by when the title is ambiguous.\n      # See collectionItemListJsonLd.\n      sku\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n    priceRange {\n      minVariantPrice {\n        ...MoneyProductItem\n      }\n      maxVariantPrice {\n        ...MoneyProductItem\n      }\n    }\n  }\n\n': {
+  '#graphql\n  query BlackFridayTaggedRings($first: Int!, $country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    products(first: $first, query: "tag:\'Top showing rings\'") {\n      nodes {\n        ...ProductItem\n      }\n    }\n  }\n  #graphql\n  fragment MoneyProductItem on MoneyV2 {\n    amount\n    currencyCode\n  }\n  fragment ProductItem on Product {\n    id\n    handle\n    title\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # Only used to resolve each product card\'s collection-nested link path\n    # (productCanonicalPath). Without them that falls back to the flat\n    # /products/<handle>, which serves the product too.\n    productType\n    category {\n      name\n    }\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    # Hover video — see CardVideo in ProductItem.tsx. Aliased so it can\'t\n    # clash with the media(first: 25) some card queries select alongside this\n    # fragment. Store videos sit third in the gallery, so five covers them.\n    # ExternalVideo is the YouTube embed most products use.\n    cardVideo: media(first: 5) {\n      nodes {\n        ... on Video {\n          sources {\n            url\n            mimeType\n            height\n          }\n        }\n        ... on ExternalVideo {\n          embedUrl\n          host\n        }\n      }\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # The one real identifier in the ItemList\'s Product nodes — what an\n      # agent or a feed matches this piece by when the title is ambiguous.\n      # See collectionItemListJsonLd.\n      sku\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n    priceRange {\n      minVariantPrice {\n        ...MoneyProductItem\n      }\n      maxVariantPrice {\n        ...MoneyProductItem\n      }\n    }\n  }\n\n': {
     return: BlackFridayTaggedRingsQuery;
     variables: BlackFridayTaggedRingsQueryVariables;
   };
@@ -4433,7 +4806,7 @@ interface GeneratedQueryTypes {
     return: ArticleQuery;
     variables: ArticleQueryVariables;
   };
-  '#graphql\n  #graphql\n  fragment MoneyProductItem on MoneyV2 {\n    amount\n    currencyCode\n  }\n  fragment ProductItem on Product {\n    id\n    handle\n    title\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # Only used to resolve each product card\'s collection-nested link path\n    # (productCanonicalPath). Without them that falls back to the flat\n    # /products/<handle>, which serves the product too.\n    productType\n    category {\n      name\n    }\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # The one real identifier in the ItemList\'s Product nodes — what an\n      # agent or a feed matches this piece by when the title is ambiguous.\n      # See collectionItemListJsonLd.\n      sku\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n    priceRange {\n      minVariantPrice {\n        ...MoneyProductItem\n      }\n      maxVariantPrice {\n        ...MoneyProductItem\n      }\n    }\n  }\n\n  query GuideCollection(\n    $handle: String!\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(country: $country, language: $language) {\n    collection(handle: $handle) {\n      handle\n      title\n      products(first: 8) {\n        nodes {\n          ...ProductItem\n        }\n      }\n    }\n  }\n': {
+  '#graphql\n  #graphql\n  fragment MoneyProductItem on MoneyV2 {\n    amount\n    currencyCode\n  }\n  fragment ProductItem on Product {\n    id\n    handle\n    title\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # Only used to resolve each product card\'s collection-nested link path\n    # (productCanonicalPath). Without them that falls back to the flat\n    # /products/<handle>, which serves the product too.\n    productType\n    category {\n      name\n    }\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    # Hover video — see CardVideo in ProductItem.tsx. Aliased so it can\'t\n    # clash with the media(first: 25) some card queries select alongside this\n    # fragment. Store videos sit third in the gallery, so five covers them.\n    # ExternalVideo is the YouTube embed most products use.\n    cardVideo: media(first: 5) {\n      nodes {\n        ... on Video {\n          sources {\n            url\n            mimeType\n            height\n          }\n        }\n        ... on ExternalVideo {\n          embedUrl\n          host\n        }\n      }\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # The one real identifier in the ItemList\'s Product nodes — what an\n      # agent or a feed matches this piece by when the title is ambiguous.\n      # See collectionItemListJsonLd.\n      sku\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n    priceRange {\n      minVariantPrice {\n        ...MoneyProductItem\n      }\n      maxVariantPrice {\n        ...MoneyProductItem\n      }\n    }\n  }\n\n  query GuideCollection(\n    $handle: String!\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(country: $country, language: $language) {\n    collection(handle: $handle) {\n      handle\n      title\n      products(first: 8) {\n        nodes {\n          ...ProductItem\n        }\n      }\n    }\n  }\n': {
     return: GuideCollectionQuery;
     variables: GuideCollectionQueryVariables;
   };
@@ -4457,15 +4830,15 @@ interface GeneratedQueryTypes {
     return: CollectionFacetIndexQuery;
     variables: CollectionFacetIndexQueryVariables;
   };
-  '#graphql\n  #graphql\n  fragment MoneyProductItem on MoneyV2 {\n    amount\n    currencyCode\n  }\n  fragment ProductItem on Product {\n    id\n    handle\n    title\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # Only used to resolve each product card\'s collection-nested link path\n    # (productCanonicalPath). Without them that falls back to the flat\n    # /products/<handle>, which serves the product too.\n    productType\n    category {\n      name\n    }\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # The one real identifier in the ItemList\'s Product nodes — what an\n      # agent or a feed matches this piece by when the title is ambiguous.\n      # See collectionItemListJsonLd.\n      sku\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n    priceRange {\n      minVariantPrice {\n        ...MoneyProductItem\n      }\n      maxVariantPrice {\n        ...MoneyProductItem\n      }\n    }\n  }\n\n  query CollectionFacetCards(\n    $ids: [ID!]!\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(country: $country, language: $language) {\n    nodes(ids: $ids) {\n      ... on Product {\n        ...ProductItem\n        options {\n          name\n          optionValues {\n            name\n            firstSelectableVariant {\n              id\n              availableForSale\n              selectedOptions {\n                name\n                value\n              }\n              image {\n                id\n                url\n                altText\n                width\n                height\n              }\n              price {\n                amount\n                currencyCode\n              }\n              compareAtPrice {\n                amount\n                currencyCode\n              }\n            }\n          }\n        }\n        media(first: 25) {\n          nodes {\n            alt\n            ... on MediaImage {\n              image {\n                id\n                url\n                altText\n                width\n                height\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n': {
+  '#graphql\n  #graphql\n  fragment MoneyProductItem on MoneyV2 {\n    amount\n    currencyCode\n  }\n  fragment ProductItem on Product {\n    id\n    handle\n    title\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # Only used to resolve each product card\'s collection-nested link path\n    # (productCanonicalPath). Without them that falls back to the flat\n    # /products/<handle>, which serves the product too.\n    productType\n    category {\n      name\n    }\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    # Hover video — see CardVideo in ProductItem.tsx. Aliased so it can\'t\n    # clash with the media(first: 25) some card queries select alongside this\n    # fragment. Store videos sit third in the gallery, so five covers them.\n    # ExternalVideo is the YouTube embed most products use.\n    cardVideo: media(first: 5) {\n      nodes {\n        ... on Video {\n          sources {\n            url\n            mimeType\n            height\n          }\n        }\n        ... on ExternalVideo {\n          embedUrl\n          host\n        }\n      }\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # The one real identifier in the ItemList\'s Product nodes — what an\n      # agent or a feed matches this piece by when the title is ambiguous.\n      # See collectionItemListJsonLd.\n      sku\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n    priceRange {\n      minVariantPrice {\n        ...MoneyProductItem\n      }\n      maxVariantPrice {\n        ...MoneyProductItem\n      }\n    }\n  }\n\n  query CollectionFacetCards(\n    $ids: [ID!]!\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(country: $country, language: $language) {\n    nodes(ids: $ids) {\n      ... on Product {\n        ...ProductItem\n        options {\n          name\n          optionValues {\n            name\n            firstSelectableVariant {\n              id\n              availableForSale\n              selectedOptions {\n                name\n                value\n              }\n              image {\n                id\n                url\n                altText\n                width\n                height\n              }\n              price {\n                amount\n                currencyCode\n              }\n              compareAtPrice {\n                amount\n                currencyCode\n              }\n            }\n          }\n        }\n        media(first: 25) {\n          nodes {\n            alt\n            ... on MediaImage {\n              image {\n                id\n                url\n                altText\n                width\n                height\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n': {
     return: CollectionFacetCardsQuery;
     variables: CollectionFacetCardsQueryVariables;
   };
-  '#graphql\n  #graphql\n  fragment MoneyProductItem on MoneyV2 {\n    amount\n    currencyCode\n  }\n  fragment ProductItem on Product {\n    id\n    handle\n    title\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # Only used to resolve each product card\'s collection-nested link path\n    # (productCanonicalPath). Without them that falls back to the flat\n    # /products/<handle>, which serves the product too.\n    productType\n    category {\n      name\n    }\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # The one real identifier in the ItemList\'s Product nodes — what an\n      # agent or a feed matches this piece by when the title is ambiguous.\n      # See collectionItemListJsonLd.\n      sku\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n    priceRange {\n      minVariantPrice {\n        ...MoneyProductItem\n      }\n      maxVariantPrice {\n        ...MoneyProductItem\n      }\n    }\n  }\n\n  query CollectionProductsPage(\n    $handle: String!\n    $country: CountryCode\n    $language: LanguageCode\n    $filters: [ProductFilter!]\n    $sortKey: ProductCollectionSortKeys\n    $reverse: Boolean\n    $first: Int\n    $after: String\n  ) @inContext(country: $country, language: $language) {\n    collection(handle: $handle) {\n      products(\n        first: $first,\n        after: $after,\n        filters: $filters,\n        sortKey: $sortKey,\n        reverse: $reverse\n      ) {\n        nodes {\n          ...ProductItem\n        }\n        # Same four fields the first page returns, so the walked-to pageInfo\n        # is interchangeable with it rather than a narrower shape the grid\n        # would have to special-case.\n        pageInfo {\n          hasPreviousPage\n          hasNextPage\n          endCursor\n          startCursor\n        }\n      }\n    }\n  }\n': {
+  '#graphql\n  #graphql\n  fragment MoneyProductItem on MoneyV2 {\n    amount\n    currencyCode\n  }\n  fragment ProductItem on Product {\n    id\n    handle\n    title\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # Only used to resolve each product card\'s collection-nested link path\n    # (productCanonicalPath). Without them that falls back to the flat\n    # /products/<handle>, which serves the product too.\n    productType\n    category {\n      name\n    }\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    # Hover video — see CardVideo in ProductItem.tsx. Aliased so it can\'t\n    # clash with the media(first: 25) some card queries select alongside this\n    # fragment. Store videos sit third in the gallery, so five covers them.\n    # ExternalVideo is the YouTube embed most products use.\n    cardVideo: media(first: 5) {\n      nodes {\n        ... on Video {\n          sources {\n            url\n            mimeType\n            height\n          }\n        }\n        ... on ExternalVideo {\n          embedUrl\n          host\n        }\n      }\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # The one real identifier in the ItemList\'s Product nodes — what an\n      # agent or a feed matches this piece by when the title is ambiguous.\n      # See collectionItemListJsonLd.\n      sku\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n    priceRange {\n      minVariantPrice {\n        ...MoneyProductItem\n      }\n      maxVariantPrice {\n        ...MoneyProductItem\n      }\n    }\n  }\n\n  query CollectionProductsPage(\n    $handle: String!\n    $country: CountryCode\n    $language: LanguageCode\n    $filters: [ProductFilter!]\n    $sortKey: ProductCollectionSortKeys\n    $reverse: Boolean\n    $first: Int\n    $after: String\n  ) @inContext(country: $country, language: $language) {\n    collection(handle: $handle) {\n      products(\n        first: $first,\n        after: $after,\n        filters: $filters,\n        sortKey: $sortKey,\n        reverse: $reverse\n      ) {\n        nodes {\n          ...ProductItem\n        }\n        # Same four fields the first page returns, so the walked-to pageInfo\n        # is interchangeable with it rather than a narrower shape the grid\n        # would have to special-case.\n        pageInfo {\n          hasPreviousPage\n          hasNextPage\n          endCursor\n          startCursor\n        }\n      }\n    }\n  }\n': {
     return: CollectionProductsPageQuery;
     variables: CollectionProductsPageQueryVariables;
   };
-  '#graphql\n  #graphql\n  fragment MoneyProductItem on MoneyV2 {\n    amount\n    currencyCode\n  }\n  fragment ProductItem on Product {\n    id\n    handle\n    title\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # Only used to resolve each product card\'s collection-nested link path\n    # (productCanonicalPath). Without them that falls back to the flat\n    # /products/<handle>, which serves the product too.\n    productType\n    category {\n      name\n    }\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # The one real identifier in the ItemList\'s Product nodes — what an\n      # agent or a feed matches this piece by when the title is ambiguous.\n      # See collectionItemListJsonLd.\n      sku\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n    priceRange {\n      minVariantPrice {\n        ...MoneyProductItem\n      }\n      maxVariantPrice {\n        ...MoneyProductItem\n      }\n    }\n  }\n\n  #graphql\n  fragment CollectionContent on Collection {\n    collectionFaqs: metafield(namespace: "custom", key: "collections_faqs") {\n      # Today this is a metaobject reference and value is just the gid. If the\n      # metafield is ever retyped to a plain json one holding the array itself,\n      # value carries it and the loader reads that instead.\n      value\n      reference {\n        ... on Metaobject {\n          handle\n          fields {\n            key\n            value\n          }\n        }\n      }\n    }\n  }\n\n  query Collection(\n    $handle: String!\n    $country: CountryCode\n    $language: LanguageCode\n    $filters: [ProductFilter!]\n    $sortKey: ProductCollectionSortKeys\n    $reverse: Boolean\n    $first: Int\n    $last: Int\n    $after: String\n  ) @inContext(country: $country, language: $language) {\n    collection(handle: $handle) {\n      id\n      handle\n      title\n      description\n      # Rendered on the page below the grid. The flat description above stays\n      # for meta tags; this keeps the editor\'s headings, lists and links so the\n      # copy can be laid out properly.\n      descriptionHtml\n      # Merchant-authored SEO overrides from the Shopify admin; these win over\n      # the raw title/description in the page\'s meta tags.\n      seo {\n        title\n        description\n      }\n      image {\n        url\n        altText\n        # width/height are for the share card, not the page: pageSeo needs them\n        # to tell a usable collection image from one too small to render as a\n        # large preview (rings.webp is 400x363) and fall back to the brand shot.\n        width\n        height\n      }\n      ...CollectionContent\n      products(\n        first: $first,\n        last: $last,\n        after: $after,\n        filters: $filters,\n        sortKey: $sortKey,\n        reverse: $reverse\n      ) {\n        filters {\n          id\n          label\n          type\n          values {\n            id\n            label\n            count\n            input\n          }\n        }\n        nodes {\n          ...ProductItem\n        }\n        pageInfo {\n          hasPreviousPage\n          hasNextPage\n          endCursor\n          startCursor\n        }\n      }\n      bestSelling: products(first: 8, sortKey: BEST_SELLING) {\n        nodes {\n          ...ProductItem\n        }\n      }\n    }\n  }\n': {
+  '#graphql\n  #graphql\n  fragment MoneyProductItem on MoneyV2 {\n    amount\n    currencyCode\n  }\n  fragment ProductItem on Product {\n    id\n    handle\n    title\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # Only used to resolve each product card\'s collection-nested link path\n    # (productCanonicalPath). Without them that falls back to the flat\n    # /products/<handle>, which serves the product too.\n    productType\n    category {\n      name\n    }\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    # Hover video — see CardVideo in ProductItem.tsx. Aliased so it can\'t\n    # clash with the media(first: 25) some card queries select alongside this\n    # fragment. Store videos sit third in the gallery, so five covers them.\n    # ExternalVideo is the YouTube embed most products use.\n    cardVideo: media(first: 5) {\n      nodes {\n        ... on Video {\n          sources {\n            url\n            mimeType\n            height\n          }\n        }\n        ... on ExternalVideo {\n          embedUrl\n          host\n        }\n      }\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # The one real identifier in the ItemList\'s Product nodes — what an\n      # agent or a feed matches this piece by when the title is ambiguous.\n      # See collectionItemListJsonLd.\n      sku\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n    priceRange {\n      minVariantPrice {\n        ...MoneyProductItem\n      }\n      maxVariantPrice {\n        ...MoneyProductItem\n      }\n    }\n  }\n\n  #graphql\n  fragment CollectionContent on Collection {\n    collectionFaqs: metafield(namespace: "custom", key: "collections_faqs") {\n      # Today this is a metaobject reference and value is just the gid. If the\n      # metafield is ever retyped to a plain json one holding the array itself,\n      # value carries it and the loader reads that instead.\n      value\n      reference {\n        ... on Metaobject {\n          handle\n          fields {\n            key\n            value\n          }\n        }\n      }\n    }\n  }\n\n  query Collection(\n    $handle: String!\n    $country: CountryCode\n    $language: LanguageCode\n    $filters: [ProductFilter!]\n    $sortKey: ProductCollectionSortKeys\n    $reverse: Boolean\n    $first: Int\n    $last: Int\n    $after: String\n  ) @inContext(country: $country, language: $language) {\n    collection(handle: $handle) {\n      id\n      handle\n      title\n      description\n      # Rendered on the page below the grid. The flat description above stays\n      # for meta tags; this keeps the editor\'s headings, lists and links so the\n      # copy can be laid out properly.\n      descriptionHtml\n      # Merchant-authored SEO overrides from the Shopify admin; these win over\n      # the raw title/description in the page\'s meta tags.\n      seo {\n        title\n        description\n      }\n      image {\n        url\n        altText\n        # width/height are for the share card, not the page: pageSeo needs them\n        # to tell a usable collection image from one too small to render as a\n        # large preview (rings.webp is 400x363) and fall back to the brand shot.\n        width\n        height\n      }\n      ...CollectionContent\n      products(\n        first: $first,\n        last: $last,\n        after: $after,\n        filters: $filters,\n        sortKey: $sortKey,\n        reverse: $reverse\n      ) {\n        filters {\n          id\n          label\n          type\n          values {\n            id\n            label\n            count\n            input\n          }\n        }\n        nodes {\n          ...ProductItem\n        }\n        pageInfo {\n          hasPreviousPage\n          hasNextPage\n          endCursor\n          startCursor\n        }\n      }\n      bestSelling: products(first: 8, sortKey: BEST_SELLING) {\n        nodes {\n          ...ProductItem\n        }\n      }\n    }\n  }\n': {
     return: CollectionQuery;
     variables: CollectionQueryVariables;
   };
@@ -4489,11 +4862,11 @@ interface GeneratedQueryTypes {
     return: VariantOptionsQuery;
     variables: VariantOptionsQueryVariables;
   };
-  '#graphql\n  #graphql\n  fragment RecommendedItem on Product {\n    id\n    title\n    handle\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Resolve each card\'s canonical /collections/<category>/products/<handle>\n    # link. Without them the card falls back to the flat path, which 301s.\n    productType\n    category {\n      name\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n  }\n\n  query ProductRecommendations(\n    $productHandle: String\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(country: $country, language: $language) {\n    productRecommendations(productHandle: $productHandle) {\n      ...RecommendedItem\n    }\n  }\n': {
+  '#graphql\n  #graphql\n  fragment RecommendedItem on Product {\n    id\n    title\n    handle\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Resolve each card\'s canonical /collections/<category>/products/<handle>\n    # link. Without them the card falls back to the flat path, which 301s.\n    productType\n    category {\n      name\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    # Hover video — see CardVideo in ProductItem.tsx.\n    cardVideo: media(first: 5) {\n      nodes {\n        ... on Video {\n          sources {\n            url\n            mimeType\n            height\n          }\n        }\n        ... on ExternalVideo {\n          embedUrl\n          host\n        }\n      }\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n  }\n\n  query ProductRecommendations(\n    $productHandle: String\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(country: $country, language: $language) {\n    productRecommendations(productHandle: $productHandle) {\n      ...RecommendedItem\n    }\n  }\n': {
     return: ProductRecommendationsQuery;
     variables: ProductRecommendationsQueryVariables;
   };
-  '#graphql\n  #graphql\n  fragment RecommendedItem on Product {\n    id\n    title\n    handle\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Resolve each card\'s canonical /collections/<category>/products/<handle>\n    # link. Without them the card falls back to the flat path, which 301s.\n    productType\n    category {\n      name\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n  }\n\n  query RecommendationTopUp(\n    $handle: String!\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(country: $country, language: $language) {\n    collection(handle: $handle) {\n      products(first: 48) {\n        nodes {\n          ...RecommendedItem\n        }\n      }\n    }\n  }\n': {
+  '#graphql\n  #graphql\n  fragment RecommendedItem on Product {\n    id\n    title\n    handle\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Resolve each card\'s canonical /collections/<category>/products/<handle>\n    # link. Without them the card falls back to the flat path, which 301s.\n    productType\n    category {\n      name\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    # Hover video — see CardVideo in ProductItem.tsx.\n    cardVideo: media(first: 5) {\n      nodes {\n        ... on Video {\n          sources {\n            url\n            mimeType\n            height\n          }\n        }\n        ... on ExternalVideo {\n          embedUrl\n          host\n        }\n      }\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n  }\n\n  query RecommendationTopUp(\n    $handle: String!\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(country: $country, language: $language) {\n    collection(handle: $handle) {\n      products(first: 48) {\n        nodes {\n          ...RecommendedItem\n        }\n      }\n    }\n  }\n': {
     return: RecommendationTopUpQuery;
     variables: RecommendationTopUpQueryVariables;
   };

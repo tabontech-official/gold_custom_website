@@ -325,6 +325,25 @@ export const PRODUCT_ITEM_FRAGMENT = `#graphql
       width
       height
     }
+    # Hover video — see CardVideo in ProductItem.tsx. Aliased so it can't
+    # clash with the media(first: 25) some card queries select alongside this
+    # fragment. Store videos sit third in the gallery, so five covers them.
+    # ExternalVideo is the YouTube embed most products use.
+    cardVideo: media(first: 5) {
+      nodes {
+        ... on Video {
+          sources {
+            url
+            mimeType
+            height
+          }
+        }
+        ... on ExternalVideo {
+          embedUrl
+          host
+        }
+      }
+    }
     # Card badges. Tags drive Karat/Diamond and best-sellers
     # membership drives Best Seller. See cardBadges() in
     # ProductItem.tsx for why only those, and only from here.

@@ -1,3 +1,4 @@
+import {useEffect, useRef, useState} from 'react';
 import {Link} from 'react-router';
 import {Image, Money, useAnalytics} from '@shopify/hydrogen';
 import {cdnLoader} from '~/lib/cdnImage';
@@ -77,6 +78,26 @@ export function ProductItem({
     pricing?.price.amount,
     pricing?.compareAtPrice?.amount,
   );
+  const video = cardVideoSource(product);
+  /** Drives CardVideo: a mouse resting on the card, or a long press. */
+  const [previewing, setPreviewing] = useState(false);
+  const cardRef = useRef<HTMLElement>(null);
+  const pressTimer = useRef<number>();
+  /** Set when a long press fired, so the release doesn't open the product. */
+  const longPressed = useRef(false);
+  const cancelPress = () => window.clearTimeout(pressTimer.current);
+
+  // A touch-started preview keeps playing after the finger lifts, until the
+  // next touch anywhere else: a scroll, a tap, or a long press on another
+  // card, which is also what keeps it to one video at a time.
+  useEffect(() => {
+    if (!previewing) return;
+    const stop = (e: PointerEvent) => {
+      if (!cardRef.current?.contains(e.target as Node)) setPreviewing(false);
+    };
+    document.addEventListener('pointerdown', stop);
+    return () => document.removeEventListener('pointerdown', stop);
+  }, [previewing]);
 
   const {publish} = useAnalytics();
 
@@ -98,7 +119,58 @@ export function ProductItem({
 
   return (
     <article
-      className={className ? `product-item ${className}` : 'product-item'}
+      ref={cardRef}
+      className={`product-item${className ? ` ${className}` : ''}${
+        video ? ' has-card-video' : ''
+      }`}
+      // The whole card (photo, title, price) starts the hover video. Touch
+      // has no hover, so there a press held past LONG_PRESS_MS starts it.
+      onPointerDown={
+        video
+          ? (e) => {
+              longPressed.current = false;
+              if (e.pointerType === 'mouse') return;
+              cancelPress();
+              pressTimer.current = window.setTimeout(() => {
+                longPressed.current = true;
+                navigator.vibrate?.(15);
+                setPreviewing(true);
+              }, LONG_PRESS_MS);
+            }
+          : undefined
+      }
+      // Lifting early is a normal tap; a scroll fires pointercancel.
+      onPointerUp={video ? cancelPress : undefined}
+      onPointerCancel={video ? cancelPress : undefined}
+      onClickCapture={
+        video
+          ? (e) => {
+              if (!longPressed.current) return;
+              longPressed.current = false;
+              e.preventDefault();
+              e.stopPropagation();
+            }
+          : undefined
+      }
+      // Android opens a link menu on long press; the preview replaces it.
+      onContextMenu={
+        video
+          ? (e) => longPressed.current && e.preventDefault()
+          : undefined
+      }
+      onPointerEnter={
+        video
+          ? (e) =>
+              e.pointerType === 'mouse' &&
+              !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+              setPreviewing(true)
+          : undefined
+      }
+      onPointerLeave={
+        video
+          ? (e) => e.pointerType === 'mouse' && setPreviewing(false)
+          : undefined
+      }
     >
       <div className={`product-image-wrap${savings ? ' has-sale-ribbon' : ''}`}>
         <Link
@@ -118,6 +190,7 @@ export function ProductItem({
               sizes={sizes}
             />
           )}
+          {video && <CardVideo video={video} active={previewing} />}
         </Link>
 
         {(['bottom-left', 'bottom-right'] as const).map((slot) => {
@@ -204,6 +277,222 @@ export function ProductItem({
       </div>
       {showQuickAdd && <WishlistQuickAdd product={product} />}
     </article>
+  );
+}
+
+/** Wait this long on a card before loading its video, so sweeping the
+    cursor across a grid starts no downloads. */
+const VIDEO_HOVER_DELAY_MS = 80;
+
+/** How long a touch must be held to preview the video. A quick tap lifts in
+    ~100-150ms, so this sits just past it. */
+const LONG_PRESS_MS = 200;
+
+/**
+ * Opens the connections a YouTube embed needs before the first hover, so the
+ * player's own start-up is all that is left to wait for. Once per page, and
+ * only where a mouse can hover at all.
+ */
+let youtubeWarmed = false;
+function warmYouTube() {
+  if (
+    youtubeWarmed ||
+    !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  )
+    return;
+  youtubeWarmed = true;
+  for (const href of ['https://www.youtube.com', 'https://www.google.com']) {
+    const link = document.createElement('link');
+    link.rel = 'preconnect';
+    link.href = href;
+    link.crossOrigin = '';
+    document.head.append(link);
+  }
+}
+
+type CardVideoSource =
+  | {kind: 'file'; src: string}
+  | {kind: 'youtube'; id: string};
+
+/**
+ * The card's hover video. A Shopify-hosted video wins, as the smallest MP4
+ * that is still sharp in a card (Shopify encodes 480, 720 and 1080 squares;
+ * cards render at most ~400px). Most products only have a YouTube video
+ * (ExternalVideo), which plays through the YouTube embed instead.
+ */
+function cardVideoSource(product: any): CardVideoSource | undefined {
+  const nodes: any[] = product?.cardVideo?.nodes ?? [];
+  const mp4s = (
+    (nodes.find((node) => node?.sources?.length)?.sources ?? []) as any[]
+  )
+    .filter((source) => source.mimeType === 'video/mp4')
+    .sort((a, b) => (a.height ?? 0) - (b.height ?? 0));
+  const src = (
+    mp4s.find((source) => (source.height ?? 0) >= 480) ?? mp4s.at(-1)
+  )?.url;
+  if (src) return {kind: 'file', src};
+
+  // ponytail: YouTube only; every external video in the store is YouTube.
+  const embedUrl = nodes.find((node) => node?.host === 'YOUTUBE')?.embedUrl;
+  const id = embedUrl?.match(/\/embed\/([\w-]{11})/)?.[1];
+  return id ? {kind: 'youtube', id} : undefined;
+}
+
+/** Sends a command to a YouTube embed (needs enablejsapi=1). */
+function youtubePost(frame: HTMLIFrameElement | null, message: object) {
+  frame?.contentWindow?.postMessage(
+    JSON.stringify(message),
+    'https://www.youtube.com',
+  );
+}
+
+/**
+ * Plays over the card photo while a mouse rests on it.
+ *
+ * The player is only created after the first real hover, so a grid costs no
+ * video bytes until someone asks. It stays transparent until playback has
+ * actually started, then fades in over the photo, so the shopper never sees a
+ * blank, buffering or YouTube-branded frame. Leaving fades it out and pauses
+ * it; the next hover resumes where it stopped.
+ *
+ * YouTube reports its state by postMessage once the page says it is
+ * listening, which is what replaces the <video> 'playing' event there.
+ */
+function CardVideo({video, active}: {video: CardVideoSource; active: boolean}) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const wantedRef = useRef(false);
+  const [mounted, setMounted] = useState(false);
+  const [wanted, setWanted] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const youtubeId = video.kind === 'youtube' ? video.id : undefined;
+
+  useEffect(() => {
+    if (video.kind === 'youtube') warmYouTube();
+  }, [video.kind]);
+
+  useEffect(() => {
+    if (!active) {
+      setWanted(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setMounted(true);
+      setWanted(true);
+    }, VIDEO_HOVER_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [active]);
+
+  useEffect(() => {
+    wantedRef.current = wanted;
+    if (video.kind === 'youtube') {
+      youtubePost(frameRef.current, {
+        event: 'command',
+        func: wanted ? 'playVideo' : 'pauseVideo',
+        args: [],
+      });
+      return;
+    }
+    const el = videoRef.current;
+    if (!el) return;
+    if (wanted) {
+      // Muted as a property too: autoplay rules read the property, and React
+      // does not reliably reflect the `muted` attribute.
+      el.muted = true;
+      el.play().catch(() => {});
+    } else {
+      el.pause();
+    }
+  }, [wanted, mounted, video.kind]);
+
+  useEffect(() => {
+    if (!mounted || !youtubeId) return;
+    // The player ignores 'listening' until its script is up, which can be
+    // after the iframe's load event. Repeat it until the player answers, as
+    // YouTube's own iframe API does, so the first state report isn't lost.
+    const handshake = window.setInterval(
+      () => youtubePost(frameRef.current, {event: 'listening', id: youtubeId}),
+      100,
+    );
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== frameRef.current?.contentWindow) return;
+      window.clearInterval(handshake);
+      let data: any;
+      try {
+        data = JSON.parse(event.data);
+      } catch {
+        return;
+      }
+      const state =
+        data?.event === 'onStateChange' ? data.info : data?.info?.playerState;
+      if (state === 1) {
+        // Autoplay can win the race against a quick hover-out.
+        if (!wantedRef.current)
+          youtubePost(frameRef.current, {
+            event: 'command',
+            func: 'pauseVideo',
+            args: [],
+          });
+        setPlaying(true);
+      } else if (state === 2) {
+        setPlaying(false);
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => {
+      window.clearInterval(handshake);
+      window.removeEventListener('message', onMessage);
+    };
+  }, [mounted, youtubeId]);
+
+  if (!mounted) return null;
+
+  const className = `product-card-video${
+    video.kind === 'youtube' ? ' is-youtube' : ''
+  }${wanted && playing ? ' is-playing' : ''}`;
+
+  if (video.kind === 'youtube') {
+    const params = new URLSearchParams({
+      autoplay: '1',
+      mute: '1',
+      controls: '0',
+      loop: '1',
+      playlist: video.id, // loop only works with a playlist
+      playsinline: '1',
+      rel: '0',
+      disablekb: '1',
+      iv_load_policy: '3',
+      enablejsapi: '1',
+      origin: window.location.origin,
+    });
+    return (
+      <iframe
+        ref={frameRef}
+        className={className}
+        src={`https://www.youtube.com/embed/${video.id}?${params}`}
+        title="Product video"
+        allow="autoplay; encrypted-media"
+        aria-hidden="true"
+        tabIndex={-1}
+      />
+    );
+  }
+
+  return (
+    <video
+      ref={videoRef}
+      className={className}
+      src={video.src}
+      muted
+      loop
+      playsInline
+      preload="auto"
+      disablePictureInPicture
+      aria-hidden="true"
+      tabIndex={-1}
+      onPlaying={() => setPlaying(true)}
+      onPause={() => setPlaying(false)}
+    />
   );
 }
 
