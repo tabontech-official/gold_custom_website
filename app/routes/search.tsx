@@ -1,5 +1,6 @@
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/search';
+import {backCachedLoad} from '~/lib/backCache';
 import {Analytics} from '@shopify/hydrogen';
 import {SearchResults} from '~/components/SearchResults';
 import {Breadcrumb} from '~/components/Breadcrumb';
@@ -31,6 +32,12 @@ export const meta: Route.MetaFunction = () =>
     description: `Search ${SITE.name} for gold chains, rings, bracelets, pendants and charms.`,
     noIndex: true,
   });
+
+/** Back/Forward reuses this page's data instead of reloading. See ~/lib/backCache. */
+export const clientLoader = ({
+  request,
+  serverLoader,
+}: Route.ClientLoaderArgs) => backCachedLoad(request, serverLoader);
 
 export async function loader({request, context}: Route.LoaderArgs) {
   const url = new URL(request.url);

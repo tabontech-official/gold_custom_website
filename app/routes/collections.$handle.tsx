@@ -9,6 +9,7 @@ import {
   useSearchParams,
 } from 'react-router';
 import type {Route} from './+types/collections.$handle';
+import {backCachedLoad} from '~/lib/backCache';
 import type {HeaderQuery} from 'storefrontapi.generated';
 import {Analytics} from '@shopify/hydrogen';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
@@ -289,6 +290,12 @@ function collectionItemListJsonLd(origin: string, collection: any) {
     }),
   };
 }
+
+/** Back/Forward reuses this page's data instead of reloading. See ~/lib/backCache. */
+export const clientLoader = ({
+  request,
+  serverLoader,
+}: Route.ClientLoaderArgs) => backCachedLoad(request, serverLoader);
 
 export async function loader(args: Route.LoaderArgs) {
   // Start fetching non-critical data without blocking time to first byte

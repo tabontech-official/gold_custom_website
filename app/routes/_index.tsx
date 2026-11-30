@@ -1,5 +1,6 @@
 import {Await, useLoaderData, Link, useRouteLoaderData} from 'react-router';
 import type {Route} from './+types/_index';
+import {backCachedLoad} from '~/lib/backCache';
 import {Suspense, useEffect, useRef, useState} from 'react';
 import type {
   RecommendedProductsQuery,
@@ -39,14 +40,20 @@ import {TikTokFeedSection} from '~/components/TikTokFeedSection';
 import {CacheCatalog, CacheContent} from '~/lib/cache';
 import {groupProducts} from '~/lib/productGroups';
 import {TRUST_CLAIMS, claimLine} from '~/lib/trustClaims';
-import {policyClaims, policySeoDescription, type SitePolicies} from '~/lib/sitePolicies';
+import {
+  policyClaims,
+  policySeoDescription,
+  type SitePolicies,
+} from '~/lib/sitePolicies';
 
 /** One-switch seasonal takeover: restores the Shopify hero when set false. */
 const BLACK_FRIDAY_HOMEPAGE = true;
 
 export const meta: Route.MetaFunction = ({data, matches}) => {
   const origin = siteOrigin(rootDataFrom(matches));
-  const policies = (rootDataFrom(matches) as any)?.sitePolicies as SitePolicies | undefined;
+  const policies = (rootDataFrom(matches) as any)?.sitePolicies as
+    | SitePolicies
+    | undefined;
 
   return [
     ...pageSeo({
@@ -160,6 +167,12 @@ type HeroContent = {
   /** Portrait slides for phones; empty falls back to the desktop `slides`. */
   mobileSlides: HeroSlide[];
 };
+
+/** Back/Forward reuses this page's data instead of reloading. See ~/lib/backCache. */
+export const clientLoader = ({
+  request,
+  serverLoader,
+}: Route.ClientLoaderArgs) => backCachedLoad(request, serverLoader);
 
 export async function loader(args: Route.LoaderArgs) {
   // Start fetching non-critical data without blocking time to first byte
@@ -634,7 +647,7 @@ function Hero({content}: {content: HeroContent | null}) {
             ))}
           </div>
         )}
-                      {count > 1 && (
+        {count > 1 && (
           <div className="hero-dots" role="tablist" aria-label="Hero slides">
             {slides.map((_, index) => (
               <button
@@ -748,7 +761,9 @@ function MobileHeroSlider({slides}: {slides: HeroSlide[]}) {
 // exposed to screen readers.
 function PromiseTicker({policies}: {policies?: SitePolicies}) {
   const items = [
-    ...(policies ? policyClaims(policies).map(claimLine) : TRUST_CLAIMS.map(claimLine)),
+    ...(policies
+      ? policyClaims(policies).map(claimLine)
+      : TRUST_CLAIMS.map(claimLine)),
     'Financing Available — Subject to Approval',
   ];
   return (
@@ -770,7 +785,6 @@ function PromiseTicker({policies}: {policies?: SitePolicies}) {
   );
 }
 type CategoryTile = any;
-
 
 export function ShopByCategory({
   categories,

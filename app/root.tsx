@@ -9,7 +9,11 @@ import {
   Scripts,
   ScrollRestoration,
   useRouteLoaderData,
+  useLocation,
+  useMatches,
 } from 'react-router';
+import {useEffect} from 'react';
+import {rememberPage} from '~/lib/backCache';
 import type {Route} from './+types/root';
 import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
 import {getWishlist} from '~/lib/wishlist';
@@ -420,6 +424,13 @@ export function Layout({children}: {children?: React.ReactNode}) {
 
 export default function App() {
   const data = useRouteLoaderData<RootLoader>('root');
+
+  // Record the current page for Back/Forward — see ~/lib/backCache.
+  const location = useLocation();
+  const pageData = useMatches().at(-1)?.data;
+  useEffect(() => {
+    rememberPage(location, pageData);
+  }, [location, pageData]);
 
   if (!data) {
     return <Outlet />;

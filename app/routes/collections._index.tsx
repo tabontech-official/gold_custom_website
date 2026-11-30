@@ -1,5 +1,6 @@
 import {useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/collections._index';
+import {backCachedLoad} from '~/lib/backCache';
 import {getPaginationVariables, Image} from '@shopify/hydrogen';
 import {cdnLoader} from '~/lib/cdnImage';
 import type {CollectionFragment} from 'storefrontapi.generated';
@@ -14,6 +15,12 @@ export const meta: Route.MetaFunction = ({matches}) =>
     description: `Browse every ${SITE.name} collection — gold chains, rings, bracelets, pendants, earrings and charms in 10K and 14K gold.`,
     url: absoluteUrl(siteOrigin(rootDataFrom(matches)), '/collections'),
   });
+
+/** Back/Forward reuses this page's data instead of reloading. See ~/lib/backCache. */
+export const clientLoader = ({
+  request,
+  serverLoader,
+}: Route.ClientLoaderArgs) => backCachedLoad(request, serverLoader);
 
 export async function loader(args: Route.LoaderArgs) {
   // Start fetching non-critical data without blocking time to first byte

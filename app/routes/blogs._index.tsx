@@ -1,5 +1,6 @@
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/blogs._index';
+import {backCachedLoad} from '~/lib/backCache';
 import {Image} from '@shopify/hydrogen';
 import {cdnLoader} from '~/lib/cdnImage';
 import {Breadcrumb} from '~/components/Breadcrumb';
@@ -66,6 +67,12 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
     ],
   });
 };
+
+/** Back/Forward reuses this page's data instead of reloading. See ~/lib/backCache. */
+export const clientLoader = ({
+  request,
+  serverLoader,
+}: Route.ClientLoaderArgs) => backCachedLoad(request, serverLoader);
 
 export async function loader(args: Route.LoaderArgs) {
   // Start fetching non-critical data without blocking time to first byte

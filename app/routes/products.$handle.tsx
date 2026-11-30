@@ -68,7 +68,11 @@ import {
 } from '~/lib/shopPayInstallments';
 import {buildFaqJsonLd, parseFaqMetafield, type Faq} from '~/lib/faqs';
 import {TRUST_CLAIMS} from '~/lib/trustClaims';
-import {policyClaims, policySeoDescription, type SitePolicies} from '~/lib/sitePolicies';
+import {
+  policyClaims,
+  policySeoDescription,
+  type SitePolicies,
+} from '~/lib/sitePolicies';
 import {TrustClaimIconArt} from '~/components/TrustClaims';
 import {buildVideoJsonLd} from '~/lib/videoSchema';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
@@ -94,7 +98,9 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
   if (!product) return pageSeo({title: SITE.name});
 
   const origin = siteOrigin(rootDataFrom(matches));
-  const policies = (rootDataFrom(matches) as any)?.sitePolicies as SitePolicies | undefined;
+  const policies = (rootDataFrom(matches) as any)?.sitePolicies as
+    | SitePolicies
+    | undefined;
   const canonical = absoluteUrl(origin, productIndexPath(product.handle));
   const variant = product.selectedOrFirstAvailableVariant;
   const image = variant?.image;
@@ -666,9 +672,10 @@ export default function Product() {
     getAdjacentAndFirstAvailableVariants(product),
   );
   const campaignPricing = promotionPricing(product, selectedVariant);
-  const displayedProductPrice = selectedVariant?.price && campaignPricing
-    ? {...selectedVariant.price, amount: campaignPricing.price.amount}
-    : selectedVariant?.price;
+  const displayedProductPrice =
+    selectedVariant?.price && campaignPricing
+      ? {...selectedVariant.price, amount: campaignPricing.price.amount}
+      : selectedVariant?.price;
 
   // No useSelectedOptionInUrlParam: it stamped ?Metal=… onto the URL after
   // every first load (re-rendering the buy box mid-load). ProductForm's option
@@ -1824,7 +1831,9 @@ function buildProductJsonLd({
 
 function merchantReturnPolicy(policies?: SitePolicies) {
   if (!policies) return MERCHANT_RETURN_POLICY;
-  const days = Number(/\b(\d{1,3})\s*[- ]?days?\b/i.exec(policies.returns)?.[1]);
+  const days = Number(
+    /\b(\d{1,3})\s*[- ]?days?\b/i.exec(policies.returns)?.[1],
+  );
   return Number.isFinite(days) && days > 0
     ? {...MERCHANT_RETURN_POLICY, merchantReturnDays: days}
     : MERCHANT_RETURN_POLICY;
