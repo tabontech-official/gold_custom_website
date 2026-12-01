@@ -310,10 +310,43 @@ function parseLen(value: string) {
   return match ? parseFloat(match[0]) : Number.POSITIVE_INFINITY;
 }
 
-function buildVariantGroup(product: any): VariantGroup | null {
+/**
+ * A Length value with its gold weight: `22"` → `22 inches 18.7 grams`.
+ *
+ * Weight is per sibling AND per karat (an 8" Cuban is 15.6 g in 10K, 17.6 g
+ * in 14K), so it comes from the sibling's variant matching the options the
+ * shopper has selected here — the same options the dropdown carries across.
+ * No matching variant or no real weight: the length alone, never a guess.
+ */
+function lengthWithWeight(
+  name: string,
+  node: any,
+  selectedOptions: {name: string; value: string}[],
+) {
+  const inches = name.match(
+    /^(\d+(?:\.\d+)?)\s*(?:"|”|in(?:ch(?:es)?)?\.?)$/i,
+  );
+  const length = inches ? `${inches[1]} inches` : name;
+  const variants: any[] = node?.variants?.nodes ?? [];
+  const variant = variants.find((v) =>
+    (v.selectedOptions ?? []).every((option: any) => {
+      const picked = selectedOptions.find((s) => s.name === option.name);
+      return !picked || picked.value === option.value;
+    }),
+  );
+  // ponytail: grams only — every chain and bracelet in the store is in grams.
+  if (variant?.weightUnit !== 'GRAMS' || !(variant.weight > 0)) return length;
+  return `${length} ${variant.weight} grams`;
+}
+
+function buildVariantGroup(
+  product: any,
+  selectedOptions: {name: string; value: string}[] = [],
+): VariantGroup | null {
   const nodes: any[] = product?.variantGroup?.references?.nodes ?? [];
   const label = product?.variantLabel?.value?.trim();
   if (!label || nodes.length < 2) return null;
+  const isLength = label.toLowerCase() === 'length';
 
   const options: VariantGroupOption[] = nodes
     .map((node) => {
@@ -321,7 +354,7 @@ function buildVariantGroup(product: any): VariantGroup | null {
       if (!node?.handle || !name) return null;
       return {
         handle: node.handle,
-        name,
+        name: isLength ? lengthWithWeight(name, node, selectedOptions) : name,
         available: node.availableForSale !== false,
         selected: node.handle === product.handle,
       };
@@ -942,7 +975,10 @@ export default function Product() {
                 wishlistButton={
                   <ProductWishlistButton handle={product.handle} />
                 }
-                variantGroup={buildVariantGroup(product)}
+                variantGroup={buildVariantGroup(
+                  product,
+                  selectedVariant?.selectedOptions,
+                )}
                 product={{
                   id: product.id,
                   title: product.title,
@@ -2032,6 +2068,17 @@ const PRODUCT_FRAGMENT = `#graphql
             availableForSale
             variantName: metafield(namespace: "custom", key: "variant_name") {
               value
+            }
+            # Gold weight beside each Length value — see lengthWithWeight.
+            variants(first: 10) {
+              nodes {
+                weight
+                weightUnit
+                selectedOptions {
+                  name
+                  value
+                }
+              }
             }
           }
         }

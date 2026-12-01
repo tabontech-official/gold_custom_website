@@ -126,6 +126,33 @@ export const MEGA_MENU: MegaMenuDepartment[] = [
 ];
 
 /**
+ * The order departments appear in the header (desktop and mobile). Kept apart
+ * from MEGA_MENU on purpose: that array's order is the tie-break for which
+ * department owns a shared sub-category (see mostSpecificDepartment), so
+ * reordering the nav there would silently move breadcrumbs, sub-category
+ * strips and inherited FAQs. Ids missing here sort last.
+ */
+const NAV_ORDER = [
+  'engagement-rings',
+  'chains',
+  'bracelets',
+  'rings',
+  'earrings',
+  'pendants',
+  'necklaces',
+  'diamond',
+];
+
+export const MEGA_MENU_NAV: MegaMenuDepartment[] = [...MEGA_MENU].sort(
+  (a, b) => navRank(a.id) - navRank(b.id),
+);
+
+function navRank(id: string) {
+  const index = NAV_ORDER.indexOf(id);
+  return index === -1 ? NAV_ORDER.length : index;
+}
+
+/**
  * Shopify menu handle behind each `CategoryMenuKey`, mirroring the aliases in
  * HEADER_QUERY. Lets the collection loader look up a child's parent department
  * without pulling the whole header query.

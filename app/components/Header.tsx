@@ -24,6 +24,7 @@ import {AppointmentModal} from '~/components/AppointmentModal';
 import {PHONE} from '~/lib/seo';
 import {
   MEGA_MENU,
+  MEGA_MENU_NAV,
   departmentLinkState,
   getDepartmentColumns,
   getDepartmentItems,
@@ -565,7 +566,7 @@ export function HeaderMenu({
   if (viewport === 'desktop') {
     return (
       <nav className="header-menu-desktop mega-menu" role="navigation">
-        {MEGA_MENU.filter((department) =>
+        {MEGA_MENU_NAV.filter((department) =>
           hasDepartmentItems(header, department),
         ).map((department) => (
           <MegaMenuItem
@@ -944,7 +945,7 @@ function MobileMenu({
       <NavLink end onClick={navigateFromMenu} prefetch="viewport" to="/">
         Home
       </NavLink>
-      {MEGA_MENU.filter((department) =>
+      {MEGA_MENU_NAV.filter((department) =>
         hasDepartmentItems(header, department),
       ).map((department) => {
         const isOpen = openDepartment === department.id;
