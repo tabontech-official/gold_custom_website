@@ -10645,6 +10645,25 @@ html.header-primary-hidden
   margin-bottom: clamp(1.25rem, 2vw, 2rem);
 }
 
+/* "Recently Viewed" reuses the rail above; it follows the FAQs, which already
+   bring their own bottom padding, so it drops the rail's extra top margin. */
+.pdp-similar.pdp-recent {
+  margin-top: 0;
+}
+
+/* PDP rails ("You May Also Like", "Recently Viewed"): every card the same
+   height, with prices on one line. Overrides the general rail rules below
+   (natural card height, 1-line titles not reserving a second line), which
+   left cards of three different heights side by side. Scoped here so the
+   homepage rails keep their behaviour. */
+.pdp-similar .hcarousel-track {
+  align-items: stretch;
+}
+
+.pdp-similar .slider-item .product-item-copy h3 {
+  min-height: 2.7em;
+}
+
 .pdp-similar-title {
   margin: 0 0 0.45rem;
 }

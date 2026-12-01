@@ -1,5 +1,10 @@
 import {Suspense, useEffect, useRef, useState} from 'react';
-import {useLoaderData, Await, useRouteLoaderData} from 'react-router';
+import {
+  useLoaderData,
+  Await,
+  useFetcher,
+  useRouteLoaderData,
+} from 'react-router';
 import type {Route} from './+types/products.$handle';
 import {
   getSelectedProductOptions,
@@ -989,6 +994,8 @@ export default function Product() {
 
       <ProductFaqSection faqs={faqs} />
 
+      <RecentlyViewed productId={product.id} />
+
       <StickyAddToCart
         buyBox={buyBoxRef}
         title={title}
@@ -1043,10 +1050,10 @@ function ProductWishlistButton({handle}: {handle: string}) {
 }
 
 const PRODUCT_TRUST_LABELS = {
-  shipping: 'Free Standard Shipping',
+  shipping: 'Free Shipping',
   returns: '',
   usa: 'Made in U.S.A.',
-  warranty: 'Manufacturing Warranty',
+  warranty: 'Warranty Included',
   support: 'Free Support',
 };
 
@@ -1619,6 +1626,74 @@ function RelatedProducts({
           }}
         </Await>
       </Suspense>
+    </section>
+  );
+}
+
+const RECENTLY_VIEWED_KEY = 'recently-viewed';
+const RECENTLY_VIEWED_MAX = 12;
+
+/**
+ * "Recently Viewed" rail, under the FAQs. The browser keeps only the IDs of
+ * the last products opened (localStorage, newest first); the cards themselves
+ * come fresh from /api/recently-viewed so prices and sale badges are current.
+ * The product being viewed is recorded but never shown, and the section stays
+ * hidden until there is something else to show.
+ */
+function RecentlyViewed({productId}: {productId: string}) {
+  const fetcher = useFetcher<{products: any[]}>();
+  const {load} = fetcher;
+
+  useEffect(() => {
+    let ids: string[] = [];
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem(RECENTLY_VIEWED_KEY) ?? '[]',
+      );
+      if (Array.isArray(saved)) {
+        ids = saved.filter((id) => typeof id === 'string');
+      }
+    } catch {
+      // Unreadable or blocked storage: start a fresh list.
+    }
+    const others = ids.filter((id) => id !== productId);
+    try {
+      localStorage.setItem(
+        RECENTLY_VIEWED_KEY,
+        JSON.stringify([productId, ...others].slice(0, RECENTLY_VIEWED_MAX)),
+      );
+    } catch {
+      // Private mode / full storage: the rail just won't remember this one.
+    }
+    if (others.length) {
+      load(`/api/recently-viewed?ids=${encodeURIComponent(others.join(','))}`);
+    }
+  }, [productId, load]);
+
+  const products = (fetcher.data?.products ?? []).filter(
+    (product) => product.id !== productId,
+  );
+  if (!products.length) return null;
+
+  return (
+    <section className="pdp-similar pdp-recent">
+      <div className="section-inner pdp-similar-header">
+        <h2 className="pdp-similar-title">Recently Viewed</h2>
+      </div>
+      <HorizontalCarousel
+        className="slider-carousel"
+        ariaLabel="Recently viewed"
+        showButtons
+      >
+        {products.map((product) => (
+          <ProductItem
+            key={product.id}
+            product={product}
+            className="slider-item"
+            sizes="240px"
+          />
+        ))}
+      </HorizontalCarousel>
     </section>
   );
 }

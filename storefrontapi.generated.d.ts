@@ -2300,6 +2300,50 @@ export type CustomJewelryCustomerMutation = {
   }>;
 };
 
+export type RecentlyViewedQueryVariables = StorefrontAPI.Exact<{
+  ids:
+    | Array<StorefrontAPI.Scalars['ID']['input']>
+    | StorefrontAPI.Scalars['ID']['input'];
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type RecentlyViewedQuery = {
+  nodes: Array<
+    StorefrontAPI.Maybe<
+      Pick<
+        StorefrontAPI.Product,
+        'id' | 'title' | 'handle' | 'publishedAt' | 'productType'
+      > & {
+        category?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.TaxonomyCategory, 'name'>
+        >;
+        priceRange: {
+          minVariantPrice: Pick<
+            StorefrontAPI.MoneyV2,
+            'amount' | 'currencyCode'
+          >;
+        };
+        featuredImage?: StorefrontAPI.Maybe<
+          Pick<
+            StorefrontAPI.Image,
+            'id' | 'url' | 'altText' | 'width' | 'height'
+          >
+        >;
+        collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'handle'>>};
+        selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.ProductVariant, 'id' | 'availableForSale'> & {
+            price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
+            compareAtPrice?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
+            >;
+          }
+        >;
+      }
+    >
+  >;
+};
+
 export type NewsletterSubscribeMutationVariables = StorefrontAPI.Exact<{
   input: StorefrontAPI.CustomerCreateInput;
 }>;
@@ -4855,6 +4899,10 @@ interface GeneratedQueryTypes {
   '#graphql\n      fragment ProductNode on Product {\n        id\n        title\n        handle\n        # Products sharing a group name show once — see groupProducts.\n        groupName: metafield(namespace: "custom", key: "group_name") {\n          value\n        }\n        tags\n        # Card badges. Tags drive Karat/Diamond and best-sellers\n        # membership drives Best Seller. See cardBadges() in\n        # ProductItem.tsx for why only those, and only from here.\n        tags\n        collections(first: 15) {\n          nodes {\n            handle\n          }\n        }\n        selectedOrFirstAvailableVariant {\n          id\n          availableForSale\n          # Card badges: a Sale badge must come from a real\n          # compare-at price, never from a tag someone typed.\n          price {\n            amount\n            currencyCode\n          }\n          compareAtPrice {\n            amount\n            currencyCode\n          }\n        }\n        variants(first: 1) {\n          nodes {\n            id\n            availableForSale\n          }\n        }\n        priceRange {\n          minVariantPrice {\n            amount\n            currencyCode\n          }\n        }\n        featuredImage {\n          id\n          url\n          altText\n          width\n          height\n        }\n      }\n\n      query CollectionByHandle($handle: String!, $country: CountryCode, $language: LanguageCode) @inContext(country: $country, language: $language) {\n        collection(handle: $handle) {\n          image {\n            url\n            altText\n          }\n          products(first: 48, filters: {available: true}) {\n            nodes {\n              ...ProductNode\n            }\n          }\n        }\n      }\n    ': {
     return: CollectionByHandleQuery;
     variables: CollectionByHandleQueryVariables;
+  };
+  '#graphql\n  query RecentlyViewed(\n    $ids: [ID!]!\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(country: $country, language: $language) {\n    nodes(ids: $ids) {\n      ... on Product {\n        id\n        title\n        handle\n        # New Arrival badge — see cardBadges() in ProductItem.tsx.\n        publishedAt\n        # Canonical card link — see productCanonicalPath.\n        productType\n        category {\n          name\n        }\n        priceRange {\n          minVariantPrice {\n            amount\n            currencyCode\n          }\n        }\n        featuredImage {\n          id\n          url\n          altText\n          width\n          height\n        }\n        # Best Seller badge — see cardBadges() in ProductItem.tsx.\n        collections(first: 15) {\n          nodes {\n            handle\n          }\n        }\n        selectedOrFirstAvailableVariant {\n          id\n          availableForSale\n          price {\n            amount\n            currencyCode\n          }\n          compareAtPrice {\n            amount\n            currencyCode\n          }\n        }\n      }\n    }\n  }\n': {
+    return: RecentlyViewedQuery;
+    variables: RecentlyViewedQueryVariables;
   };
   '#graphql\n  fragment BlackFridayCollection on Collection {\n    handle\n    # The collection\'s own photograph: hero (engagement rings) and the\n    # category tiles.\n    image {\n      id\n      url\n      altText\n      width\n      height\n    }\n    products(first: $first) {\n      nodes {\n        ...ProductItem\n      }\n    }\n  }\n  query BlackFridayLanding(\n    $country: CountryCode\n    $language: LanguageCode\n    $first: Int!\n    $specialsHandle: String!\n  ) @inContext(country: $country, language: $language) {\n    engagementRings: collection(handle: "engagement-rings") {\n      ...BlackFridayCollection\n    }\n    todaysSpecials: collection(handle: $specialsHandle) {\n      ...BlackFridayCollection\n    }\n    bestSellers: collection(handle: "best-sellers") {\n      ...BlackFridayCollection\n    }\n    chains: collection(handle: "chains") {\n      ...BlackFridayCollection\n    }\n    earrings: collection(handle: "earrings") {\n      ...BlackFridayCollection\n    }\n    bracelets: collection(handle: "bracelets") {\n      ...BlackFridayCollection\n    }\n  }\n  #graphql\n  fragment MoneyProductItem on MoneyV2 {\n    amount\n    currencyCode\n  }\n  fragment ProductItem on Product {\n    id\n    handle\n    title\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # Only used to resolve each product card\'s collection-nested link path\n    # (productCanonicalPath). Without them that falls back to the flat\n    # /products/<handle>, which serves the product too.\n    productType\n    category {\n      name\n    }\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    # Hover video — see CardVideo in ProductItem.tsx. Aliased so it can\'t\n    # clash with the media(first: 25) some card queries select alongside this\n    # fragment. Store videos sit third in the gallery, so five covers them.\n    # ExternalVideo is the YouTube embed most products use.\n    cardVideo: media(first: 5) {\n      nodes {\n        # Metal tag (t4optionN_M), matched to the card photo.\n        alt\n        ... on Video {\n          sources {\n            url\n            mimeType\n            height\n          }\n        }\n        ... on ExternalVideo {\n          embedUrl\n          host\n        }\n      }\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # The one real identifier in the ItemList\'s Product nodes — what an\n      # agent or a feed matches this piece by when the title is ambiguous.\n      # See collectionItemListJsonLd.\n      sku\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n    priceRange {\n      minVariantPrice {\n        ...MoneyProductItem\n      }\n      maxVariantPrice {\n        ...MoneyProductItem\n      }\n    }\n  }\n\n': {
     return: BlackFridayLandingQuery;
