@@ -2123,9 +2123,6 @@ button.announcement-link {
 .mega-menu-card:hover .mega-menu-card-img {
   transform: translateY(-3px);
 }
-.header-mega-menu {
-  line-style: none;
-}
 .mega-menu-card-title {
   color: var(--color-ink) !important;
   display: -webkit-box !important;
@@ -2134,6 +2131,7 @@ button.announcement-link {
   font-weight: 600;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   letter-spacing: 0;
   line-height: 1.25;
   max-width: 100%;
@@ -3945,6 +3943,7 @@ button.announcement-link {
   -webkit-box-orient: vertical;
   line-clamp: 2;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 /* The price is the thing people scan, so it is not a footnote. */
@@ -4464,6 +4463,7 @@ button.announcement-link {
   display: -webkit-box !important;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   block-size: 2.7em;
   line-height: 1.35;
   overflow: hidden;
@@ -7960,6 +7960,7 @@ html.header-primary-hidden
   min-height: 2.7em;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
@@ -12337,6 +12338,7 @@ html.header-primary-hidden
   min-height: calc(2 * 1.25em);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .subnav-icon:hover .subnav-icon-label {
