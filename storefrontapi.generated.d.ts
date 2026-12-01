@@ -2140,6 +2140,87 @@ export type AppointmentCustomerMutation = {
   }>;
 };
 
+export type MenuTopEngagementRingsQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type MenuTopEngagementRingsQuery = {
+  products: {
+    nodes: Array<
+      Pick<StorefrontAPI.Product, 'id' | 'title' | 'handle'> & {
+        options: Array<
+          Pick<StorefrontAPI.ProductOption, 'name'> & {
+            optionValues: Array<Pick<StorefrontAPI.ProductOptionValue, 'name'>>;
+          }
+        >;
+        featuredImage?: StorefrontAPI.Maybe<
+          Pick<
+            StorefrontAPI.Image,
+            'id' | 'url' | 'altText' | 'width' | 'height'
+          >
+        >;
+        priceRange: {
+          minVariantPrice: Pick<
+            StorefrontAPI.MoneyV2,
+            'amount' | 'currencyCode'
+          >;
+        };
+        media: {
+          nodes: Array<
+            | Pick<StorefrontAPI.ExternalVideo, 'alt'>
+            | (Pick<StorefrontAPI.MediaImage, 'alt'> & {
+                image?: StorefrontAPI.Maybe<
+                  Pick<
+                    StorefrontAPI.Image,
+                    'id' | 'url' | 'altText' | 'width' | 'height'
+                  >
+                >;
+              })
+            | Pick<StorefrontAPI.Model3d, 'alt'>
+            | Pick<StorefrontAPI.Video, 'alt'>
+          >;
+        };
+        variants: {
+          nodes: Array<{
+            selectedOptions: Array<
+              Pick<StorefrontAPI.SelectedOption, 'name' | 'value'>
+            >;
+            price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
+          }>;
+        };
+      }
+    >;
+  };
+};
+
+export type MenuTagProductsQueryVariables = StorefrontAPI.Exact<{
+  q: StorefrontAPI.Scalars['String']['input'];
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type MenuTagProductsQuery = {
+  products: {
+    nodes: Array<
+      Pick<StorefrontAPI.Product, 'id' | 'title' | 'handle'> & {
+        featuredImage?: StorefrontAPI.Maybe<
+          Pick<
+            StorefrontAPI.Image,
+            'id' | 'url' | 'altText' | 'width' | 'height'
+          >
+        >;
+        priceRange: {
+          minVariantPrice: Pick<
+            StorefrontAPI.MoneyV2,
+            'amount' | 'currencyCode'
+          >;
+        };
+      }
+    >;
+  };
+};
+
 export type ProductNodeFragment = Pick<
   StorefrontAPI.Product,
   'id' | 'title' | 'handle' | 'tags'
@@ -4908,6 +4989,14 @@ interface GeneratedQueryTypes {
   '#graphql\n  query AppointmentProduct($handle: String!) {\n    product(handle: $handle) {\n      title\n      media(first: 1) {\n        nodes {\n          ... on MediaImage {\n            id\n          }\n        }\n      }\n    }\n  }\n': {
     return: AppointmentProductQuery;
     variables: AppointmentProductQueryVariables;
+  };
+  '#graphql\n  query MenuTopEngagementRings($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    products(\n      first: 3\n      sortKey: BEST_SELLING\n      query: "tag:\'Top showing rings\' available_for_sale:true"\n    ) {\n      nodes {\n        id\n        title\n        handle\n        options {\n          name\n          optionValues {\n            name\n          }\n        }\n        featuredImage {\n          id\n          url\n          altText\n          width\n          height\n        }\n        priceRange {\n          minVariantPrice {\n            amount\n            currencyCode\n          }\n        }\n        media(first: 20) {\n          nodes {\n            alt\n            ... on MediaImage {\n              image {\n                id\n                url\n                altText\n                width\n                height\n              }\n            }\n          }\n        }\n        variants(first: 10) {\n          nodes {\n            selectedOptions {\n              name\n              value\n            }\n            price {\n              amount\n              currencyCode\n            }\n          }\n        }\n      }\n    }\n  }\n': {
+    return: MenuTopEngagementRingsQuery;
+    variables: MenuTopEngagementRingsQueryVariables;
+  };
+  '#graphql\n  query MenuTagProducts($q: String!, $country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    products(first: 3, sortKey: BEST_SELLING, query: $q) {\n      nodes {\n        id\n        title\n        handle\n        featuredImage {\n          id\n          url\n          altText\n          width\n          height\n        }\n        priceRange {\n          minVariantPrice {\n            amount\n            currencyCode\n          }\n        }\n      }\n    }\n  }\n': {
+    return: MenuTagProductsQuery;
+    variables: MenuTagProductsQueryVariables;
   };
   '#graphql\n        fragment ProductNode on Product {\n          id\n          title\n          handle\n          # Products sharing a group name show once — see groupProducts.\n          groupName: metafield(namespace: "custom", key: "group_name") {\n            value\n          }\n          tags\n          # Card badges. Tags drive Karat/Diamond and best-sellers\n          # membership drives Best Seller. See cardBadges() in\n          # ProductItem.tsx for why only those, and only from here.\n          tags\n          collections(first: 15) {\n            nodes {\n              handle\n            }\n          }\n          selectedOrFirstAvailableVariant {\n            id\n            availableForSale\n            # Card badges: a Sale badge must come from a real\n            # compare-at price, never from a tag someone typed.\n            price {\n              amount\n              currencyCode\n            }\n            compareAtPrice {\n              amount\n              currencyCode\n            }\n          }\n          variants(first: 1) {\n            nodes {\n              id\n              availableForSale\n            }\n          }\n          priceRange {\n            minVariantPrice {\n              amount\n              currencyCode\n            }\n          }\n          featuredImage {\n            id\n            url\n            altText\n            width\n            height\n          }\n        }\n\n        query CollectionProducts($q: String, $country: CountryCode, $language: LanguageCode) @inContext(country: $country, language: $language) {\n          products(first: 48, query: $q) {\n            nodes {\n              ...ProductNode\n            }\n          }\n        }\n      ': {
     return: CollectionProductsQuery;

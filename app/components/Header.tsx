@@ -630,6 +630,8 @@ type FeaturedProduct = {
   } | null;
   /** Only present on the curated "Display Products" payload. */
   collections?: {nodes: Array<{handle: string}>} | null;
+  /** Top showing rings only: the metal the card shows, e.g. Metal=14K+White+Gold. */
+  optionQuery?: string;
 };
 
 /** One column, or two balanced ones once the list runs past `max` items. */
@@ -663,12 +665,19 @@ function MegaMenuItem({
 }) {
   const fetcher = useFetcher<{products: FeaturedProduct[]}>();
   const handle = department.to.replace('/collections/', '');
+  // Engagement Rings shows best-selling "Top showing rings" in alternating
+  // metals instead of the curated picks — see topEngagementRings.
+  const topRings = department.id === 'engagement-rings';
 
   // Load featured products only when the menu is used, keeping the initial
   // page and route navigation free of background requests for every department.
   function loadProducts() {
     if (fetcher.data || fetcher.state !== 'idle') return;
-    fetcher.load(`/api/collection-products?handle=${handle}`);
+    fetcher.load(
+      department.topTag
+        ? `/api/collection-products?menuTag=${encodeURIComponent(department.topTag)}`
+        : `/api/collection-products?handle=${handle}${topRings ? '&topRings=1' : ''}`,
+    );
   }
 
   // SPECIFIC FIRST: a curated piece is claimed by a department through one of
@@ -754,9 +763,16 @@ function MegaMenuItem({
   // Three cards. The department's own collection is the fallback for a
   // department with nothing curated yet, so a panel still shows cards instead
   // of an empty pane — sliced too, since that one returns the whole collection.
-  const featuredProducts = curated.length
-    ? curated
-    : (fetcher.data?.products ?? []).slice(0, featuredProductCount);
+  // A department with a `topTag` shows the merchant's tagged picks instead;
+  // if none are tagged yet it falls back to the curated picks.
+  const tagged = department.topTag ? fetcher.data?.products ?? [] : [];
+  const featuredProducts = tagged.length
+    ? tagged
+    : curated.length && !topRings
+      ? curated
+      : department.topTag
+        ? []
+        : (fetcher.data?.products ?? []).slice(0, featuredProductCount);
   const productGridCount = featuredProducts.length || featuredProductCount;
 
   // Warm the actual image bytes into the browser cache as soon as the product
@@ -868,7 +884,10 @@ function MegaMenuItem({
                       // These are always the active department's own products
                       // (see featuredProducts above), so link into that
                       // collection — same browsing context, and no redirect.
-                      to={buildProductPath(handle, product.handle)}
+                      to={
+                        buildProductPath(handle, product.handle) +
+                        (product.optionQuery ? `?${product.optionQuery}` : '')
+                      }
                     >
                       {product.featuredImage ? (
                         <Image

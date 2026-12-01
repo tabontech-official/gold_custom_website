@@ -45,6 +45,12 @@ export type MegaMenuDepartment = {
    * Rings' cards skip anything Diamond claims, while the links are untouched.
    */
   yieldsTo?: string[];
+  /**
+   * Shopify product tag the merchant uses to hand-pick this department's three
+   * "Best Sellers" cards. When products carry it, they replace the curated
+   * Display Products picks for this panel.
+   */
+  topTag?: string;
 };
 
 /**
@@ -58,12 +64,14 @@ export const MEGA_MENU: MegaMenuDepartment[] = [
     id: 'bracelets',
     label: 'Bracelets',
     to: '/collections/bracelets',
+    topTag: 'top showing bracelet',
     columns: [{menuKeys: ['braceletsMenu']}],
   },
   {
     id: 'chains',
     label: 'Chains',
     to: '/collections/chains',
+    topTag: 'chain top showing',
     // `tennis-chains` is listed in both the Chains and Diamond menus; Diamond
     // owns it, same reasoning as Rings below.
     yieldsTo: ['diamond'],
@@ -85,18 +93,21 @@ export const MEGA_MENU: MegaMenuDepartment[] = [
     id: 'earrings',
     label: 'Earrings',
     to: '/collections/earrings',
+    topTag: 'top showing earring',
     columns: [{menuKeys: ['earringsMenu']}],
   },
   {
     id: 'pendants',
     label: 'Pendants',
     to: '/collections/pendants',
+    topTag: 'top showing pendant',
     columns: [{menuKeys: ['pendantsMenu']}],
   },
   {
     id: 'rings',
     label: 'Rings',
     to: '/collections/rings',
+    topTag: 'top showing gold rings',
     // "Rings" means gold rings. Diamond and engagement pieces have their own
     // departments and their own panels; the `rings` collection holds all three.
     yieldsTo: ['diamond', 'engagement-rings'],
@@ -121,6 +132,7 @@ export const MEGA_MENU: MegaMenuDepartment[] = [
     id: 'diamond',
     label: 'Diamond',
     to: '/collections/diamond',
+    topTag: 'top showing diamond',
     columns: [{menuKeys: ['diamondMenu']}],
   },
 ];
