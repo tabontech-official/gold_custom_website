@@ -1,5 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
-import {Link} from 'react-router';
+import {Link, useRouteLoaderData} from 'react-router';
+import type {RootLoader} from '~/root';
+import {isProductCampaignEligible} from '~/lib/promotionalCampaign';
 import {Image, Money, useAnalytics} from '@shopify/hydrogen';
 import {cdnLoader} from '~/lib/cdnImage';
 import {analyticsProduct} from '~/lib/analytics';
@@ -73,11 +75,14 @@ export function ProductItem({
     : baseProductUrl;
   const image = cardImageForVariant(product, filterVariant);
   const badges = cardBadges(product);
-  const pricing = promotionPricing(product, filterVariant);
-  const savings = savingsFor(
-    pricing?.price.amount,
-    pricing?.compareAtPrice?.amount,
-  );
+  const root = useRouteLoaderData<RootLoader>('root');
+  const campaign = root?.promotionalCampaign;
+  const selectedPrice = filterVariant?.price?.amount ?? product.selectedOrFirstAvailableVariant?.price?.amount ?? product.priceRange?.minVariantPrice?.amount;
+  const campaignEligible = isProductCampaignEligible(product, selectedPrice, campaign);
+  const pricing = promotionPricing(product, filterVariant, campaign);
+  const savings = pricing?.promotional && campaign
+    ? {percent: Math.round(campaign.discount), amount: Math.round((Number(pricing.compareAtPrice?.amount) - Number(pricing.price.amount)) * 100) / 100}
+    : savingsFor(pricing?.price.amount, pricing?.compareAtPrice?.amount);
   const video = cardVideoSource(product, image);
   /** Drives CardVideo: a mouse resting on the card, or a long press. */
   const [previewing, setPreviewing] = useState(false);
@@ -225,7 +230,18 @@ export function ProductItem({
         })}
       </div>
 
-      {savings && (
+      {campaignEligible && campaign?.badge && (
+        <div className="product-sale-ribbon" aria-label={campaign.badge}>
+          <span><strong>{campaign.badge}</strong></span>
+        </div>
+      )}
+      {savings && campaignEligible && (
+        <span className="product-off-badge" aria-label={`${savings.percent}% off`}>
+          <strong>{savings.percent}%</strong>
+          <span>OFF</span>
+        </span>
+      )}
+      {savings && !campaignEligible && (
         <>
           <span
             className="product-off-badge"

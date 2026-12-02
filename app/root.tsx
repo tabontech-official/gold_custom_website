@@ -11,6 +11,7 @@ import {
   useRouteLoaderData,
   useLocation,
   useMatches,
+  useRevalidator,
 } from 'react-router';
 import {useEffect} from 'react';
 import {rememberPage} from '~/lib/backCache';
@@ -37,6 +38,7 @@ import {
   websiteJsonLd,
 } from '~/lib/seo';
 import {CacheNav} from '~/lib/cache';
+import {PROMOTIONAL_CAMPAIGNS_QUERY, parsePromotionalCampaigns} from '~/lib/promotionalCampaign';
 import {SITE_POLICIES_QUERY, parseSitePolicies, policySeoDescription} from '~/lib/sitePolicies';
 
 export type RootLoader = typeof loader;
@@ -216,7 +218,7 @@ export async function loader(args: Route.LoaderArgs) {
 async function loadCriticalData({context}: Route.LoaderArgs) {
   const {storefront, customerAccount} = context;
 
-  const [header, policiesResponse] = await Promise.all([
+  const [header, policiesResponse, campaignsResponse] = await Promise.all([
     storefront.query(HEADER_QUERY, {
       // The nav tier: 2 min fresh, 12 min worst case. Not CacheLong (24h
       // stale window — a menu edit took an hour plus two page loads to show
@@ -229,6 +231,7 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
       },
     }),
     storefront.query(SITE_POLICIES_QUERY, {cache: CacheNav()}).catch(() => null),
+    storefront.query(PROMOTIONAL_CAMPAIGNS_QUERY, {cache: CacheNav()}).catch(() => null),
     // Not for its value — the deferred `isLoggedIn` below is what the UI
     // reads. Starting it here puts an expired customer token's refresh ahead
     // of the shell. Left to the deferred calls (it also runs inside
@@ -242,7 +245,7 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
     // Add other queries here, so that they are loaded in parallel
   ]);
 
-  return {header, sitePolicies: parseSitePolicies(policiesResponse)};
+  return {header, sitePolicies: parseSitePolicies(policiesResponse), promotionalCampaign: parsePromotionalCampaigns(campaignsResponse)};
 }
 
 /**
@@ -276,6 +279,15 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 export function Layout({children}: {children?: React.ReactNode}) {
   const nonce = useNonce();
   const rootData = useRouteLoaderData<RootLoader>('root');
+  const revalidator = useRevalidator();
+  useEffect(() => {
+    const end = rootData?.promotionalCampaign?.end;
+    if (!end) return;
+    const delay = Date.parse(end) - Date.now();
+    if (delay <= 0) return;
+    const timeout = window.setTimeout(() => revalidator.revalidate(), Math.min(delay + 1000, 2_147_483_647));
+    return () => window.clearTimeout(timeout);
+  }, [rootData?.promotionalCampaign?.end, revalidator.revalidate]);
   const origin = siteOrigin(rootData);
   // Undefined on the error shell, where the root loader never resolved. No
   // tags there is the right outcome — an error page is not a pageview.

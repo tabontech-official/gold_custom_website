@@ -1,4 +1,5 @@
 import {Await, useLoaderData, Link, useRouteLoaderData} from 'react-router';
+import {isCampaignValid} from '~/lib/promotionalCampaign';
 import type {Route} from './+types/_index';
 import {backCachedLoad} from '~/lib/backCache';
 import {Suspense, useEffect, useRef, useState} from 'react';
@@ -71,7 +72,18 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
       url: origin,
       jsonLd: data?.faqs?.length ? [buildFaqJsonLd(data.faqs)] : undefined,
     }),
-    ...(BLACK_FRIDAY_HOMEPAGE ? [] : heroPreloadTags(data?.hero ?? null)),
+    ...(BLACK_FRIDAY_HOMEPAGE ? [] : heroPreloadTags(
+      (() => {
+        const campaign = (rootDataFrom(matches) as any)?.promotionalCampaign;
+        if (!isCampaignValid(campaign) || !campaign?.desktopHero) return data?.hero ?? null;
+        return {
+          slides: [{image: campaign.desktopHero, text: null, position: 'left'}],
+          mobileSlides: campaign.mobileHero
+            ? [{image: campaign.mobileHero, text: null, position: 'left'}]
+            : [],
+        } as HeroContent;
+      })(),
+    )),
   ];
 };
 
@@ -374,9 +386,18 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 export default function Homepage() {
   const data = useLoaderData<typeof loader>();
   const root = useRouteLoaderData<any>('root');
+  const campaign = root?.promotionalCampaign;
+  const campaignHero = isCampaignValid(campaign) && (campaign.desktopHero || campaign.mobileHero)
+    ? {
+        slides: [{image: campaign.desktopHero ?? data.hero?.slides?.[0]?.image ?? campaign.mobileHero!, text: null, position: 'left' as const}],
+        mobileSlides: campaign.mobileHero
+          ? [{image: campaign.mobileHero, text: null, position: 'left' as const}]
+          : [],
+      }
+    : null;
   return (
     <div className="home">
-      {!BLACK_FRIDAY_HOMEPAGE && <Hero content={data.hero} />}
+      {!BLACK_FRIDAY_HOMEPAGE && <Hero content={campaignHero ?? data.hero} />}
       <MarketBar rates={data.goldRates} />
       <ShopByCategory categories={data.categories} />
       {/* Phones and tablets only — the left rail covers 64em and up. */}
@@ -1168,6 +1189,7 @@ const FEATURED_COLLECTION_QUERY = `#graphql
         tags
         collections(first: 15) {
           nodes {
+            id
             handle
           }
         }
@@ -1356,6 +1378,7 @@ const RECOMMENDED_PRODUCTS_QUERY = `#graphql
     tags
     collections(first: 15) {
       nodes {
+        id
         handle
       }
     }
@@ -1532,6 +1555,7 @@ const BEST_SELLING_PRODUCTS_QUERY = `#graphql
     tags
     collections(first: 15) {
       nodes {
+        id
         handle
       }
     }
@@ -1617,6 +1641,7 @@ const NEW_ARRIVALS_BY_GENDER_QUERY = `#graphql
     tags
     collections(first: 15) {
       nodes {
+        id
         handle
       }
     }

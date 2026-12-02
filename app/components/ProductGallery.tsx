@@ -33,10 +33,14 @@ export function ProductGallery({
   media,
   selectedImageUrl,
   title = 'Product',
+  campaignPercent,
+  campaignRibbon,
 }: {
   media: GalleryMedia[];
   selectedImageUrl?: string | null;
   title?: string;
+  campaignPercent?: number;
+  campaignRibbon?: string | null;
 }) {
   // The selected variant's image leads the grid.
   const items = useMemo<GalleryMedia[]>(() => {
@@ -188,6 +192,16 @@ export function ProductGallery({
         </div>
       )}
       <div className="pgg-stage" ref={stageRef}>
+        {campaignPercent && (
+          <span className="product-off-badge" aria-label={`${campaignPercent}% off`}>
+            <strong>{campaignPercent}%</strong><span>OFF</span>
+          </span>
+        )}
+        {campaignRibbon && (
+          <div className="product-sale-ribbon" aria-label={campaignRibbon}>
+            <span><strong>{campaignRibbon}</strong></span>
+          </div>
+        )}
         {/* Damped to ~40% of the finger: the photo tracks the gesture enough to
             feel physical, but never slides so far that the empty stage behind
             it shows.

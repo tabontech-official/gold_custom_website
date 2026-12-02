@@ -709,7 +709,7 @@ export default function Product() {
     product.selectedOrFirstAvailableVariant,
     getAdjacentAndFirstAvailableVariants(product),
   );
-  const campaignPricing = promotionPricing(product, selectedVariant);
+  const campaignPricing = promotionPricing(product, selectedVariant, root?.promotionalCampaign);
   const displayedProductPrice =
     selectedVariant?.price && campaignPricing
       ? {...selectedVariant.price, amount: campaignPricing.price.amount}
@@ -888,6 +888,8 @@ export default function Product() {
       <div className="product-layout">
         <div className="product-gallery-column">
           <ProductGallery
+            campaignPercent={campaignPricing?.promotional ? Math.round(root.promotionalCampaign.discount) : undefined}
+            campaignRibbon={campaignPricing?.promotional ? root.promotionalCampaign.badge : null}
             media={mediaItems}
             selectedImageUrl={galleryLeadImage(
               mediaItems,
@@ -2014,6 +2016,9 @@ const PRODUCT_FRAGMENT = `#graphql
     vendor
     handle
     productType
+    collections(first: 20) {
+      nodes { id handle }
+    }
     # Drives the Picture Pendant photo upload — see isPicturePendantProduct.
     tags
     descriptionHtml
@@ -2238,6 +2243,7 @@ const RECOMMENDED_ITEM_FRAGMENT = `#graphql
     tags
     collections(first: 15) {
       nodes {
+        id
         handle
       }
     }

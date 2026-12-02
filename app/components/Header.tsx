@@ -20,7 +20,7 @@ import {
 } from '@shopify/hydrogen';
 import type {HeaderQuery, CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
-import {SignupModal} from '~/components/SignupModal';
+import {CampaignAnnouncement} from '~/components/CampaignAnnouncement';
 import {AppointmentModal} from '~/components/AppointmentModal';
 import {PHONE} from '~/lib/seo';
 import {
@@ -211,6 +211,7 @@ export function Header({
   publicStoreDomain,
 }: HeaderProps) {
   const {shop} = header;
+  const campaign = useRouteLoaderData<RootLoader>('root')?.promotionalCampaign;
   const topSentinelRef = useRef<HTMLDivElement>(null);
   useScrolledPastAnnouncement(topSentinelRef);
   const hideStickyRow = useHideOnScrollDown();
@@ -239,15 +240,13 @@ export function Header({
         className="top-scroll-sentinel"
         ref={topSentinelRef}
       />
+      <CampaignAnnouncement campaign={campaign} />
       <div className="announcement-bar">
         <AppointmentModal
           triggerLabel="Book Appointment"
           triggerClassName="announcement-link announcement-side announcement-side--start"
         />
-        <SignupModal
-          triggerLabel="New customers: 10% off your first order — sign up"
-          triggerClassName="announcement-text announcement-offer"
-        />
+        <AnnouncementPromises />
         <NavLink
           className="announcement-link announcement-side announcement-side--end"
           prefetch="intent"

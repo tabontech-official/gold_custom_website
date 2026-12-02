@@ -9655,6 +9655,11 @@ html.header-primary-hidden
   letter-spacing: 0.04em;
 }
 
+.pgg-stage > .product-off-badge,
+.pgg-stage > .product-sale-ribbon {
+  z-index: 6;
+}
+
 /* Mobile: smaller text on the Add to bag + Book consultation buttons. */
 @media (max-width: 48em) {
   /* Both purchase buttons: identical label font, letter-spacing and height.
@@ -16854,6 +16859,96 @@ html.header-primary-hidden
   padding: 0;
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+.campaign-announcement {
+  background: linear-gradient(110deg, #3b101a, #76202d 48%, #4b1520);
+  border-bottom: 1px solid #b99354;
+  color: #fff;
+  box-shadow: 0 4px 16px #2d0b1430;
+}
+
+.campaign-announcement-inner {
+  max-width: var(--content-max-width);
+  min-height: 3rem;
+  margin: auto;
+  padding: 0.25rem clamp(1rem, 4vw, 3rem);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(0.9rem, 2.5vw, 2.5rem);
+}
+
+.campaign-announcement-eyebrow {
+  color: #e8c98f;
+  border: 1px solid #c6a56b;
+  padding: 0.3rem 0.6rem;
+  font-family: 'Almarai', sans-serif;
+  font-size: clamp(0.72rem, 0.95vw, 0.88rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.campaign-announcement-text {
+  font-family: 'Almarai', sans-serif;
+  font-size: clamp(0.72rem, 0.95vw, 0.88rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.campaign-announcement-countdown {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.campaign-announcement-ends {
+  color: #ebd2ad;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  margin-right: 0.4rem;
+  text-transform: uppercase;
+}
+
+.campaign-time-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 2.9rem;
+  padding: 0.18rem 0.2rem;
+  border: 1px solid #ffffff45;
+  background: #ffffff0d;
+}
+
+.campaign-time-unit strong {
+  font-size: 1rem;
+  line-height: 1.15;
+}
+
+.campaign-time-unit small {
+  color: #ebd2ad;
+  font-size: 0.48rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 48em) {
+  .campaign-announcement-inner {display: flex; flex-wrap: nowrap; justify-content: center; gap: 0.5rem; min-height: 2.5rem; padding: 0.35rem 0.5rem;}
+  .campaign-announcement-eyebrow {display: none;}
+  .campaign-announcement-text {font-size: 0.65rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 0 1 auto;}
+  .campaign-announcement-countdown {gap: 0.2rem; flex: none;}
+  .campaign-announcement-ends {display: none;}
+  .campaign-time-unit {min-width: 1.85rem; padding: 0.18rem 0.12rem; border: 1px solid #ffffff55; background: #ffffff12;}
+  .campaign-time-unit strong {font-size: 0.65rem;}
+  .campaign-time-unit small {display: block; font-size: 0.36rem; line-height: 1;}
 }
 
 @media (max-width: 48em) {

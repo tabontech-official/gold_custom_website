@@ -2,6 +2,8 @@ import {Money} from '@shopify/hydrogen';
 import type {MoneyV2} from '@shopify/hydrogen/storefront-api-types';
 import {formatUsd, savingsFor} from '~/lib/discount';
 import {promotionPricing} from '~/lib/promotionPricing';
+import {useRouteLoaderData} from 'react-router';
+import type {RootLoader} from '~/root';
 
 export function ProductPrice({
   price,
@@ -12,15 +14,17 @@ export function ProductPrice({
   compareAtPrice?: MoneyV2 | null;
   product?: Parameters<typeof promotionPricing>[0];
 }) {
+  const campaign = useRouteLoaderData<RootLoader>('root')?.promotionalCampaign;
   const pricing =
     product && price
-      ? promotionPricing(product, {price, compareAtPrice})
+      ? promotionPricing(product, {price, compareAtPrice}, campaign)
       : null;
   const displayedPrice = (pricing?.price as MoneyV2 | undefined) ?? price;
   const displayedComparison =
     (pricing?.compareAtPrice as MoneyV2 | null | undefined) ?? compareAtPrice;
-  const savings =
-    displayedPrice && displayedComparison
+  const savings = pricing?.promotional && campaign
+    ? {percent: Math.round(campaign.discount), amount: Math.round((Number(displayedComparison?.amount) - Number(displayedPrice?.amount)) * 100) / 100}
+    : displayedPrice && displayedComparison
       ? savingsFor(displayedPrice.amount, displayedComparison.amount)
       : null;
   return (

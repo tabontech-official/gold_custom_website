@@ -352,6 +352,7 @@ export const PRODUCT_ITEM_FRAGMENT = `#graphql
     tags
     collections(first: 15) {
       nodes {
+        id
         handle
       }
     }
