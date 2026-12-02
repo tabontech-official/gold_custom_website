@@ -20,6 +20,7 @@ import {
 } from '@shopify/hydrogen';
 import type {HeaderQuery, CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
+import {SignupModal} from '~/components/SignupModal';
 import {AppointmentModal} from '~/components/AppointmentModal';
 import {PHONE} from '~/lib/seo';
 import {
@@ -238,13 +239,15 @@ export function Header({
         className="top-scroll-sentinel"
         ref={topSentinelRef}
       />
-      <BlackFridayCountdown />
       <div className="announcement-bar">
         <AppointmentModal
           triggerLabel="Book Appointment"
           triggerClassName="announcement-link announcement-side announcement-side--start"
         />
-        <AnnouncementPromises />
+        <SignupModal
+          triggerLabel="New customers: 10% off your first order — sign up"
+          triggerClassName="announcement-text announcement-offer"
+        />
         <NavLink
           className="announcement-link announcement-side announcement-side--end"
           prefetch="intent"
@@ -304,61 +307,6 @@ export function Header({
         />
       </header>
     </>
-  );
-}
-
-const BLACK_FRIDAY_START = Date.parse('2026-11-27T00:00:00-05:00');
-const BLACK_FRIDAY_END = Date.parse('2026-12-01T00:00:00-08:00');
-
-function BlackFridayCountdown() {
-  const [remaining, setRemaining] = useState<number | null>(null);
-  useEffect(() => {
-    const update = () =>
-      setRemaining(Math.max(0, BLACK_FRIDAY_END - Date.now()));
-    update();
-    const interval = window.setInterval(update, 1000);
-    return () => window.clearInterval(interval);
-  }, []);
-  if (remaining === null || remaining === 0) return null;
-  const saleIsActive = BLACK_FRIDAY_END - remaining >= BLACK_FRIDAY_START;
-  const saleMessage = saleIsActive
-    ? 'Black Friday Sale Is Live.'
-    : 'Early Access Black Friday Sale Is Live.';
-  const days = Math.floor(remaining / 86400000);
-  const hours = Math.floor((remaining / 3600000) % 24);
-  const minutes = Math.floor((remaining / 60000) % 60);
-  const seconds = Math.floor((remaining / 1000) % 60);
-  const units = [
-    ['Days', days],
-    ['Hrs', hours],
-    ['Min', minutes],
-    ['Sec', seconds],
-  ] as const;
-  return (
-    <div className="black-friday-timer-bar">
-      <span className="black-friday-timer-message">
-        <span className="black-friday-timer-long">{saleMessage}</span>
-        <span className="black-friday-timer-short">{saleMessage}</span>
-      </span>
-      <div
-        className="black-friday-timer-units"
-        role="timer"
-        aria-label={`Black Friday ends in ${days} days, ${hours} hours, ${minutes} minutes and ${seconds} seconds`}
-      >
-        {units.map(([label, value]) => (
-          <span className="black-friday-timer-unit" key={label}>
-            <span className="black-friday-timer-label">{label}</span>
-            <span className="black-friday-timer-value">
-              {String(value).padStart(2, '0')}
-            </span>
-          </span>
-        ))}
-      </div>
-      <Link to="/blackfriday" className="black-friday-timer-cta">
-        <span className="black-friday-timer-long">Explore Deals</span>
-        <span className="black-friday-timer-short">Deals</span>
-      </Link>
-    </div>
   );
 }
 

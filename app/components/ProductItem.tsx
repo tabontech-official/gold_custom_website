@@ -236,8 +236,8 @@ export function ProductItem({
           </span>
           <div className="product-sale-ribbon">
             <span>
-              <strong>Black Friday</strong>
-              <span>Deal</span>
+              <strong>Special</strong>
+              <span>Offer</span>
             </span>
           </div>
         </>

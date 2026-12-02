@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {Link} from 'react-router';
+import {SignupModal} from './SignupModal';
 
 /**
  * Floating shortcut to Black Friday deals after the announcement scrolls away.
@@ -20,14 +20,14 @@ export function OfferTab() {
 
   return (
     <div className="offer-tab">
-      <Link className="offer-tab-btn" to="/blackfriday" prefetch="intent">
-        <span>Black Friday</span>
-        <span>Up to <strong>50% off</strong></span>
-      </Link>
+      <SignupModal
+        triggerClassName="offer-tab-btn"
+        triggerLabel={<><span>New customers</span><span><strong>10% off</strong> first order</span></>}
+      />
       <button
         type="button"
         className="offer-tab-close"
-        aria-label="Dismiss the Black Friday tab"
+        aria-label="Dismiss the first order offer tab"
         onClick={() => {
           setVisible(false);
           sessionStorage.setItem('gc-offer-tab-dismissed', '1');

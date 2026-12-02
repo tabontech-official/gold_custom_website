@@ -9,7 +9,6 @@ import type {
 } from 'storefrontapi.generated';
 import {ProductItem} from '~/components/ProductItem';
 import {MarketBar} from '~/components/MarketBar';
-import {BlackFridayFeature} from '~/components/BlackFridayFeature';
 import {CoverflowCarousel} from '~/components/CoverflowCarousel';
 import {DragScroller} from '~/components/DragScroller';
 import {cdnWidth} from '~/lib/cdnImage';
@@ -47,7 +46,7 @@ import {
 } from '~/lib/sitePolicies';
 
 /** One-switch seasonal takeover: restores the Shopify hero when set false. */
-const BLACK_FRIDAY_HOMEPAGE = true;
+const BLACK_FRIDAY_HOMEPAGE = false;
 
 export const meta: Route.MetaFunction = ({data, matches}) => {
   const origin = siteOrigin(rootDataFrom(matches));
@@ -378,11 +377,6 @@ export default function Homepage() {
   return (
     <div className="home">
       {!BLACK_FRIDAY_HOMEPAGE && <Hero content={data.hero} />}
-      <BlackFridayFeature
-        imageSrc="/black%20friday%20sale%20cover.jpg"
-        desktopImageSrc="/Burgundy%20Geometric%20Diamond%20Jewellery%20Set%20desktop.png"
-        imageAlt="Diamond stud earrings and a diamond ring displayed on burgundy jewellery stands"
-      />
       <MarketBar rates={data.goldRates} />
       <ShopByCategory categories={data.categories} />
       {/* Phones and tablets only — the left rail covers 64em and up. */}

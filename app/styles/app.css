@@ -16776,7 +16776,7 @@ html.header-primary-hidden
 }
 
 .offer-tab-btn {
-  background: linear-gradient(135deg, #8f2d3d, #641924);
+  background: linear-gradient(135deg, #282421, #0c0c0c);
   border: 1px solid #d7b97b;
   border-right: 0;
   box-shadow: 0 5px 20px #35101735;
@@ -16810,7 +16810,7 @@ html.header-primary-hidden
 }
 
 .offer-tab-btn:hover {
-  background: #7a1f2b;
+  background: #34302b;
   color: #fff;
   text-decoration: none;
   transform: translateX(-3px);
@@ -16823,7 +16823,7 @@ html.header-primary-hidden
 
 .offer-tab-close {
   align-items: center;
-  background: #641924;
+  background: #0c0c0c;
   border: 2px solid #fff;
   border-radius: 50%;
   color: #fff;
@@ -16842,7 +16842,18 @@ html.header-primary-hidden
 }
 
 .offer-tab-close:hover {
-  background: #8f2d3d;
+  background: #34302b;
+}
+
+.announcement-offer {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 @media (max-width: 48em) {
