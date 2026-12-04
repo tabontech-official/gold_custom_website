@@ -5,18 +5,58 @@ import {Image} from '@shopify/hydrogen';
 import {cdnLoader} from '~/lib/cdnImage';
 import type {CollectionTreeNodeFragment} from 'storefrontapi.generated';
 import {Breadcrumb} from '~/components/Breadcrumb';
-import {SITE, absoluteUrl, pageSeo, rootDataFrom, siteOrigin} from '~/lib/seo';
+import {
+  SITE,
+  absoluteUrl,
+  breadcrumbJsonLd,
+  pageSeo,
+  rootDataFrom,
+  siteOrigin,
+} from '~/lib/seo';
 import {CacheCatalog, CacheNav} from '~/lib/cache';
 import {HEADER_QUERY} from '~/lib/fragments';
 import {CATEGORIES} from '~/lib/categories';
 import {MEGA_MENU, getDepartmentItems} from '~/lib/megaMenu';
 
-export const meta: Route.MetaFunction = ({matches}) =>
-  pageSeo({
+export const meta: Route.MetaFunction = ({matches, data}) => {
+  const origin = siteOrigin(rootDataFrom(matches));
+  const url = absoluteUrl(origin, '/collections');
+  const branches = data?.branches ?? [];
+  return pageSeo({
     title: 'Shop All Collections',
     description: `Browse every ${SITE.name} collection — gold chains, rings, bracelets, pendants, earrings and charms in 10K and 14K gold.`,
-    url: absoluteUrl(siteOrigin(rootDataFrom(matches)), '/collections'),
+    url,
+    // Same three nodes collections.$handle publishes: what the page is, its
+    // trail, and the list it shows (the categories, in rendered order).
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        '@id': `${url}#collection`,
+        url,
+        name: 'Shop All Collections',
+        isPartOf: {'@id': `${origin}/#website`},
+        mainEntity: {'@id': `${url}#categories`},
+      },
+      breadcrumbJsonLd(origin, [
+        {name: 'Home', path: '/'},
+        {name: 'Collections', path: '/collections'},
+      ]),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        '@id': `${url}#categories`,
+        numberOfItems: branches.length,
+        itemListElement: branches.map((branch, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: branch.label,
+          url: absoluteUrl(origin, `/collections/${branch.collection.handle}`),
+        })),
+      },
+    ],
   });
+};
 
 /** Back/Forward reuses this page's data instead of reloading. See ~/lib/backCache. */
 export const clientLoader = ({request, serverLoader}: Route.ClientLoaderArgs) =>
