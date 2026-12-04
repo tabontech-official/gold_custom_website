@@ -134,6 +134,35 @@ function AnnouncementPromises() {
   );
 }
 
+/**
+ * TEMPORARY: engagement-ring clearance sale.
+ *
+ * While true, the maroon clearance bar replaces the gold announcement bar
+ * (Book Appointment / promises / Visit Showroom) at the top of every page.
+ * When the sale ends, set this to false: the normal announcement bar comes
+ * back as it was. Nothing else needs to change. The clearance CSS
+ * (`.clearance-bar` in app.css) is inert while the bar is off, and can be
+ * deleted together with ClearanceBar below once the sale is gone for good.
+ */
+const CLEARANCE_SALE_LIVE = true;
+
+/** The clearance strip. The copy and link live here, nowhere else. */
+function ClearanceBar() {
+  return (
+    <NavLink
+      className="clearance-bar"
+      prefetch="intent"
+      to="/collections/engagement-rings"
+    >
+      <span className="clearance-bar-tag">Clearance sale</span>
+      <span className="clearance-bar-text">
+        Engagement rings <strong>up to 50% off</strong>
+      </span>
+      <span className="clearance-bar-cta">Shop now &rarr;</span>
+    </NavLink>
+  );
+}
+
 export function Header({
   header,
   isLoggedIn,
@@ -172,20 +201,26 @@ export function Header({
         ref={topSentinelRef}
       />
       <CampaignAnnouncement campaign={campaign} />
-      <div className="announcement-bar">
-        <AppointmentModal
-          triggerLabel="Book Appointment"
-          triggerClassName="announcement-link announcement-side announcement-side--start"
-        />
-        <AnnouncementPromises />
-        <NavLink
-          className="announcement-link announcement-side announcement-side--end"
-          prefetch="intent"
-          to="/showroom"
-        >
-          Visit Showroom
-        </NavLink>
-      </div>
+      {/* Top strip. See CLEARANCE_SALE_LIVE: the clearance bar takes the
+          announcement bar's place while the sale runs. */}
+      {CLEARANCE_SALE_LIVE ? (
+        <ClearanceBar />
+      ) : (
+        <div className="announcement-bar">
+          <AppointmentModal
+            triggerLabel="Book Appointment"
+            triggerClassName="announcement-link announcement-side announcement-side--start"
+          />
+          <AnnouncementPromises />
+          <NavLink
+            className="announcement-link announcement-side announcement-side--end"
+            prefetch="intent"
+            to="/showroom"
+          >
+            Visit Showroom
+          </NavLink>
+        </div>
+      )}
 
       {/* Tier 2 — search + region | logo | account + cart */}
       <div className="header-primary">

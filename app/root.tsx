@@ -12,6 +12,7 @@ import {
   useLocation,
   useMatches,
   useRevalidator,
+  Link,
 } from 'react-router';
 import {useEffect} from 'react';
 import {rememberPage} from '~/lib/backCache';
@@ -29,6 +30,7 @@ import {WishlistToast} from './components/WishlistToast';
 import {AnalyticsBridge} from './components/AnalyticsBridge';
 import {analyticsBootstrap, analyticsTagIds} from '~/lib/analytics';
 import {
+  PHONE,
   SITE,
   localBusinessJsonLd,
   organizationJsonLd,
@@ -38,6 +40,7 @@ import {
   websiteJsonLd,
 } from '~/lib/seo';
 import {CacheNav} from '~/lib/cache';
+import {MEGA_MENU_NAV} from '~/lib/megaMenu';
 import {PROMOTIONAL_CAMPAIGNS_QUERY, parsePromotionalCampaigns} from '~/lib/promotionalCampaign';
 import {SITE_POLICIES_QUERY, parseSitePolicies, policySeoDescription} from '~/lib/sitePolicies';
 
@@ -481,17 +484,66 @@ export function ErrorBoundary() {
     errorMessage = error.message;
   }
 
+  const notFound = errorStatus === 404;
   const content = (
-    <div className="route-error">
-      <h1>Oops</h1>
-      <h2>{errorStatus}</h2>
-      {errorMessage && (
-        <fieldset>
-          <pre>{errorMessage}</pre>
-        </fieldset>
-      )}
-    </div>
+    <section className="lost" aria-labelledby="lost-title">
+      <div className="lost-inner">
+        <div className="lost-main">
+          <p className="lost-kicker">
+            <span>{errorStatus}</span>
+            {notFound ? 'Page not found' : 'Something went wrong'}
+          </p>
+          <h1 id="lost-title">
+            {notFound ? 'This page has moved on.' : 'This page didn’t load.'}
+          </h1>
+          <p className="lost-copy">
+            {notFound
+              ? 'The link may be out of date, or the piece has sold. Search the collection, or pick a category to keep browsing.'
+              : 'Please try again in a moment. If it keeps happening, call us and we will help you place your order.'}
+          </p>
+          <form className="lost-search" action="/search" role="search">
+            <input
+              type="search"
+              name="q"
+              placeholder="Search rings, chains, pendants"
+              aria-label="Search the store"
+            />
+            <button type="submit">
+              Search <span aria-hidden="true">&rarr;</span>
+            </button>
+          </form>
+          <p className="lost-help">
+            <Link to="/">Back to home</Link>
+            <span aria-hidden="true">/</span>
+            <span>
+              Need a hand? <a href={PHONE.tel}>{PHONE.display}</a>
+            </span>
+          </p>
+        </div>
+
+        <nav className="lost-index" aria-label="Shop by category">
+          <p className="lost-index-title">Shop by category</p>
+          <ol>
+            {MEGA_MENU_NAV.map((department, index) => (
+              <li key={department.id}>
+                <Link to={department.to} prefetch="intent">
+                  <span className="lost-num">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span>{department.label}</span>
+                  <span className="lost-arrow" aria-hidden="true">
+                    &rarr;
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+    </section>
   );
+  // ponytail: the raw error message stays in the server log, never on the page.
+  if (errorStatus !== 404) console.error(errorMessage);
 
   // A 404 or a failed child loader still has root data — keep the header and
   // footer (and the phone CTA) on those pages. Only a root-loader failure

@@ -1,13 +1,15 @@
 import {useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/collections._index';
 import {backCachedLoad} from '~/lib/backCache';
-import {getPaginationVariables, Image} from '@shopify/hydrogen';
+import {Image} from '@shopify/hydrogen';
 import {cdnLoader} from '~/lib/cdnImage';
-import type {CollectionFragment} from 'storefrontapi.generated';
-import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
+import type {CollectionTreeNodeFragment} from 'storefrontapi.generated';
 import {Breadcrumb} from '~/components/Breadcrumb';
 import {SITE, absoluteUrl, pageSeo, rootDataFrom, siteOrigin} from '~/lib/seo';
-import {CacheCatalog} from '~/lib/cache';
+import {CacheCatalog, CacheNav} from '~/lib/cache';
+import {HEADER_QUERY} from '~/lib/fragments';
+import {CATEGORIES} from '~/lib/categories';
+import {MEGA_MENU, getDepartmentItems} from '~/lib/megaMenu';
 
 export const meta: Route.MetaFunction = ({matches}) =>
   pageSeo({
@@ -17,131 +19,210 @@ export const meta: Route.MetaFunction = ({matches}) =>
   });
 
 /** Back/Forward reuses this page's data instead of reloading. See ~/lib/backCache. */
-export const clientLoader = ({
-  request,
-  serverLoader,
-}: Route.ClientLoaderArgs) => backCachedLoad(request, serverLoader);
-
-export async function loader(args: Route.LoaderArgs) {
-  // Start fetching non-critical data without blocking time to first byte
-  const deferredData = loadDeferredData(args);
-
-  // Await the critical data required to render initial state of the page
-  const criticalData = await loadCriticalData(args);
-
-  return {...deferredData, ...criticalData};
-}
+export const clientLoader = ({request, serverLoader}: Route.ClientLoaderArgs) =>
+  backCachedLoad(request, serverLoader);
 
 /**
- * Load data necessary for rendering content above the fold. This is the critical data
- * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
+ * The collection tree: each homepage category (CATEGORIES, same order as the
+ * homepage tiles), and under it the sub-collections its header dropdown lists.
+ *
+ * Nothing here is hand-maintained. Parents come from CATEGORIES, children from
+ * the Shopify menus behind the mega menu (getDepartmentItems, the exact list
+ * the header dropdown renders, so the two can never disagree). Add a
+ * sub-collection to the Shopify menu and it shows up here too.
  */
-async function loadCriticalData({context, request}: Route.LoaderArgs) {
-  const paginationVariables = getPaginationVariables(request, {
-    pageBy: 24,
+/**
+ * Homepage tiles left off this page: each is already a sub-collection under
+ * another category here (Necklaces under Chains, Charms under Pendants).
+ */
+const HIDDEN_HERE = new Set(['necklaces', 'charms']);
+
+export async function loader({context}: Route.LoaderArgs) {
+  const {storefront} = context;
+
+  // Same query and cache as the root loader, so this is a cache hit.
+  const header = await storefront.query(HEADER_QUERY, {
+    cache: CacheNav(),
+    variables: {headerMenuHandle: 'main-menu'},
   });
 
-  const [{collections}] = await Promise.all([
-    context.storefront.query(COLLECTIONS_QUERY, {
-      cache: CacheCatalog(),
-      variables: paginationVariables,
-    }),
-    // Add other queries here, so that they are loaded in parallel
-  ]);
+  const branches = await Promise.all(
+    CATEGORIES.filter(({handle}) => !HIDDEN_HERE.has(handle)).map(
+      async ({label, handle}) => {
+        const department = MEGA_MENU.find(
+          (d) => d.to === `/collections/${handle}`,
+        );
+        // Menu link title is the label (merchants word nav entries themselves);
+        // the ID fetches the collection's image below.
+        const links = department
+          ? getDepartmentItems(header, department).flatMap((item) =>
+              item.resource?.__typename === 'Collection' && item.resourceId
+                ? [{id: item.resourceId, title: item.title}]
+                : [],
+            )
+          : [];
 
-  return {collections};
-}
+        const {collection, nodes} = await storefront.query(
+          COLLECTION_TREE_BRANCH_QUERY,
+          {
+            cache: CacheCatalog(),
+            variables: {handle, childIds: links.map((link) => link.id)},
+          },
+        );
+        if (!collection) return null;
 
-/**
- * Load data for rendering content below the fold. This data is deferred and will be
- * fetched after the initial page load. If it's unavailable, the page should still 200.
- * Make sure to not throw any errors here, as it will cause the page to 500.
- */
-function loadDeferredData({context}: Route.LoaderArgs) {
-  return {};
+        const byId = new Map(
+          nodes.flatMap((node) =>
+            node?.__typename === 'Collection' ? [[node.id, node] as const] : [],
+          ),
+        );
+        const children: CollectionTreeNodeFragment[] = links.flatMap((link) => {
+          const node = byId.get(link.id);
+          return node ? [{...node, title: link.title}] : [];
+        });
+
+        return {
+          label: department?.label ?? label,
+          collection,
+          children,
+        };
+      },
+    ),
+  );
+
+  return {branches: branches.filter((branch) => branch !== null)};
 }
 
 export default function Collections() {
-  const {collections} = useLoaderData<typeof loader>();
+  const {branches} = useLoaderData<typeof loader>();
 
   return (
-    <div className="collection collections">
+    <div className="collections-tree">
       <div className="section-inner">
-        <Breadcrumb items={[{label: 'Home', to: '/'}, {label: 'Categories'}]} />
-      </div>
+        <Breadcrumb
+          items={[{label: 'Home', to: '/'}, {label: 'Collections'}]}
+        />
 
-      <section className="collection-hero">
-        <div className="section-inner collection-hero-inner">
-          <span className="eyebrow">Browse the Atelier</span>
+        <header className="ctree-head">
+          <p className="ctree-eyebrow">The collection</p>
           <h1>Shop by Category</h1>
-          <p className="collection-description">
-            From solid-gold chains to certified-diamond rings — explore every
-            corner of the house.
-          </p>
-          <p></p>
-        </div>
-      </section>
+          
+          
+        </header>
 
-      <section className="home-section is-soft">
-        <div className="section-inner">
-          <PaginatedResourceSection<CollectionFragment>
-            connection={collections}
-            resourcesClassName="collections-grid"
-          >
-            {({node: collection, index}) => (
-              <CollectionItem
-                key={collection.id}
-                collection={collection}
-                index={index}
-              />
-            )}
-          </PaginatedResourceSection>
+        <div className="ctree-list">
+          {branches.map((branch, index) => (
+            <Branch key={branch.collection.handle} index={index} {...branch} />
+          ))}
         </div>
-      </section>
+      </div>
     </div>
   );
 }
 
-function CollectionItem({
+function Branch({
+  label,
   collection,
+  children,
   index,
 }: {
-  collection: CollectionFragment;
+  label: string;
+  collection: CollectionTreeNodeFragment;
+  children: CollectionTreeNodeFragment[];
   index: number;
 }) {
-  // Skip the many empty / unpublished tag-collections so the grid stays real.
-  if (!collection.products?.nodes?.length) return null;
+  const to = `/collections/${collection.handle}`;
+  const headingId = `ctree-${collection.handle}`;
 
   return (
-    <Link
-      className="collection-item"
-      key={collection.id}
-      to={`/collections/${collection.handle}`}
-      prefetch="intent"
+    <section
+      className="ctree-branch"
+      id={collection.handle}
+      aria-labelledby={headingId}
     >
-      {collection.image ? (
-        <Image
-          loader={cdnLoader}
-          alt={collection.image.altText || collection.title}
-          aspectRatio="1/1"
-          data={collection.image}
-          loading={index < 3 ? 'eager' : undefined}
-          sizes="(min-width: 45em) 400px, 100vw"
+      <Link className="ctree-parent" to={to} prefetch="intent">
+        <Thumb
+          node={collection}
+          sizes="(min-width: 48em) 320px, 100vw"
+          eager={index < 2}
         />
-      ) : (
-        <span className="collection-item-fallback" aria-hidden="true">
-          {collection.title.charAt(0)}
-        </span>
-      )}
-      <div className="collection-item-info">
-        <h5>{collection.title}</h5>
+        <span className="ctree-parent-shade" aria-hidden="true" />
+        <span className="ctree-parent-name">{label}</span>
+      </Link>
+
+      <div className="ctree-body">
+        <div className="ctree-body-head">
+          <span className="ctree-index" aria-hidden="true">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          <h2 id={headingId}>{label}</h2>
+          <Link className="ctree-all" to={to} prefetch="intent">
+            Shop all {label.toLowerCase()}{' '}
+            <span aria-hidden="true">&rarr;</span>
+          </Link>
+        </div>
+
+        {children.length > 0 ? (
+          <ul className="ctree-subs">
+            {children.map((child) => (
+              <li key={child.id}>
+                <Link
+                  className="ctree-sub"
+                  to={`/collections/${child.handle}`}
+                  prefetch="intent"
+                >
+                  <Thumb node={child} sizes="56px" />
+                  <span className="ctree-sub-name">{child.title}</span>
+                  <span className="ctree-sub-arrow" aria-hidden="true">
+                    &rarr;
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="ctree-empty">
+            One curated collection. Browse every piece in {label.toLowerCase()}.
+          </p>
+        )}
       </div>
-    </Link>
+    </section>
   );
 }
 
-const COLLECTIONS_QUERY = `#graphql
-  fragment Collection on Collection {
+/** Collection image, else its first product's, else the initial. */
+function Thumb({
+  node,
+  sizes,
+  eager,
+}: {
+  node: CollectionTreeNodeFragment;
+  sizes: string;
+  eager?: boolean;
+}) {
+  const image = node.image ?? node.products.nodes[0]?.featuredImage;
+  if (!image) {
+    return (
+      <span className="ctree-thumb ctree-thumb--empty" aria-hidden="true">
+        {node.title.charAt(0)}
+      </span>
+    );
+  }
+  return (
+    <Image
+      className="ctree-thumb"
+      loader={cdnLoader}
+      data={image}
+      alt=""
+      aspectRatio="1/1"
+      sizes={sizes}
+      loading={eager ? 'eager' : 'lazy'}
+    />
+  );
+}
+
+const COLLECTION_TREE_BRANCH_QUERY = `#graphql
+  fragment CollectionTreeNode on Collection {
     id
     title
     handle
@@ -154,32 +235,29 @@ const COLLECTIONS_QUERY = `#graphql
     }
     products(first: 1) {
       nodes {
-        id
+        featuredImage {
+          id
+          url
+          altText
+          width
+          height
+        }
       }
     }
   }
-  query StoreCollections(
+  query CollectionTreeBranch(
+    $handle: String!
+    $childIds: [ID!]!
     $country: CountryCode
-    $endCursor: String
-    $first: Int
     $language: LanguageCode
-    $last: Int
-    $startCursor: String
   ) @inContext(country: $country, language: $language) {
-    collections(
-      first: $first,
-      last: $last,
-      before: $startCursor,
-      after: $endCursor
-    ) {
-      nodes {
-        ...Collection
-      }
-      pageInfo {
-        hasNextPage
-        hasPreviousPage
-        startCursor
-        endCursor
+    collection(handle: $handle) {
+      ...CollectionTreeNode
+    }
+    nodes(ids: $childIds) {
+      __typename
+      ... on Collection {
+        ...CollectionTreeNode
       }
     }
   }

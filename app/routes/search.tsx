@@ -67,7 +67,7 @@ export default function SearchPage() {
 
   // `input` is typed as a JSON scalar but is a JSON string at runtime — same
   // normalisation the collection route does before handing facets to the rail.
-  const filters = (result?.items?.products?.productFilters ?? []).map(
+  const filters = (result?.items?.products?.productFilters ?? []).map(                                          
     (filter) => ({
       id: filter.id,
       label: filter.label,

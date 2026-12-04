@@ -13,6 +13,8 @@ import {CartMain} from '~/components/CartMain';
 import {SearchFormPredictive} from '~/components/SearchFormPredictive';
 import {SearchResultsPredictive} from '~/components/SearchResultsPredictive';
 import {RouteProgressBar, RouteTransition} from '~/components/RouteTransition';
+import {PromiseTicker} from '~/components/PromiseTicker';
+import type {SitePolicies} from '~/lib/sitePolicies';
 
 interface PageLayoutProps {
   cart: Promise<CartApiQueryFragment | null>;
@@ -20,6 +22,7 @@ interface PageLayoutProps {
   header: HeaderQuery;
   isLoggedIn: Promise<boolean>;
   publicStoreDomain: string;
+  sitePolicies?: SitePolicies;
   children?: React.ReactNode;
 }
 
@@ -30,6 +33,7 @@ export function PageLayout({
   header,
   isLoggedIn,
   publicStoreDomain,
+  sitePolicies,
 }: PageLayoutProps) {
   return (
     <Aside.Provider>
@@ -62,6 +66,8 @@ export function PageLayout({
           <RouteTransition>{children}</RouteTransition>
         </main>
       </div>
+      {/* Site-wide promise strip, directly above the footer on every route. */}
+      <PromiseTicker policies={sitePolicies} />
       <Footer
         footer={footer}
         header={header}
