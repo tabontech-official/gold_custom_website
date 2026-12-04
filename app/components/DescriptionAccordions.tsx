@@ -1,3 +1,4 @@
+import {useEffect, useRef, useState} from 'react';
 import {localizeLinks, splitDescriptionByHeading} from '~/lib/description';
 
 /**
@@ -9,9 +10,12 @@ import {localizeLinks, splitDescriptionByHeading} from '~/lib/description';
 export function DescriptionAccordions({
   html,
   headingTag,
+  introLast = false,
 }: {
   html?: string | null;
-  headingTag: 'h2' | 'h5';
+  headingTag: 'h2' | 'h5' | 'any';
+  /** Intro copy after the panels, clamped behind "Read more" (the PDP). */
+  introLast?: boolean;
 }) {
   const {intro, sections} = splitDescriptionByHeading(
     localizeLinks(html || ''),
@@ -19,14 +23,19 @@ export function DescriptionAccordions({
   );
   if (!intro && !sections.length) return null;
 
+  const introBlock = !intro ? null : introLast ? (
+    // Keyed by the copy so another product's description starts collapsed.
+    <ReadMoreIntro key={intro} html={intro} />
+  ) : (
+    <div
+      className="product-description-intro"
+      dangerouslySetInnerHTML={{__html: intro}}
+    />
+  );
+
   return (
     <div className="product-accordions">
-      {intro && (
-        <div
-          className="product-description-intro"
-          dangerouslySetInnerHTML={{__html: intro}}
-        />
-      )}
+      {!introLast && introBlock}
 
       {/* Heading as key: it is unique within a description across the whole
           catalogue today (429 collection sections, 0 collisions). A future
@@ -45,6 +54,44 @@ export function DescriptionAccordions({
           />
         </details>
       ))}
+
+      {introLast && introBlock}
+    </div>
+  );
+}
+
+/**
+ * The intro cut to a few lines with a fade, and a "Read more" that opens it.
+ * The button appears only when the copy actually overflows the cut (measured
+ * after hydration), so a two-line description shows no button at all.
+ */
+function ReadMoreIntro({html}: {html: string}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [overflows, setOverflows] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (el) setOverflows(el.scrollHeight > el.clientHeight + 1);
+  }, []);
+
+  return (
+    <div className="product-read-more">
+      <div
+        ref={ref}
+        className={`product-description-intro${open ? '' : ' is-clamped'}`}
+        dangerouslySetInnerHTML={{__html: html}}
+      />
+      {overflows && (
+        <button
+          type="button"
+          className="product-read-more-btn"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? 'Read less' : 'Read more'}
+        </button>
+      )}
     </div>
   );
 }

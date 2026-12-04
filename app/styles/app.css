@@ -224,6 +224,13 @@ code {
      Anything that has to sit below the sticky row reads this token, so the
      collection toolbar's offset follows on its own. */
   --desktop-header-primary-height: clamp(4.4rem, 7.15vw, 5.5rem);
+  /* What is pinned at the viewport top on wide screens, for anything that
+     sticks below it: the logo row up to 60em, then only the menu bar (the
+     logo row scrolls away there; see .header-primary / .header). */
+  --header-pin-h: var(--desktop-header-primary-height);
+  @media (min-width: 60em) {
+    --header-pin-h: var(--header-menu-h, 0px);
+  }
   /* Rendered height of the sticky .header-primary row on mobile: no vertical
      padding left here either, so this is just the 5.2rem logo image.
      Re-measure if .header-logo-img's height at this breakpoint changes. */
@@ -480,8 +487,7 @@ html:has(.overlay.expanded) {
 .product-details,
 .product-details-body,
 .product-options,
-.product-buy-row,
-.product-trust-badges {
+.product-buy-row {
   font-family: var(--font-classic);
 }
 
@@ -1590,28 +1596,11 @@ button.announcement-link {
   top: 0;
   width: 100%;
   z-index: 900;
-  /* Slides out of view on scroll-down, back in on scroll-up — see
-     useHideOnScrollDown in Header.tsx, which toggles .is-hidden and only ever
-     does so once this row's own flow space is above the viewport (the band
-     where it is not is what used to leave a white gap). Transform, not
-     display/visibility: the slide runs on the compositor instead of costing
-     layout every frame. */
-  transform: translateY(0);
-  transition: transform 320ms cubic-bezier(0.22, 0.61, 0.36, 1);
-  will-change: transform;
   @media (min-width: 60em) {
+    /* Desktop: the logo row scrolls away; only the menu bar stays. */
+    position: relative;
     height: var(--desktop-header-primary-height);
     padding: 0 var(--section-pad);
-  }
-}
-
-.header-primary.is-hidden {
-  transform: translateY(-100%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .header-primary {
-    transition: none;
   }
 }
 
@@ -1735,6 +1724,11 @@ button.announcement-link {
   z-index: 899;
   @media (min-width: 60em) {
     display: flex;
+    /* Desktop: the menu bar stays pinned at the top once the logo row has
+       scrolled away. Its height is --header-menu-h (useMenuBarHeight), read
+       through --header-pin-h by everything else that sticks below it. */
+    position: sticky;
+    top: 0;
   }
 }
 
@@ -1828,7 +1822,9 @@ button.announcement-link {
   font-size: var(--navigation-font-size);
   font-weight: 700;
   letter-spacing: var(--navigation-letter-spacing);
-  padding-bottom: 0.4rem;
+  /* Even top and bottom, so the label sits on the bar's vertical centre;
+     bottom-only padding (room for the hover underline) lifted it 0.2rem. */
+  padding-block: 0.4rem;
   position: relative;
   text-decoration: none;
   text-transform: uppercase;
@@ -4454,7 +4450,8 @@ button.announcement-link {
   .es-review-author-block-avatar-link,
   .es-review-info-container,
   .es-review-content :is(img, video, picture),
-  .es-review-content > :has(img, video, picture)
+  .es-review-content > :has(img, video, picture),
+  .es-review-background-container :is([class*='media' i], [class*='attachment' i])
 ) {
   display: none !important;
 }
@@ -6831,30 +6828,20 @@ button.announcement-link {
        guess here previously left the rail's own top filter group parked
        under the toolbar once it started sticking. */
     max-height: calc(
-      100vh - var(--desktop-header-primary-height) -
-        var(--sticky-head-height, 0px) - var(--toolbar-height, 0px) - 1.5rem
+      100vh - var(--header-pin-h) - var(--sticky-head-height, 0px) -
+        var(--toolbar-height, 0px) - 1.5rem
     );
     max-width: none;
     padding: 0.9rem 0 2rem;
     position: sticky;
     top: calc(
-      var(--desktop-header-primary-height) + var(--sticky-head-height, 0px) +
+      var(--header-pin-h) + var(--sticky-head-height, 0px) +
         var(--toolbar-height, 0px) + 0.75rem
     );
     transform: none;
     transition: top 320ms cubic-bezier(0.22, 0.61, 0.36, 1);
     width: auto;
     z-index: 1;
-  }
-
-  html.header-primary-hidden .collection-layout .collection-sidebar {
-    max-height: calc(
-      100vh - var(--sticky-head-height, 0px) - var(--toolbar-height, 0px) -
-        1.5rem
-    );
-    top: calc(
-      var(--sticky-head-height, 0px) + var(--toolbar-height, 0px) + 0.75rem
-    );
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -6984,41 +6971,12 @@ button.announcement-link {
     --pin: var(--mobile-header-height);
   }
   @media (min-width: 60em) {
-    --pin: var(--desktop-header-primary-height);
+    --pin: var(--header-pin-h);
   }
 }
 
-/* The pinned bars follow the header up while it is hidden, or they would keep
-   reserving its height as blank space at the viewport top — sticky's own
-   offset does not know the header has gone.
-
-   They follow it with a TRANSFORM, not by animating `top`: iOS Safari
-   positions sticky elements off the main thread and re-syncs an animating
-   `top` a frame late, which made the category circles shake on every scroll
-   direction change. A transform runs on the compositor, in step with the
-   header's own translateY, so there is never a gap between the two.
-
-   Only while actually stuck (`is-stuck`, set by CollectionStickyHead): a
-   transform also moves the bar while it is still in normal flow, where it
-   would slide up over the collection title. */
-html.header-primary-hidden .collection-sticky-head.is-stuck,
-html.header-primary-hidden
-  .collection-sticky-head.is-stuck
-  + .home-section
-  .collection-toolbar {
-  transform: translateY(calc(-1 * var(--pin)));
-}
-
-/* No sticky head on the page (search, collections without a category strip):
-   nothing to follow, so the toolbar just moves up to the top. */
-html.header-primary-hidden
-  body:not(:has(.collection-sticky-head))
-  .collection-toolbar {
-  top: 0;
-}
-
-/* Collection heading + category icon strip, pinned together under the header
-   (or under the top of the viewport once it slides away). Height is
+/* Collection heading + category icon strip, pinned together under the
+   header (logo row; the menu bar alone on desktop). Height is
    measured by CollectionStickyHead and written to --sticky-head-height so
    .collection-toolbar knows how far down to park. */
 .collection-sticky-head {
@@ -8530,15 +8488,6 @@ html.header-primary-hidden
   outline-offset: 2px;
 }
 
-/* Style code line above the heading */
-.product-sku {
-  margin: 0;
-  font-size: 0.66rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-ink-soft);
-}
-
 /* Desktop: the sticky right column. It holds the heading and the buy panel so
    the two pin together — which is what .product-main did on its own when the
    title still lived inside it, so that layout is unchanged. Below 48em the
@@ -8553,7 +8502,7 @@ html.header-primary-hidden
     /* Was a hardcoded 8.5rem — stale the moment the header's own height
        changes (it has, more than once). This tracks the real header token
        instead of a number someone has to remember to revisit. */
-    top: calc(var(--desktop-header-primary-height) + 1rem);
+    top: calc(var(--header-pin-h) + 1rem);
   }
 }
 
@@ -8692,14 +8641,6 @@ html.header-primary-hidden
   font-size: clamp(1.15rem, 1.9vw, 1.65rem);
 }
 
-.product-metal-label {
-  margin: 0.1rem 0 0;
-  color: var(--color-gold-dark);
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
-
 /* Below the two-column breakpoint the layout stacks. These rules must stay
    after the base ones above: a media query adds no specificity, so at equal
    weight the later declaration wins. */
@@ -8754,20 +8695,8 @@ html.header-primary-hidden
     display: contents;
   }
 
-  .product-financing {
-    order: 3;
-  }
-
   .product-purchase-card {
     order: 4;
-  }
-
-  /* Straight after the buy box: the delivery, exchange and warranty
-     promises belong next to Add to bag, where the decision is made. At 7
-     they sat under the whole description, a long scroll past the button. */
-  .product-trust-badges {
-    order: 5;
-    margin-inline: 0;
   }
 
   /* .fbt is order 6 — set with the rest of its mobile rules further down. */
@@ -8844,59 +8773,11 @@ html.header-primary-hidden
     line-height: 1.16;
   }
 
-  /* A reference number, not a label — sized to be findable when looked for
-     and ignorable otherwise, so the title reads as the first thing. */
-  .product-sku {
-    font-size: 0.56rem;
-    letter-spacing: 0.13em;
-  }
 }
 
 .product-gallery-empty {
   aspect-ratio: 1 / 1;
   background: var(--color-bg-soft);
-}
-
-/* Weight/size, last in the description card — a small labeled spec sheet
-   (Metal Type / Width / Weight / Length), one hairline row per fact, in the
-   same plain style as the accordion rows above it rather than a sentence. */
-.product-specs-text {
-  margin: 0.85rem 0 0;
-}
-
-.product-specs-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--color-border);
-  font-size: 0.85rem;
-}
-
-.product-specs-row:last-child {
-  border-bottom: none;
-}
-
-.product-specs-row dt {
-  flex-shrink: 0;
-  color: var(--color-ink-soft);
-}
-
-/* Flex items default to min-width: auto, which refuses to shrink below the
-   text's own natural width — that is what pushed a longer value ("10K Yellow
-   Gold", "Approx. 31.9g") straight past the card's right edge instead of
-   wrapping. min-width: 0 lets it shrink and wrap like a normal block; the
-   card no longer depends on every product's spec text happening to be short
-   enough to fit one line. */
-.product-specs-row dd {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-  font-weight: 600;
-  text-align: right;
-  overflow-wrap: break-word;
-  color: var(--color-ink);
 }
 
 .product-details {
@@ -9045,65 +8926,6 @@ html.header-primary-hidden
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-}
-
-.merchant-product-specs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 0.85rem 0 0;
-  border-block: 1px solid var(--color-border);
-}
-
-.merchant-product-spec {
-  min-width: 0;
-  padding: 0.55rem 0;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.merchant-product-spec:nth-child(odd) {
-  padding-right: 0.75rem;
-}
-
-.merchant-product-spec:nth-child(even) {
-  padding-left: 0.75rem;
-  border-left: 1px solid var(--color-border);
-}
-
-.merchant-product-spec:nth-last-child(-n + 2) {
-  border-bottom: 0;
-}
-
-.merchant-product-spec dt {
-  color: var(--color-ink-soft);
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
-
-.merchant-product-spec dd {
-  margin: 0.18rem 0 0;
-  color: var(--color-ink);
-  font-size: 0.82rem;
-  font-weight: 600;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 24em) {
-  .merchant-product-specs {
-    grid-template-columns: 1fr;
-  }
-
-  .merchant-product-spec:nth-child(n) {
-    padding-inline: 0;
-    border-left: 0;
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .merchant-product-spec:last-child {
-    border-bottom: 0;
-  }
 }
 
 /* Shop Pay Installments banner under the price. The banner and its "sample
@@ -9729,18 +9551,6 @@ html.header-primary-hidden
   }
 }
 
-.product-finance-note {
-  margin: 0.55rem 0 0;
-  color: var(--color-ink-soft);
-  font-size: 0.82rem;
-  line-height: 1.5;
-  text-align: center;
-}
-
-.product-finance-note a {
-  color: var(--color-gold-dark);
-}
-
 /* Buy line — its own section, separated from the option pickers above */
 .product-purchase-grid {
   display: grid;
@@ -9902,85 +9712,6 @@ html.header-primary-hidden
   border-top: 1px solid var(--color-border);
 }
 
-.product-trust-badges {
-  container-type: inline-size;
-  /* Flush with the IMAGE CARD, not with the gallery: the column is capped
-     at the same 48rem the gallery is, so stretching to it and pushing right
-     past the thumbnail rail leaves both edges level with the big image. The
-     badges used to sit a rail-width wider on the left than the picture above
-     them. */
-  align-self: stretch;
-  margin-left: var(--pgg-stage-offset);
-  box-sizing: border-box;
-  min-width: 0;
-  /* .pdp-card's own uniform padding — this rule comes after it in the file,
-     so this wins outright. */
-  padding: clamp(0.6rem, 2vw, 1rem) clamp(0.55rem, 2vw, 0.85rem);
-}
-
-.product-trust-badge-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(0.5rem, 2cqi, 0.85rem);
-  min-width: 0;
-}
-
-.product-trust-badge {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 0.18rem;
-  min-width: 0;
-  color: #050505;
-  text-align: center;
-}
-
-.product-trust-icon {
-  display: block;
-  width: clamp(1.35rem, 6cqi, 2rem);
-  margin-bottom: 0.25rem;
-  color: #d4af37;
-}
-
-.product-trust-icon svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 3.2;
-}
-
-.product-trust-title {
-  font-size: clamp(0.6rem, 4cqi, 0.7rem);
-  font-weight: 600;
-  line-height: 1.15;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 66em) {
-  .product-trust-badges {
-    margin-left: 0;
-  }
-}
-
-@container (max-width: 36rem) {
-  .product-trust-badge-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@container (max-width: 18rem) {
-  .product-trust-badge-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 .product-spec-list {
   margin: 0;
   display: grid;
@@ -10007,49 +9738,17 @@ html.header-primary-hidden
   color: var(--color-ink);
 }
 
-/* Important note — always visible, last in the detail column */
-/* Was `display: none` unconditionally — written, styled, and never once
-   shown. Care instructions for a soft precious metal are exactly the kind
-   of detail a premium buyer expects, so this is live now instead of dead
-   weight in the DOM. */
-.product-note {
-  /* Hidden again for now, per request — content and styling stay in place
-     to bring back later rather than deleting the work. */
-  display: none;
-  border: 1px solid var(--color-gold);
-  border-radius: 8px;
-  background: var(--color-gold-soft);
-  padding: 0.85rem 1rem;
-}
-
-.product-note h3 {
-  margin: 0 0 0.4rem;
-  font-family: var(--font-body);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-gold-deep);
-}
-
-.product-note p {
-  margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.6;
-  color: var(--color-ink);
-}
-
 /* FAQ section — centered on the page, each answer toggles */
 .pdp-faq-section {
-  padding: 1.5rem 0 1rem;
+  padding: 1rem 0 0.75rem;
   @media (min-width: 48em) {
-    padding: 2.25rem 0 1.5rem;
+    padding: 1.5rem 0 1rem;
   }
 }
 
 /* Centered, matching the front-page section headings (underline accent). */
 .pdp-faq-title {
-  margin: 0 0 1.5rem;
+  margin: 0 0 1rem;
   text-align: center;
 }
 
@@ -10473,6 +10172,20 @@ html.header-primary-hidden
   height: auto;
 }
 
+/* Photo with its own price under it. */
+.fbt-thumb-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.fbt-thumb-price {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
 .fbt-buy {
   display: flex;
   flex-direction: column;
@@ -10595,16 +10308,16 @@ html.header-primary-hidden
     overflow-wrap: anywhere;
   }
 
+  /* One row: thumbs left; total with the button under it, right. */
   .fbt-body {
-    align-items: stretch;
-    flex-direction: column;
-    flex-wrap: nowrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
     gap: 0.75rem;
   }
 
   .fbt-thumbs {
     flex: none;
-    justify-content: center;
   }
 
   .fbt-thumb {
@@ -10616,18 +10329,27 @@ html.header-primary-hidden
   }
 
   .fbt-buy {
-    flex: none;
     min-width: 0;
-    width: 100%;
+    gap: 0.5rem;
+  }
+
+  .fbt-total {
+    align-items: flex-end;
+    text-align: right;
   }
 
   .fbt-total strong {
     font-size: clamp(1rem, 5cqi, 1.25rem);
   }
 
+  .fbt-buy > :not(.fbt-total) {
+    max-width: none;
+  }
+
   .fbt-add {
-    min-height: 2.5rem;
-    padding-inline: 0.75rem;
+    min-height: 2.25rem;
+    padding-block: 0.35rem;
+    padding-inline: 0.5rem;
     font-size: clamp(0.68rem, 3cqi, 0.8rem);
     line-height: 1.2;
     white-space: normal;
@@ -10638,17 +10360,21 @@ html.header-primary-hidden
    --similar-edge keeps the arrows flush with the centered .section-inner
    even past the content max-width. */
 .pdp-similar {
-  margin-top: clamp(2rem, 4vw, 4rem);
+  /* Top padding and the arrows' `top` both read this, so the arrows stay
+     centred on the title line whatever the padding becomes. */
+  --similar-pad-top: 1.25rem;
+  margin-top: clamp(1rem, 2vw, 1.5rem);
   position: relative;
-  padding: clamp(2.5rem, 4vw, 3.5rem) 0 1.25rem;
+  padding: var(--similar-pad-top) 0 0.75rem;
   --similar-edge: var(--section-pad);
   @media (min-width: 48em) {
-    padding: clamp(3.5rem, 5vw, 5rem) 0 2rem;
+    --similar-pad-top: clamp(1.5rem, 2.5vw, 2rem);
+    padding-bottom: 1rem;
   }
 }
 
 .pdp-similar-header {
-  margin-bottom: clamp(1.25rem, 2vw, 2rem);
+  margin-bottom: clamp(0.75rem, 1.5vw, 1.25rem);
 }
 
 /* "Recently Viewed" reuses the rail above; it follows the FAQs, which already
@@ -10683,7 +10409,11 @@ html.header-primary-hidden
 }
 
 .pdp-similar .hcarousel-btn {
-  top: 2.9rem;
+  /* Title line box (h2 size × 1.2 line-height) minus the 1.9rem button,
+     halved: the arrows sit level with "You May Also Like". */
+  top: calc(
+    var(--similar-pad-top) + (clamp(1.375rem, 2.6vw, 2rem) * 1.2 - 1.9rem) / 2
+  );
   transform: none;
   width: 1.9rem;
   height: 1.9rem;
@@ -10705,12 +10435,6 @@ html.header-primary-hidden
 
 .pdp-similar .hcarousel-btn-next {
   right: var(--similar-edge);
-}
-
-@media (min-width: 48em) {
-  .pdp-similar .hcarousel-btn {
-    top: 4rem;
-  }
 }
 
 @media (max-width: 48em) {
@@ -16973,8 +16697,10 @@ html.header-primary-hidden
 /* --------------------------------------------------
  * components/StickyAddToCart — phone buy bar on the product page
  * --------------------------------------------------
- * Phones only, at the product page's own 48em stacking breakpoint. Above it
- * the buy column is sticky, so the real Add to bag never leaves the screen.
+ * Phones only, at the product page's own 48em stacking breakpoint, and there
+ * from page load: below 48em it is the only Add to bag and heart (the buy
+ * box's own row is hidden, see the PDP buy column block). Above it the buy
+ * column is sticky, so the real Add to bag never leaves the screen.
  */
 .sticky-atc {
   display: none;
@@ -16982,97 +16708,75 @@ html.header-primary-hidden
 
 @media (max-width: 48em) {
   :root {
-    /* The bar's height above the home indicator. Also read by the offer-tab
-       lift below, which is why it is a token and not a value on the bar. */
-    --sticky-atc-h: 4rem;
+    /* The bar's height above the home indicator: 44px button + 8px above
+       and below. Read by the page padding and the offer-tab lift below. */
+    --sticky-atc-h: 3.75rem;
+  }
+
+  /* The bar must never sit on top of the last of the page or the footer. */
+  body:has(.sticky-atc) {
+    padding-bottom: calc(var(--sticky-atc-h) + env(safe-area-inset-bottom));
   }
 
   .sticky-atc {
     align-items: center;
-    background: var(--color-bg);
-    border-top: 1px solid var(--color-border);
+    background: #fff;
+    border-top: 1px solid #e6e1d8;
     bottom: 0;
-    box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.06);
     box-sizing: border-box;
     display: flex;
-    gap: 0.75rem;
-    height: calc(var(--sticky-atc-h) + env(safe-area-inset-bottom));
+    gap: 10px;
     left: 0;
-    /* The right end stays empty for Tidio's launcher. It owns the
-       bottom-right corner and stacks above this bar (#tidio-chat is pinned
-       at 1999), so it stays visible and tappable and never lands on Add to
-       bag. ponytail: 5.25rem clears Tidio's default bubble; re-measure on a
-       phone if the widget's position or size is changed in Tidio. */
-    padding: 0 5.25rem env(safe-area-inset-bottom) var(--section-pad);
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
     position: fixed;
     right: 0;
-    /* Fixed and transform-only, so showing it moves nothing else on the
-       page (no CLS). Hiding trails the slide by the same 250ms, so the bar
-       leaves the tab order and the accessibility tree once it is off screen
-       rather than vanishing mid-slide. */
-    transform: translateY(100%);
-    transition:
-      transform 250ms ease,
-      visibility 0s linear 250ms;
-    visibility: hidden;
     /* Over page content, the offer tab (60) and the collection's sticky bars
        (50/55); under the header (900), Tidio (1999) and every overlay
        (2000), so the cart drawer and modals still cover it. */
     z-index: 70;
   }
 
-  .sticky-atc.is-visible {
-    transform: none;
-    transition: transform 250ms ease;
-    visibility: visible;
+  .sticky-atc form {
+    display: flex;
+    flex: 0 0 auto;
   }
 
-  .sticky-atc-info {
-    display: grid;
+  .sticky-atc .product-page-wishlist {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    border: 1px solid #e6e1d8;
+    border-radius: 6px;
+  }
+
+  /* Tidio's launcher sits bottom-left over this bar once it has loaded
+     (it loads on the first tap/scroll), so the bar starts after it. */
+  body:has(#tidio-chat) .sticky-atc {
+    padding-left: 72px;
+  }
+
+  /* Takes the rest of the row before the heart. */
+  .sticky-atc-btn {
     flex: 1 1 auto;
-    gap: 0.1rem;
     min-width: 0;
-  }
-
-  .sticky-atc-title {
-    font-size: 0.78rem;
-    line-height: 1.25;
-    margin: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 6px;
+    background: #0b0b0b;
+    border-color: #0b0b0b;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
     white-space: nowrap;
   }
 
-  .sticky-atc-price {
-    font-size: 0.9rem;
-    font-weight: 700;
-  }
-
-  /* .product-atc's look at the main button's phone size. Later in the file
-     than .product-atc at equal weight, so `width: auto` undoes its
-     full-width default and the title keeps the room. */
-  .sticky-atc-btn {
-    flex: 0 0 auto;
-    font-size: 0.72rem;
-    height: 2.8rem;
-    min-height: 2.8rem;
-    padding: 0 1.1rem;
-    width: auto;
-  }
-
   /* The 10%-off tab sits just above Tidio's launcher, which is exactly where
-     this bar's top edge lands. Lifted clear while the bar is up. */
-  body:has(.sticky-atc.is-visible) .offer-tab {
+     this bar's top edge lands. */
+  body:has(.sticky-atc) .offer-tab {
     --offer-tab-bottom: calc(
       var(--sticky-atc-h) + 0.75rem + env(safe-area-inset-bottom)
     );
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sticky-atc,
-  .sticky-atc.is-visible {
-    transition: none;
   }
 }
 
@@ -17412,5 +17116,796 @@ html.header-primary-hidden
   .collection-toolbar .share-text-trigger {
     gap: 0;
     letter-spacing: 0.035em;
+  }
+}
+
+/* ===== PDP buy column — Gold-Custom-Product-Page-Design =====
+   Card 1 (heading + purchase card, joined on desktop) and Card 2 (details).
+   Last in the file and scoped to .product-buy-column, so it settles the
+   column over the older layered PDP rules above without editing each one.
+   The left column (gallery, FBT, reviews) is untouched. */
+.product-buy-column {
+  --pdp-ink: #111;
+  --pdp-soft: #5f5a54;
+  --pdp-gold: #b8935f;
+  --pdp-gold-text: #8c6d3f;
+  --pdp-gold-soft: #f4ecdf;
+  --pdp-line: #e6e1d8;
+  --pdp-green: #2f7a4f;
+  color: var(--pdp-ink);
+}
+
+.product-buy-column .pdp-card {
+  background: #f6f6f7;
+  border: 1px solid rgba(17, 17, 17, 0.07);
+  border-radius: 12px;
+  box-shadow: none;
+  padding: 22px 24px;
+}
+
+.product-buy-column .product-purchase-card {
+  gap: 14px;
+  padding-bottom: 22px;
+}
+
+@media (min-width: 48em) {
+  .product-buy-column {
+    gap: 0;
+  }
+
+  .product-buy-column .product-main {
+    gap: 12px;
+  }
+
+  /* Heading + purchase card read as one card: no seam between them. */
+  .product-buy-column .product-heading.pdp-card {
+    gap: 6px;
+    padding-bottom: 0;
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .product-buy-column .product-purchase-card.pdp-card {
+    padding-top: 12px;
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+  }
+
+}
+
+/* --- Heading --- */
+.product-buy-column .product-sku {
+  margin: 0;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.product-buy-column .product-heading h1 {
+  color: var(--pdp-ink);
+  font-size: clamp(1.3rem, 5.6vw, 1.625rem);
+  /* The site's heading voice (global h1-h6): Almarai 600 → its 700 face. */
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.pdp-metal-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pdp-gold-text);
+}
+
+.pdp-metal-swatch {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.12);
+}
+
+.pdp-metal-swatch.is-yellow {
+  background: linear-gradient(135deg, #f1d98a, #c9a246);
+}
+
+.pdp-metal-swatch.is-white {
+  background: linear-gradient(135deg, #f4f4f2, #c4c4c0);
+}
+
+.pdp-metal-swatch.is-rose {
+  background: linear-gradient(135deg, #f3c4b0, #c98b74);
+}
+
+.pdp-metal-swatch.is-two-tone {
+  background: linear-gradient(135deg, #e3bd62 50%, #d6d6d2 50%);
+}
+
+.pdp-metal-swatch.is-tri-color {
+  background: conic-gradient(#e3bd62 0 33%, #d6d6d2 0 66%, #e3a58f 0);
+}
+
+/* --- Price --- */
+.product-buy-column .product-price-row {
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.product-buy-column .product-price,
+.product-buy-column .product-price-on-sale {
+  font-family: inherit;
+  font-size: clamp(1.6rem, 7vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.product-buy-column .product-monthly {
+  margin-top: -8px;
+}
+
+/* --- Spec grid, 3 across --- */
+/* --spec-cols is set from the cell count (SpecGrid): 1-3 cells one row,
+   4 cells 2×2, 5+ cells three across. */
+.pdp-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--spec-cols, 3), minmax(0, 1fr));
+  margin: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--pdp-line);
+  border-radius: 10px;
+}
+
+/* Lines drawn outward and clipped by the panel, so the outer edge never
+   doubles up whatever the cell count. */
+.pdp-spec {
+  min-width: 0;
+  padding: 10px 14px;
+  box-shadow:
+    1px 0 0 var(--pdp-line),
+    0 1px 0 var(--pdp-line);
+}
+
+/* 5+ cells: the last cell takes the rest of its row, so no empty box. */
+.pdp-spec:nth-child(n + 5):nth-child(3n + 1):last-child {
+  grid-column: span 3;
+}
+
+.pdp-spec:nth-child(n + 5):nth-child(3n + 2):last-child {
+  grid-column: span 2;
+}
+
+.pdp-spec dt {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a847c;
+}
+
+.pdp-spec dd {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--pdp-ink);
+  overflow-wrap: anywhere;
+}
+
+.pdp-spec dd small {
+  margin-left: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pdp-soft);
+}
+
+/* --- Options + buttons (ProductForm) --- */
+.product-buy-column .product-customize-card {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.product-buy-column .product-customize-card .pdp-card-label {
+  display: none;
+}
+
+.product-buy-column .product-selectors {
+  gap: 12px 16px;
+  margin-bottom: 0;
+}
+
+.product-buy-column .product-options-header {
+  margin: 0 0 8px;
+}
+
+.product-buy-column .product-options-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.product-buy-column .variant-select-trigger {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--pdp-line);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.product-buy-column .product-form {
+  display: grid;
+  gap: 14px;
+}
+
+.product-buy-column .product-purchase-grid {
+  gap: 10px;
+  margin-top: 0;
+}
+
+.product-buy-column .product-atc,
+.product-buy-column .pdp-consult {
+  height: 50px;
+  min-height: 50px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.product-buy-column .product-atc {
+  background: #0b0b0b;
+  border-color: #0b0b0b;
+}
+
+.product-buy-column .product-atc-price {
+  font-size: inherit;
+  letter-spacing: inherit;
+}
+
+.product-buy-column .pdp-consult {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #fff;
+  border: 1.5px solid #0b0b0b;
+  white-space: nowrap;
+}
+
+.product-buy-column .product-page-wishlist {
+  width: 50px;
+  min-height: 50px;
+  border: 1px solid var(--pdp-line);
+  border-radius: 6px;
+}
+
+/* --- Pay over time --- */
+.product-buy-column .product-financing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin: 2px 0 0;
+  padding: 14px 0 0;
+  background: none;
+  border-top: 1px solid var(--pdp-line);
+  border-radius: 0;
+  text-align: left;
+}
+
+.product-financing-copy {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.product-buy-column .product-financing-label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--pdp-ink);
+}
+
+.product-financing-copy p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--pdp-soft);
+}
+
+.product-buy-column .product-financing-list {
+  flex: 0 1 11rem;
+  gap: 10px;
+  max-width: 11rem;
+  margin: 0;
+}
+
+/* --- Trust strip --- */
+.pdp-trust-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--pdp-line);
+  border-radius: 10px;
+}
+
+.pdp-trust-strip li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--pdp-soft);
+}
+
+.pdp-trust-strip li + li {
+  border-left: 1px solid var(--pdp-line);
+}
+
+.pdp-trust-strip svg {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--pdp-gold);
+}
+
+.pdp-trust-strip span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pdp-trust-strip strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--pdp-ink);
+}
+
+.pdp-trust-strip a {
+  color: var(--pdp-gold-text);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* Two classes: `.pdp-trust-strip span` above would otherwise show it. */
+.pdp-trust-strip .pdp-trust-short {
+  display: none;
+}
+
+/* Google reviews on the PDP in the site font, numbers included (4.9, 459):
+   the widget otherwise draws in system-ui (see .google-reviews-stage) and
+   its own font on inner nodes, hence every node and !important. */
+.product-google-reviews .google-reviews-stage,
+.product-google-reviews .google-reviews-stage * {
+  font-family: var(--font-classic) !important;
+}
+
+/* --- Card 2: details --- */
+/* The intro comes after the panels here (introLast), so it is spaced from
+   above, and the panels start the card without a rule over them. */
+.product-buy-column .product-description-intro {
+  margin: 14px 0 0;
+  padding-bottom: 0;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+
+
+
+
+.product-buy-column .product-details {
+  border-bottom: 1px solid var(--pdp-line);
+}
+
+.product-buy-column .product-description-intro.is-clamped {
+  /* ~6 lines at the intro's 1.65 line-height, fading out at the cut. */
+  max-height: calc(1.65em * 6);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+.product-read-more-btn {
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--pdp-gold-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.product-buy-column .product-accordions .product-details:first-of-type {
+  border-top: 0;
+}
+
+.product-buy-column .product-details > summary {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 13px 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.product-buy-column .product-details > summary::after {
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.product-buy-column .share-inline {
+  border-top-color: var(--pdp-line);
+  justify-content: space-between;
+}
+
+.product-buy-column .share-inline-label {
+  color: var(--pdp-gold-text);
+  font-weight: 700;
+}
+
+.product-buy-column .share-inline-btn {
+  background: #fff;
+  border: 1px solid var(--pdp-line);
+}
+
+@media (min-width: 48em) {
+  /* Compact desktop: tighter padding, gaps and controls, same layout. */
+  /* Whole page narrower: was 48rem gallery + 40rem buy column. The buy
+     column's cards are 540px wide: .product-main keeps --section-pad of
+     right gutter inside the track, so the track adds it back. The
+     breadcrumb shares the tracks so it stays lined up. */
+  .product-layout,
+  .breadcrumb--pdp {
+    grid-template-columns:
+      minmax(0, 40rem)
+      minmax(22rem, calc(540px + var(--section-pad)));
+  }
+
+  .product-buy-column .product-main {
+    gap: 12px;
+  }
+
+  .product-buy-column .pdp-card {
+    padding: 20px 24px;
+  }
+
+  /* Left column (FBT, Google reviews): the right column's card surface and
+     the same 12px between cards, so both sides read as one system. */
+  .product-gallery-column {
+    gap: 12px;
+  }
+
+  .fbt.pdp-card,
+  .product-google-reviews .google-reviews-stage {
+    margin-top: 0;
+    padding: 20px 24px;
+    background: #f6f6f7;
+    border: 1px solid rgba(17, 17, 17, 0.07);
+    border-radius: 12px;
+    box-shadow: none;
+  }
+
+  .product-google-reviews .google-reviews-stage {
+    padding: 16px;
+  }
+
+  /* The global `section { padding: 2rem 0 }` put 32px over the reviews,
+     so the gap above them was 44px against 12px everywhere else. */
+  .product-google-reviews {
+    padding-block: 0;
+  }
+
+  /* Elfsight stacks and centres its header when it is 600px wide or less
+     (googleReviews.js v3.60: isSmall = width <= 600), which this column
+     always is. Keep the rating left and "Review us on Google" right. */
+  .product-google-reviews [class*='HeaderContainer__Inner'] {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    text-align: left !important;
+  }
+
+  .product-google-reviews [class*='HeaderContainer__Inner'] .es-header-info {
+    align-items: flex-start !important;
+  }
+
+  .product-google-reviews :is(
+    [class*='HeaderHeading__Container'],
+    [class*='HeaderRating__RatingContainer']
+  ) {
+    justify-content: flex-start !important;
+  }
+
+  /* The options block inside the card is a .pdp-card too: keep it flush so
+     the Length/Metal labels line up with everything else. */
+  .product-buy-column .product-customize-card.pdp-card {
+    padding: 0;
+  }
+
+  .product-buy-column .product-purchase-card {
+    gap: 12px;
+    padding-bottom: 18px;
+  }
+
+  .product-buy-column .product-heading h1 {
+    font-size: 1.5rem;
+  }
+
+  .product-buy-column .product-price,
+  .product-buy-column .product-price-on-sale {
+    font-size: 1.75rem;
+  }
+
+  .pdp-spec {
+    padding: 8px 12px;
+  }
+
+  .pdp-spec dd {
+    margin-top: 3px;
+    font-size: 15px;
+  }
+
+  .product-buy-column .variant-select-trigger {
+    min-height: 42px;
+  }
+
+  .product-buy-column .product-form {
+    gap: 10px;
+  }
+
+  .product-buy-column .product-purchase-grid {
+    gap: 8px;
+  }
+
+  .product-buy-column .product-atc,
+  .product-buy-column .pdp-consult {
+    height: 46px;
+    min-height: 46px;
+  }
+
+  .product-buy-column .product-page-wishlist {
+    width: 46px;
+    min-height: 46px;
+  }
+
+  .product-buy-column .product-financing {
+    padding-top: 10px;
+  }
+
+  .pdp-trust-strip li {
+    padding: 10px;
+  }
+
+  .product-buy-column .product-description-intro {
+    margin-top: 12px;
+  }
+}
+
+/* Phone-only pieces; shown in the block below. */
+.pdp-mobile-top,
+.pdp-karat-badge {
+  display: none;
+}
+
+/* --- Phone (Gold-Custom-Product-Page-Mobile) ---
+   Back link → gallery → heading → buy box → 8px divider → details → FBT →
+   reviews. White page, 16px sides, hairline panels, no cards around the buy
+   box. Add to bag and the heart live only in the fixed bar (StickyAddToCart). */
+@media (max-width: 48em) {
+  .breadcrumb--pdp {
+    display: none;
+  }
+
+  .pdp-mobile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+  }
+
+  .pdp-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: #111;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .pdp-back svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Plain text, same voice as the metal line it replaces. */
+  .pdp-karat-badge {
+    display: inline;
+    color: #8c6d3f;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* The metal is in the badge above the photos on a phone. */
+  .pdp-metal-line {
+    display: none;
+  }
+
+  .product-layout {
+    padding-inline: 16px;
+  }
+
+  /* Edge to edge; the gallery component itself is unchanged. */
+  .product-grid-gallery {
+    order: 1;
+    width: auto;
+    margin-inline: -16px;
+  }
+
+  .product-buy-column .product-heading {
+    order: 2;
+    gap: 6px;
+    margin: 6px 0 0;
+  }
+
+  .product-buy-column .product-purchase-card {
+    order: 3;
+  }
+
+  .product-buy-column .product-details-card {
+    order: 4;
+  }
+
+  .fbt {
+    order: 5;
+  }
+
+  .product-google-reviews {
+    order: 6;
+  }
+
+  .product-buy-column .product-heading.pdp-card,
+  .product-buy-column .product-purchase-card.pdp-card,
+  .product-buy-column .product-details-card.pdp-card {
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  /* The 8px grey band between the buy box and the details. */
+  .product-buy-column .product-details-card.pdp-card {
+    margin: 12px -16px 0;
+    padding: 20px 16px 4px;
+    border-top: 8px solid #f2f2f3;
+  }
+
+  /* Type: H1 22, price 28, body 14.5, nothing under 12. */
+  .product-buy-column .product-heading h1 {
+    font-size: 22px;
+  }
+
+  .product-buy-column .product-price,
+  .product-buy-column .product-price-on-sale {
+    font-size: 28px;
+  }
+
+  .product-buy-column .product-description-intro,
+  .product-buy-column .product-details-body {
+    font-size: 14.5px;
+  }
+
+  .pdp-spec dt,
+  .pdp-spec dd small,
+  .product-buy-column .product-options-label,
+  .product-buy-column .product-financing-label,
+  .product-buy-column .share-inline-label {
+    font-size: 12px;
+  }
+
+  /* Add to bag + heart: the fixed bar only. The row stays in the DOM (the
+     bar clicks its button) and collapses once nothing visible is left in it,
+     which keeps a Picture Pendant's "Add your photo" button on screen. */
+  .product-buy-column .product-buy-row > form {
+    display: none;
+  }
+
+  .product-buy-column .product-buy-row:not(:has(> :not(form))) {
+    display: none;
+  }
+
+
+  /* Pay over time: copy left, lender marks right, one row from 360px. The
+     copy wraps to two lines before the marks do. */
+  .product-buy-column .product-financing {
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+
+  .product-buy-column .product-financing-list {
+    flex: 0 0 9rem;
+    max-width: 9rem;
+    gap: 10px;
+  }
+
+  /* Trust strip on one line from 360px: hairlines above and below, thin
+     dividers, short labels. 400 weight, not 600: Almarai has no 600, the
+     browser would draw 700, and at 700 the three labels overrun 328px. */
+  .pdp-trust-strip {
+    display: flex;
+    background: none;
+    border: 0;
+    border-block: 1px solid var(--pdp-line);
+    border-radius: 0;
+  }
+
+  .pdp-trust-strip li {
+    position: relative;
+    flex: 1 1 auto;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    min-height: 44px;
+    padding: 0;
+    color: var(--pdp-ink);
+    font-size: 12px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .pdp-trust-strip svg {
+    flex-basis: 17px;
+    width: 17px;
+    height: 17px;
+  }
+
+  .pdp-trust-long {
+    display: none !important;
+  }
+
+  .pdp-trust-strip .pdp-trust-short {
+    display: inline;
+  }
+
+  /* The whole cell is the tap target. */
+  .pdp-trust-strip a.pdp-trust-short {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .pdp-trust-strip a.pdp-trust-short::after {
+    content: '';
+    position: absolute;
+    inset: 0;
   }
 }

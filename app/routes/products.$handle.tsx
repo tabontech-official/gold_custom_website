@@ -1,9 +1,16 @@
-import {Suspense, useEffect, useRef, useState} from 'react';
+import {
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import {
   useLoaderData,
   Await,
   useFetcher,
   useRouteLoaderData,
+  Link,
 } from 'react-router';
 import type {Route} from './+types/products.$handle';
 import {
@@ -22,9 +29,10 @@ import {CachePrice, CacheCatalog, CacheStatic} from '~/lib/cache';
 import {groupProducts, productGroupKey} from '~/lib/productGroups';
 import {
   merchantProductSpecRows,
+  productFacts,
   stripDuplicatedSpecLines,
   variantWeightLabel,
-  type ProductSpecRow,
+  type SpecCell,
 } from '~/lib/productSpecs';
 import {ProductPrice} from '~/components/ProductPrice';
 import {promotionPricing} from '~/lib/promotionPricing';
@@ -73,12 +81,7 @@ import {
 } from '~/lib/shopPayInstallments';
 import {buildFaqJsonLd, parseFaqMetafield, type Faq} from '~/lib/faqs';
 import {TRUST_CLAIMS} from '~/lib/trustClaims';
-import {
-  policyClaims,
-  policySeoDescription,
-  type SitePolicies,
-} from '~/lib/sitePolicies';
-import {TrustClaimIconArt} from '~/components/TrustClaims';
+import {policySeoDescription, type SitePolicies} from '~/lib/sitePolicies';
 import {buildVideoJsonLd} from '~/lib/videoSchema';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {DescriptionAccordions} from '~/components/DescriptionAccordions';
@@ -311,7 +314,7 @@ function parseLen(value: string) {
 }
 
 /**
- * A Length value with its gold weight: `22"` → `22 inches 18.7 grams`.
+ * A Length value with its gold weight: `22"` → `22 inches – 18.7 grams`.
  *
  * Weight is per sibling AND per karat (an 8" Cuban is 15.6 g in 10K, 17.6 g
  * in 14K), so it comes from the sibling's variant matching the options the
@@ -336,7 +339,7 @@ function lengthWithWeight(
   );
   // ponytail: grams only — every chain and bracelet in the store is in grams.
   if (variant?.weightUnit !== 'GRAMS' || !(variant.weight > 0)) return length;
-  return `${length} ${variant.weight} grams`;
+  return `${length} – ${variant.weight} grams`;
 }
 
 function buildVariantGroup(
@@ -751,7 +754,6 @@ export default function Product() {
   const descriptionHtml = stripDuplicatedSpecLines(product.descriptionHtml, {
     weightShown: weightLabel !== null,
   });
-  const merchantSpecs = merchantProductSpecRows(product, selectedVariant);
   const allMedia = normalizeMedia(product.media?.nodes ?? [], title);
   // Products photographed per metal carry a whole media GROUP per option
   // value, tagged in each item's alt text — see variantMedia.ts. Switching
@@ -794,10 +796,14 @@ export default function Product() {
     rawCategory && rawCategory.toLowerCase() !== 'uncategorized'
       ? rawCategory
       : '';
-  const sku = selectedVariant?.sku?.trim();
-  const metalLabel = parseKarat(
-    `${selectedVariant?.title ?? ''} ${title}`,
-  )?.label;
+  const facts = productFacts({
+    title,
+    selectedOptions: selectedVariant?.selectedOptions,
+    weight: selectedVariant?.weight,
+    weightUnit: selectedVariant?.weightUnit,
+    descriptionHtml: product.descriptionHtml,
+    metafieldRows: merchantProductSpecRows(product, selectedVariant),
+  });
 
   const authoredFaqs = parseFaqMetafield(product.faqs?.value);
   const faqs = authoredFaqs ?? fallbackFaqs(selectedVariant);
@@ -884,6 +890,18 @@ export default function Product() {
       />
 
       <Breadcrumb items={breadcrumbs} className="breadcrumb--pdp" />
+      {/* Phone only: stands in for the breadcrumb above. */}
+      <div className="pdp-mobile-top">
+        <Link className="pdp-back" to={collectionCrumb?.to ?? '/collections/all'}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m15 5-7 7 7 7" />
+          </svg>
+          {collectionCrumb?.to ? collectionCrumb.label : 'Shop'}
+        </Link>
+        {facts.metal && (
+          <span className="pdp-karat-badge">{facts.metal}</span>
+        )}
+      </div>
 
       <div className="product-layout">
         <div className="product-gallery-column">
@@ -897,7 +915,6 @@ export default function Product() {
             )}
             title={title}
           />
-          <ProductTrustBadges policies={root?.sitePolicies} />
           {/* Under the gallery, not in the buy column: it is a picture of
               the pair, and it belongs with the pictures. Skipped for a
               Picture Pendant still waiting on its photo — its line cannot be
@@ -937,22 +954,28 @@ export default function Product() {
             On desktop it is the sticky right column, which is what
             .product-main used to be, so that layout is unchanged. */}
         <div className="product-buy-column">
+          {/* Desktop: this and the purchase card below read as ONE card (see
+              .product-buy-column in app.css). They stay two elements because
+              on a phone the gallery goes between them. */}
           <div className="product-heading pdp-card">
-            {sku && <p className="product-sku">SKU : {sku}</p>}
+            {selectedVariant?.sku?.trim() && (
+              <p className="product-sku">SKU : {selectedVariant.sku.trim()}</p>
+            )}
             <h1>{title}</h1>
-            {metalLabel && (
-              <p className="product-metal-label">Solid {metalLabel}</p>
+            {facts.metalLine && (
+              <p className="pdp-metal-line">
+                {facts.tone && (
+                  <span
+                    className={`pdp-metal-swatch is-${facts.tone}`}
+                    aria-hidden="true"
+                  />
+                )}
+                {facts.metalLine}
+              </p>
             )}
           </div>
 
           <div className="product-main">
-            <FinancingPartners
-              product={{
-                title: product.title,
-                variant: selectedVariant?.title,
-                price: Number(selectedVariant?.price?.amount) || undefined,
-              }}
-            />
             <div className="product-purchase-card pdp-card" ref={buyBoxRef}>
               <div className="product-price-row">
                 <ProductPrice
@@ -961,7 +984,6 @@ export default function Product() {
                   compareAtPrice={selectedVariant?.compareAtPrice}
                 />
               </div>
-              <MerchantProductSpecs rows={merchantSpecs} />
               {/* Shop Pay installments only from $300 (store's call). */}
               {Number(selectedVariant?.price?.amount) >= 300 && (
                 <ShopPayInstallments
@@ -970,6 +992,7 @@ export default function Product() {
                   pricing={installmentsPricing}
                 />
               )}
+              <SpecGrid cells={facts.cells} />
               <ProductForm
                 productOptions={productOptions}
                 selectedVariant={selectedVariant}
@@ -991,30 +1014,22 @@ export default function Product() {
                 photoUrl={photoUrl}
                 onPhotoChange={needsPhoto ? setPhotoUrl : undefined}
               />
+              <FinancingPartners
+                product={{
+                  title: product.title,
+                  variant: selectedVariant?.title,
+                  price: Number(selectedVariant?.price?.amount) || undefined,
+                }}
+              />
+              <TrustStrip />
             </div>
 
             <div className="product-details-card pdp-card">
-              <DescriptionAccordions html={descriptionHtml} headingTag="h5" />
-              <div className="product-note">
-                <h3>Important Note</h3>
-                <p>
-                  Solid gold is a soft precious metal. Store this piece
-                  separately, keep it away from perfume and chlorine, and polish
-                  it with a soft cloth. Custom or engraved pieces may require
-                  additional time; contact us to confirm an estimate.
-                </p>
-              </div>
-              {/* Last thing in the card, after the description and the care
-                  note — ALWAYS rendered, same place, same style, on every
-                  product. That consistency is the point: this used to be
-                  conditional on whether the merchant had written their own
-                  "Size & Weight" copy, so some products carried it and some
-                  didn't and the page read as two different designs. Sourced
-                  from the variant, not the description, so it fills in
-                  whatever the merchant's copy is missing rather than only
-                  ever repeating what is already there — stripDuplicatedSpecLines
-                  above is what keeps the two from duplicating instead. */}
-              <ProductSpecsLine weightLabel={weightLabel} />
+              <DescriptionAccordions
+                html={descriptionHtml}
+                headingTag="any"
+                introLast
+              />
               <ShareButtons
                 title={product.title}
                 image={selectedVariant?.image?.url}
@@ -1036,7 +1051,7 @@ export default function Product() {
 
       <StickyAddToCart
         buyBox={buyBoxRef}
-        title={title}
+        wishlist={<ProductWishlistButton handle={product.handle} />}
         price={displayedProductPrice}
         availableForSale={Boolean(selectedVariant?.availableForSale)}
       />
@@ -1087,36 +1102,78 @@ function ProductWishlistButton({handle}: {handle: string}) {
   );
 }
 
-const PRODUCT_TRUST_LABELS = {
-  shipping: 'Free Shipping',
-  returns: '',
-  usa: 'Made in U.S.A.',
-  warranty: 'Warranty Included',
-  support: 'Free Support',
-};
+const ICON_PROPS = {
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.6,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': true,
+} as const;
 
-function ProductTrustBadges({policies}: {policies?: SitePolicies}) {
-  const claims = (policies ? policyClaims(policies) : TRUST_CLAIMS).filter(
-    (claim) => claim.icon !== 'returns',
-  );
+const TruckIcon = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7" />
+    <circle cx="6.5" cy="17.5" r="1.6" />
+    <circle cx="17" cy="17.5" r="1.6" />
+  </svg>
+);
+
+const PinIcon = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
+    <circle cx="12" cy="10" r="2.3" />
+  </svg>
+);
+
+const ChatIcon = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M4 5.5h16v10H9l-4 3.5v-3.5H4z" />
+  </svg>
+);
+
+/**
+ * Three promises under the buy box. Shipping comes from TRUST_CLAIMS (policy
+ * wording, see trustClaims.ts); the other two are the store's own address and
+ * phone. No warranty or Made-in-USA here — see that file's rules.
+ */
+function TrustStrip() {
+  const shipping = TRUST_CLAIMS.find((claim) => claim.icon === 'shipping');
   return (
-    <div
-      className="product-trust-badges pdp-card"
-      aria-label="Product trust badges"
-    >
-      <div className="product-trust-badge-grid">
-        {claims.map((claim) => (
-          <div className="product-trust-badge" key={claim.icon}>
-            <span className="product-trust-icon">
-              <TrustClaimIconArt name={claim.icon} />
-            </span>
-            <span className="product-trust-title">
-              {PRODUCT_TRUST_LABELS[claim.icon]}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
+    <ul className="pdp-trust-strip" aria-label="Shipping and store">
+      {/* Long labels on desktop, one-line short ones on a phone (app.css). */}
+      {shipping && (
+        <li>
+          <TruckIcon />
+          <span className="pdp-trust-long">
+            <strong>Free USA shipping</strong>
+            {shipping.sub}
+          </span>
+          <span className="pdp-trust-short">Free U.S. shipping</span>
+        </li>
+      )}
+      <li>
+        <PinIcon />
+        <span className="pdp-trust-long">
+          <strong>LA Showroom</strong>
+          <Link to="/showroom">Visit our showroom</Link>
+        </span>
+        <Link className="pdp-trust-short" to="/showroom">
+          LA showroom
+        </Link>
+      </li>
+      <li>
+        <ChatIcon />
+        <span className="pdp-trust-long">
+          <strong>Talk to our team</strong>
+          <a href={PHONE.tel}>{PHONE.local}</a>
+        </span>
+        <a className="pdp-trust-short" href={PHONE.tel}>
+          Call a jeweler
+        </a>
+      </li>
+    </ul>
   );
 }
 
@@ -1173,59 +1230,25 @@ function ProductFaqSection({faqs}: {faqs: Faq[]}) {
   );
 }
 
-/**
- * Derive a karat + metal tone from a variant/product keyword like
- * "10K Yellow Gold" or "14k White Gold". Returns null when no karat is found
- * (e.g. length variants), so the badge only shows when it's meaningful.
- */
-function parseKarat(keyword: string) {
-  const karatMatch = keyword.match(/\b(\d{1,2})\s?k\b/i);
-  if (!karatMatch) return null;
-  const karat = `${karatMatch[1]}K`;
-
-  const lower = keyword.toLowerCase();
-  const tone: 'yellow' | 'white' | 'rose' = lower.includes('white')
-    ? 'white'
-    : lower.includes('rose') || lower.includes('pink')
-      ? 'rose'
-      : 'yellow';
-
-  const toneLabel = {
-    yellow: 'Yellow Gold',
-    white: 'White Gold',
-    rose: 'Rose Gold',
-  }[tone];
-  return {karat, tone, label: `${karat} ${toneLabel}`};
-}
-
-/**
- * Weight, as a labeled spec row in the description card — nothing else.
- * Metal type already has its own line under the title (see metalLabel).
- * Renders nothing when the variant has no real weight (missing or 0 — see
- * variantWeightLabel); nothing is guessed in its place.
- */
-function ProductSpecsLine({weightLabel}: {weightLabel: string | null}) {
-  if (!weightLabel) return null;
+/** The 3-column spec panel. Cells with no real value never reach here. */
+function SpecGrid({cells}: {cells: SpecCell[]}) {
+  if (!cells.length) return null;
 
   return (
-    <dl className="product-specs-text">
-      <div className="product-specs-row">
-        <dt>Weight</dt>
-        <dd>{weightLabel}</dd>
-      </div>
-    </dl>
-  );
-}
-
-function MerchantProductSpecs({rows}: {rows: ProductSpecRow[]}) {
-  if (!rows.length) return null;
-
-  return (
-    <dl className="merchant-product-specs" aria-label="Product specifications">
-      {rows.map(({label, value}) => (
-        <div className="merchant-product-spec" key={label}>
+    // Columns follow the count: 4 cells sit 2×2, not 3 + 1 orphan. Spare
+    // slots in a 3-column last row are taken by its final cell (app.css).
+    <dl
+      className="pdp-spec-grid"
+      aria-label="Product specifications"
+      style={{'--spec-cols': cells.length === 4 ? 2 : Math.min(cells.length, 3)} as CSSProperties}
+    >
+      {cells.map(({label, value, unit}) => (
+        <div className="pdp-spec" key={label}>
           <dt>{label}</dt>
-          <dd>{value}</dd>
+          <dd>
+            {value}
+            {unit && <small>{unit}</small>}
+          </dd>
         </div>
       ))}
     </dl>
@@ -1553,9 +1576,12 @@ function FinancingPartners({product}: {product: FinancingProduct}) {
         className="product-financing"
         aria-labelledby="product-financing-label"
       >
-        <h2 className="product-financing-label" id="product-financing-label">
-          Financing available
-        </h2>
+        <div className="product-financing-copy">
+          <h2 className="product-financing-label" id="product-financing-label">
+            Pay over time
+          </h2>
+          <p>Lease-to-own and financing options</p>
+        </div>
         <ul className="product-financing-list">
           {FINANCING_PARTNERS.map((partner) => (
             // flex-basis 0 + this grow factor makes the ratios describe the

@@ -9,6 +9,7 @@
 import assert from 'node:assert/strict';
 import {
   merchantProductSpecRows,
+  productFacts,
   stripDuplicatedSpecLines,
   variantWeightLabel,
 } from './productSpecs.ts';
@@ -98,5 +99,95 @@ assert.deepEqual(
   ],
 );
 assert.deepEqual(merchantProductSpecRows({}, null), []);
+
+// The live two-tone mariner: option says Yellow, title says Two-Tone.
+const mariner = productFacts({
+  title: '10K 2.7MM Semi-Solid 22 Inch Two-Tone Mariner Chain',
+  selectedOptions: [{name: 'Metal', value: '10K Yellow Gold'}],
+  weight: 4.1,
+  weightUnit: 'GRAMS',
+  descriptionHtml:
+    '<h5>Specifications</h5> <ul> <li>Metal: 10K Two-Tone Gold</li> <li>Width: 2.7mm</li> <li>Length: 22 Inches</li> <li>Construction: Semi-Solid</li> <li>Chain Style: Mariner (Anchor) Link</li> </ul>',
+});
+assert.equal(mariner.metalLine, 'Semi-Solid · 10K Two-Tone Gold');
+assert.equal(mariner.tone, 'two-tone');
+assert.deepEqual(
+  mariner.cells.map((c) => `${c.label}=${c.value}${c.unit ?? ''}`),
+  ['Width=2.7mm', 'Length=22in', 'Weight=≈ 4.1g', 'Karat=10K', 'Color=Two-tone', 'Build=Semi-solid', 'Style=Mariner (Anchor) Link'],
+);
+
+// Option tone wins over a single-tone title; nothing stated, nothing shown.
+const pendant = productFacts({
+  title: '14K Gold 25MM Saint Pendant',
+  selectedOptions: [{name: 'Metal', value: '14K White Gold'}],
+  weight: 0,
+});
+assert.equal(pendant.metalLine, '14K White Gold');
+assert.deepEqual(pendant.cells.map((c) => c.label), ['Karat', 'Color']);
+assert.equal(productFacts({title: 'Gift Card'}).cells.length, 0);
+assert.equal(productFacts({title: 'Gift Card'}).metalLine, '');
+
+const cells = (facts: ReturnType<typeof productFacts>) =>
+  facts.cells.map((c) => `${c.label}=${c.value}${c.unit ?? ''}`);
+
+// Ring, variant weight 0: weight and size come from "Size & Weight".
+assert.deepEqual(
+  cells(
+    productFacts({
+      title: '10K Yellow Gold Nugget Heart Ring',
+      selectedOptions: [{name: 'Metal', value: '10K Yellow Gold'}],
+      weight: 0,
+      descriptionHtml:
+        '<h3>Details</h3><ul><li><strong>Metal:</strong> 10K Yellow Gold</li><li><strong>Style:</strong> Bold and textured, made for everyday wear</li></ul><h3>Size &amp; Weight</h3><p><strong>Weight:</strong> 1.3g</p><p><strong>Size:</strong> 9.3mm</p>',
+    }),
+  ),
+  ['Size=9.3mm', 'Weight=≈ 1.3g', 'Karat=10K', 'Color=Yellow'],
+);
+
+// Engagement ring: diamonds from the description; "White Gold/Yellow Gold"
+// is a list of choices, so the selected Metal option decides the tone.
+assert.deepEqual(
+  cells(
+    productFacts({
+      title: '2.49 CT Oval Diamond Engagement Ring in 14K Solid Gold',
+      selectedOptions: [{name: 'Metal', value: '14K White Gold'}],
+      weight: 3.25,
+      weightUnit: 'GRAMS',
+      descriptionHtml:
+        '<h3>Details</h3><ul><li><strong>Metal: </strong>14k</li><li><strong>Material:</strong> Solid Gold</li><li><strong>Gold Type:</strong> White Gold/Yellow Gold</li><li><strong>Center Stone Shape:</strong> Oval</li><li><strong>Diamond Quality:</strong> EF VVS-VS</li></ul><h3>Size &amp; Weight</h3><p><strong>Approx Center Stone Weight: </strong>2.00ct</p><p><strong>Approx Total Diamond Weight: </strong>2.49ct</p><p><strong>Total Diamond Count: </strong>57</p>',
+    }),
+  ),
+  ['Weight=≈ 3.25g', 'Karat=14K', 'Color=White', 'Build=Solid', 'Shape=Oval', 'Center weight=2.00ct', 'Total weight=2.49ct', 'Quality=EF VVS-VS', 'Stones=57'],
+);
+
+// Bracelet in the bare <br> format; prose "Design:" is dropped.
+assert.deepEqual(
+  cells(
+    productFacts({
+      title: '10K Solid Gold 2.5mm Miami Cuban Bracelet - 7.5 Inch',
+      selectedOptions: [{name: 'Gold Purity', value: '10K'}],
+      weight: 3.1,
+      weightUnit: 'GRAMS',
+      descriptionHtml:
+        '<ul><li><strong>Design:</strong> Italian Miami Cuban style, featuring smooth, interlocking links</li></ul><h3>Size &amp; Weight</h3>\n<strong>Length:</strong>  Approx 7.5 inches<br>\n<strong>Width:</strong>  Approx 2.50mm',
+    }),
+  ),
+  ['Width=2.5mm', 'Length=7.5in', 'Weight=≈ 3.1g', 'Karat=10K', 'Build=Solid'],
+);
+
+// Pendant: inch sizes from the description, a metafield beats the copy.
+assert.deepEqual(
+  cells(
+    productFacts({
+      title: '10K Classic Link Cross Pendant in Yellow Gold',
+      descriptionHtml:
+        '<ul><li>Metal: 10K Yellow Gold</li><li>Total Diamond Weight: 0.82 CT total</li><li>Weight: 1.6g</li><li>Length: 1.30"</li><li>Width: 0.75"</li></ul>',
+      metafieldRows: [{label: 'Dimensions', value: '33 x 19 mm'}],
+      // "0.82 CT total" on the live KING crown pendant.
+      selectedOptions: [],
+    }),
+  ),
+  ['Width=0.75in', 'Length=1.30in', 'Weight=≈ 1.6g', 'Karat=10K', 'Color=Yellow', 'Total weight=0.82ct', 'Dimensions=33 x 19 mm'],
+);
 
 console.log('productSpecs: all checks passed');

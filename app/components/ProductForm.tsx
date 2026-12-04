@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react';
-import {useLocation, Link} from 'react-router';
+import {useLocation} from 'react-router';
 import {type MappedProductOptions} from '@shopify/hydrogen';
 import {AddToCartButton, AddedToBagLabel} from './AddToCartButton';
 import {AppointmentModal} from './AppointmentModal';
@@ -223,7 +223,7 @@ export function ProductForm({
                 Add to bag
                 {(displayPrice ?? selectedVariant.price) && (
                   <>
-                    {' - '}
+                    {' — '}
                     <span className="product-atc-price">
                       {formatMoney(displayPrice ?? selectedVariant.price)}
                     </span>
@@ -257,14 +257,35 @@ export function ProductForm({
               selectedVariant?.title?.trim() ||
               '',
           }}
+          triggerClassName="btn product-book-consult pdp-consult"
+          triggerLabel={
+            <>
+              <CalendarIcon />
+              Book a private consultation
+            </>
+          }
         />
       </div>
-
-      <p className="product-finance-note">
-        <Link to="/policies/finance">Flexible payment plans</Link> and
-        installment options are available before checkout.
-      </p>
     </div>
+  );
+}
+
+function CalendarIcon() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3.5" y="5" width="17" height="15" rx="1.5" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </svg>
   );
 }
 

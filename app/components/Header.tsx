@@ -51,95 +51,25 @@ interface HeaderProps {
 type Viewport = 'desktop' | 'mobile';
 
 /**
- * True once the visitor has scrolled DOWN past the header's own flow space;
- * flips back to false the moment they scroll up at all.
- *
- * The threshold is MEASURED, not a constant, and that is the whole fix.
- *
- * `.header-primary` is `position: sticky`, and a sticky element always keeps
- * its space in normal flow. Between roughly 44px and 132px of scroll the
- * header is already pinned to the viewport while the space it reserves is
- * STILL ON SCREEN — so translating it away there uncovers bare page
- * background: a white band across the top with the nav bar sitting under it.
- * The old threshold was the constant 80, which sits inside that band, which
- * is why the gap showed up on a slow scroll and never on a fast one.
- *
- * Measuring the header's flow bottom (offsetTop + offsetHeight) means it can
- * only hide once the space it vacates is already above the viewport, so there
- * is nothing left behind to see. Re-measured on resize, because the header's
- * height is a clamp on viewport width.
- *
- * rAF-throttled — the scroll listener never runs more than once per frame,
- * however fast `scroll` events fire — and a 4px dead zone absorbs
- * trackpad/inertial jitter that would otherwise flicker it.
+ * Writes the desktop menu bar's live height to `--header-menu-h` on <html>.
+ * On desktop the bar is the only sticky part of the header (app.css .header;
+ * the logo row scrolls away), so everything that pins below the header
+ * (collection sidebar/toolbar, PDP buy column) offsets by it. Measured, not a constant: the bar wraps to a second
+ * line on narrow desktops, and is display:none (0) below 60em.
  */
-function useHideOnScrollDown() {
-  const [hidden, setHidden] = useState(false);
-
+function useMenuBarHeight(ref: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
-    // Touch devices keep the header pinned. iOS Safari's collapsing address
-    // bar, rubber-band bounce and compositor-thread momentum scrolling all
-    // feed reversing scroll deltas into this hook, so the header flipped
-    // hidden/shown many times a second — and every flip re-pinned the sticky
-    // category strip and filter bar a frame late, which is the "vibrating"
-    // collection page on iPhone. A header that never moves gives them a
-    // constant offset and nothing to chase.
-    if (window.matchMedia('(hover: none)').matches) return;
-
-    const header = document.querySelector('.header-primary');
-    if (!(header instanceof HTMLElement)) return;
-
-    // Falls back past any plausible header, so a failed measurement errs
-    // toward hiding late rather than hiding inside the gap band.
-    let revealAt = 240;
-    const measure = () => {
-      revealAt = Math.max(header.offsetTop + header.offsetHeight, 120);
-    };
-    measure();
-
-    let lastY = window.scrollY;
-    let ticking = false;
-
-    function read() {
-      // Clamp out iOS rubber-band overshoot: past either end, scrollY runs
-      // beyond the document and springs back, flipping the delta sign every
-      // frame — and with it the header and every sticky bar pinned under it.
-      const maxY = document.documentElement.scrollHeight - window.innerHeight;
-      const y = Math.min(Math.max(window.scrollY, 0), Math.max(maxY, 0));
-      const delta = y - lastY;
-      if (y < revealAt) {
-        setHidden(false);
-      } else if (delta > 4) {
-        setHidden(true);
-      } else if (delta < -4) {
-        setHidden(false);
-      }
-      lastY = y;
-      ticking = false;
-    }
-
-    function onScroll() {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(read);
-    }
-
-    window.addEventListener('scroll', onScroll, {passive: true});
-    window.addEventListener('resize', measure);
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', measure);
-    };
-  }, []);
-
-  // Mirrored onto <html> so sticky bars below the header (collection filter
-  // toolbar, category strip) can drop their top offset while it is translated
-  // away — otherwise they keep clearing space for a header that isn't there.
-  useEffect(() => {
-    document.documentElement.classList.toggle('header-primary-hidden', hidden);
-  }, [hidden]);
-
-  return hidden;
+    const el = ref.current;
+    if (!el) return;
+    const write = () =>
+      document.documentElement.style.setProperty(
+        '--header-menu-h',
+        `${el.offsetHeight}px`,
+      );
+    const observer = new ResizeObserver(write);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
 }
 
 /**
@@ -214,7 +144,8 @@ export function Header({
   const campaign = useRouteLoaderData<RootLoader>('root')?.promotionalCampaign;
   const topSentinelRef = useRef<HTMLDivElement>(null);
   useScrolledPastAnnouncement(topSentinelRef);
-  const hideStickyRow = useHideOnScrollDown();
+  const menuBarRef = useRef<HTMLElement>(null);
+  useMenuBarHeight(menuBarRef);
   // ponytail: CDN fallback until the logo is assigned in Shopify admin
   // (Settings > Brand) — then shop.brand takes over.
   //
@@ -257,7 +188,7 @@ export function Header({
       </div>
 
       {/* Tier 2 — search + region | logo | account + cart */}
-      <div className={`header-primary${hideStickyRow ? ' is-hidden' : ''}`}>
+      <div className="header-primary">
         <div className="header-primary-left">
           <HeaderMenuMobileToggle />
           <HeaderSearchBar />
@@ -297,7 +228,7 @@ export function Header({
       </div>
 
       {/* Tier 3 — mega menu bar */}
-      <header className="header">
+      <header className="header" ref={menuBarRef}>
         <HeaderMenu
           header={header}
           viewport="desktop"

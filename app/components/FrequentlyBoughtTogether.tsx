@@ -44,11 +44,9 @@ export type BundleItem = {
  * heading itself is the page's plain h2, the one "You May Also Like" uses, so
  * the two suggestion sections read as one idea rather than two designs.
  *
- * It shows the two PIECES: photo + photo, the total, one button. No product
- * titles, no checkboxes — the titles are three lines of small grey text for
- * something the shopper is looking straight at, and every word of it competes
- * with the buy panel beside it. What the pair looks like and what it costs is
- * the entire offer.
+ * It shows the two PIECES: photo + photo, each with its price under it, the
+ * total, one button. No product titles, no checkboxes: what the pair looks
+ * like and what each half costs is the entire offer.
  *
  * The partner arrives deferred (see pairing.ts + the product loader), so the
  * block simply isn't there until it resolves: `fallback={null}`, because the
@@ -115,7 +113,17 @@ function Bundle({items}: {items: BundleItem[]}) {
                   +
                 </span>
               )}
-              <Thumb item={item} />
+              <div className="fbt-thumb-item">
+                <Thumb item={item} />
+                {item.price && (
+                  <Money
+                    as="span"
+                    className="fbt-thumb-price"
+                    data={item.price}
+                    withoutTrailingZeros
+                  />
+                )}
+              </div>
             </div>
           ))}
         </div>

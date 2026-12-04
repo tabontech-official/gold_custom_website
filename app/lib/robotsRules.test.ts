@@ -104,9 +104,9 @@ const blocked = [
   '/search?q=chain',
 ];
 
-// Googlebot and the catch-all group are generated from the same rules, so a
-// regression that only lands in one of them still has to fail here. The AI
-// crawlers share them too and are meant to stay allowed.
+// Googlebot and the AI crawlers have no group of their own: they follow
+// `User-agent: *`, so a regression in that one group has to fail here for
+// each of them. The AI search and answer crawlers are meant to stay allowed.
 for (const agent of [
   'Googlebot',
   'Googlebot-Image',
@@ -128,5 +128,18 @@ assert.deepEqual(
   body.split('\n').filter((line) => /^sitemap:/i.test(line.trim())),
   ['Sitemap: https://www.goldcustom.com/sitemap.xml'],
 );
+
+// Blocked outright, as one group.
+assert.ok(
+  body.includes('User-agent: Bytespider\nUser-agent: Nutch\nDisallow: /\n'),
+  'Bytespider and Nutch must be blocked',
+);
+
+// Shop id lookup failed: the two shop-id rules drop out cleanly, never as
+// `/undefined/...` and never as stray blank lines inside a group.
+const degraded = robotsTxtData({url: 'https://www.goldcustom.com'});
+assert.ok(!degraded.includes('undefined'));
+assert.ok(!degraded.includes('\n\n\n'));
+assert.ok(!degraded.includes('User-agent: *\n\n'));
 
 console.log('robots rules self-check passed');

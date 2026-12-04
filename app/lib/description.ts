@@ -137,10 +137,12 @@ export function extractFaqsFromDescription(html?: string | null): {
  */
 export function splitDescriptionByHeading(
   html: string,
-  tag: 'h2' | 'h5',
+  /** `any`: every heading level — product copy mixes `<h3>` and `<h5>`. */
+  tag: 'h2' | 'h5' | 'any',
 ): {intro: string; sections: DescriptionSection[]} {
-  const parts = html.split(new RegExp(`<${tag}[^>]*>`, 'i'));
-  const closing = new RegExp(`</${tag}>`, 'i');
+  const name = tag === 'any' ? 'h[1-6]' : tag;
+  const parts = html.split(new RegExp(`<${name}[^>]*>`, 'i'));
+  const closing = new RegExp(`</${name}>`, 'i');
 
   const sections = parts.slice(1).map((part) => {
     const [heading, ...rest] = part.split(closing);
