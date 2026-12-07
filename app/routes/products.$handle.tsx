@@ -30,6 +30,8 @@ import {groupProducts, productGroupKey} from '~/lib/productGroups';
 import {
   merchantProductSpecRows,
   productFacts,
+  productSchemaSpecs,
+  sharedSchemaSpecs,
   stripDuplicatedSpecLines,
   variantWeightLabel,
   type SpecCell,
@@ -1824,6 +1826,7 @@ function buildProductJsonLd({
   // near-miss — an option Google cannot interpret is better absent than wrong.
   const VARIES_BY: Record<string, string> = {
     karat: 'https://schema.org/material',
+    'gold purity': 'https://schema.org/material',
     material: 'https://schema.org/material',
     metal: 'https://schema.org/material',
     color: 'https://schema.org/color',
@@ -1833,10 +1836,26 @@ function buildProductJsonLd({
     width: 'https://schema.org/width',
   };
   const variesBy = (product.options ?? [])
-    .map((option: any) => VARIES_BY[String(option?.name ?? '').toLowerCase()])
+    .map(
+      (option: any) =>
+        VARIES_BY[String(option?.name ?? '').trim().toLowerCase()],
+    )
     .filter(
       (value: string | undefined, index: number, all: (string | undefined)[]) =>
         value && all.indexOf(value) === index,
+    );
+
+  // Per variant: 10K and 14K of one piece differ in material and in weight.
+  const schemaSpecs = (variant: any) =>
+    productSchemaSpecs(
+      productFacts({
+        title: product.title,
+        selectedOptions: variant?.selectedOptions,
+        weight: variant?.weight,
+        weightUnit: variant?.weightUnit,
+        descriptionHtml: product.descriptionHtml,
+        metafieldRows: merchantProductSpecRows(product, variant),
+      }),
     );
 
   const hasVariant = [...variantById.values()].map((variant) => ({
@@ -1849,6 +1868,7 @@ function buildProductJsonLd({
         : product.title,
     sku: cleanSku(variant.sku),
     mpn: cleanSku(variant.sku),
+    ...schemaSpecs(variant),
     image: variant.image?.url || undefined,
     offers: variant.price
       ? {
@@ -1909,6 +1929,9 @@ function buildProductJsonLd({
     // below already carries the real identifier when there is one.
     mpn: cleanSku(selectedVariant?.sku),
     sku: cleanSku(selectedVariant?.sku),
+    ...(hasVariant.length > 1
+      ? sharedSchemaSpecs([...variantById.values()].map(schemaSpecs))
+      : schemaSpecs(selectedVariant)),
     offers: price
       ? {
           '@type': 'Offer',

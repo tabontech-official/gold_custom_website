@@ -10,6 +10,8 @@ import assert from 'node:assert/strict';
 import {
   merchantProductSpecRows,
   productFacts,
+  productSchemaSpecs,
+  sharedSchemaSpecs,
   stripDuplicatedSpecLines,
   variantWeightLabel,
 } from './productSpecs.ts';
@@ -114,6 +116,39 @@ assert.equal(mariner.tone, 'two-tone');
 assert.deepEqual(
   mariner.cells.map((c) => `${c.label}=${c.value}${c.unit ?? ''}`),
   ['Width=2.7mm', 'Length=22in', 'Weight=≈ 4.1g', 'Karat=10K', 'Color=Two-tone', 'Build=Semi-solid', 'Style=Mariner (Anchor) Link'],
+);
+
+// Product JSON-LD says what the buy box says, with the weight as a number.
+const marinerSchema = productSchemaSpecs(mariner);
+assert.deepEqual(marinerSchema, {
+  material: '10K Two-Tone Gold',
+  color: 'Two-Tone Gold',
+  weight: {'@type': 'QuantitativeValue', value: 4.1, unitCode: 'GRM'},
+  additionalProperty: [
+    {'@type': 'PropertyValue', name: 'Width', value: 2.7, unitCode: 'MMT'},
+    {'@type': 'PropertyValue', name: 'Length', value: 22, unitCode: 'INH'},
+    {'@type': 'PropertyValue', name: 'Karat', value: '10K'},
+    {'@type': 'PropertyValue', name: 'Build', value: 'Semi-solid'},
+    {'@type': 'PropertyValue', name: 'Style', value: 'Mariner (Anchor) Link'},
+  ],
+});
+// A carat weight is not the piece's weight, and nothing stated adds nothing.
+assert.deepEqual(
+  productSchemaSpecs(
+    productFacts({
+      title: 'White Diamond Studs',
+      descriptionHtml: '<p>Weight: 2.00ct</p>',
+    }),
+  ),
+  {},
+);
+// The group claims only what its variants share: here the color.
+assert.deepEqual(
+  sharedSchemaSpecs([
+    {material: '10K Yellow Gold', color: 'Yellow Gold'},
+    {material: '14K Yellow Gold', color: 'Yellow Gold'},
+  ]),
+  {color: 'Yellow Gold'},
 );
 
 // Option tone wins over a single-tone title; nothing stated, nothing shown.

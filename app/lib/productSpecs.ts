@@ -421,3 +421,89 @@ export function productFacts({
     cells,
   };
 }
+
+/** UN/CEFACT codes, the unit format schema.org's QuantitativeValue expects. */
+const WEIGHT_UNIT_CODES: Record<string, string> = {
+  g: 'GRM',
+  kg: 'KGM',
+  oz: 'ONZ',
+  lb: 'LBR',
+};
+
+const SIZE_UNIT_CODES: Record<string, string> = {
+  mm: 'MMT',
+  in: 'INH',
+  ct: 'CTM',
+};
+
+type SchemaProperty = {
+  '@type': 'PropertyValue';
+  name: string;
+  value: string | number;
+  unitCode?: string;
+};
+
+export type ProductSchemaSpecs = {
+  material?: string;
+  color?: string;
+  weight?: {'@type': 'QuantitativeValue'; value: number; unitCode: string};
+  additionalProperty?: SchemaProperty[];
+};
+
+/**
+ * `material`, `color`, `weight` and the rest of the spec grid (as
+ * `additionalProperty`) for Product JSON-LD, from the very facts the buy box
+ * prints: Google wants structured data to match the visible page.
+ * Not from metafields: 139 of 4,277 products carry material or color ones and
+ * none carries a weight. Anything the page does not state stays out.
+ *
+ * Color is "White Gold", not "White": a bare "White" would file the piece
+ * under white objects. No karat, no metal to name a color of.
+ */
+export function productSchemaSpecs(
+  facts: Pick<ReturnType<typeof productFacts>, 'tone' | 'metal' | 'cells'>,
+): ProductSchemaSpecs {
+  const cell = facts.cells.find(({label}) => label === 'Weight');
+  const value = Number(cell?.value.replace('≈', ''));
+  const unitCode = WEIGHT_UNIT_CODES[cell?.unit ?? ''];
+
+  const additionalProperty = facts.cells
+    .filter(({label}) => label !== 'Weight' && label !== 'Color')
+    .map(({label, value: text, unit}): SchemaProperty => {
+      const code = SIZE_UNIT_CODES[unit ?? ''];
+      return {
+        '@type': 'PropertyValue',
+        name: label,
+        ...(code
+          ? {value: Number(text), unitCode: code}
+          : {value: unit ? `${text} ${unit}` : text}),
+      };
+    });
+
+  return {
+    ...(facts.metal && {material: facts.metal}),
+    ...(facts.metal &&
+      facts.tone && {color: `${TONE_WORD[facts.tone]} Gold`}),
+    ...(unitCode &&
+      value > 0 && {
+        weight: {'@type': 'QuantitativeValue' as const, value, unitCode},
+      }),
+    ...(additionalProperty.length > 0 && {additionalProperty}),
+  };
+}
+
+/** Only the specs every variant agrees on: all a ProductGroup may claim. */
+export function sharedSchemaSpecs(
+  all: ProductSchemaSpecs[],
+): ProductSchemaSpecs {
+  const [first = {}, ...rest] = all;
+  return Object.fromEntries(
+    Object.entries(first).filter(([key, value]) =>
+      rest.every(
+        (specs) =>
+          JSON.stringify(specs[key as keyof ProductSchemaSpecs]) ===
+          JSON.stringify(value),
+      ),
+    ),
+  );
+}
