@@ -14,6 +14,7 @@ import {
 } from '~/lib/seo';
 import {buildFaqJsonLd, extractArticleFaqs} from '~/lib/faqs';
 import {buildHowToJsonLd} from '~/lib/howToSchema';
+import {cdnImageMeasurer, sizeArticleImages} from '~/lib/articleImages';
 import {CacheCatalog, CacheContent} from '~/lib/cache';
 import {decodeHtmlEntities, localizeLinks} from '~/lib/description';
 import {PRODUCT_ITEM_FRAGMENT} from '~/lib/fragments';
@@ -196,14 +197,25 @@ async function loadCriticalData({context, params}: Route.LoaderArgs) {
 
   // Same source as the articles sitemap's <lastmod>. A failure only costs the
   // "Updated" line, never the page.
-  const {sitemap} = await context.storefront
-    .query(ARTICLE_UPDATED_QUERY, {cache: CacheContent()})
-    .catch(() => ({sitemap: null}));
+  const [{sitemap}, contentHtml] = await Promise.all([
+    context.storefront
+      .query(ARTICLE_UPDATED_QUERY, {cache: CacheContent()})
+      .catch(() => ({sitemap: null})),
+    // Holds each image's space so the text doesn't jump when it loads.
+    sizeArticleImages(
+      article.contentHtml,
+      cdnImageMeasurer(context.withCache),
+    ),
+  ]);
   const dateModified =
     sitemap?.resources?.items.find((item) => item.handle === articleHandle)
       ?.updatedAt ?? null;
 
-  return {article, dateModified, guideCollection};
+  return {
+    article: {...article, contentHtml},
+    dateModified,
+    guideCollection,
+  };
 }
 
 /**
