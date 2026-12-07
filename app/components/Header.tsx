@@ -74,14 +74,13 @@ function useMenuBarHeight(ref: React.RefObject<HTMLElement | null>) {
 
 /**
  * Adds `page-scrolled` to <html> once the viewport has moved past the
- * announcement bar, so mobile collection pages can collapse it and reclaim
- * its height (see app.css, --announce-h).
+ * announcement bar, so the mobile menu opens flush under the header row
+ * (see app.css, --mobile-menu-top).
  *
  * An IntersectionObserver against a sentinel the announcement's own height,
  * NOT a scroll listener: it fires once per crossing, off the main thread. A
- * per-frame scroll handler here would put a layout change back on the same
- * thread as the fixed bars below it, which is what made the collection page
- * vibrate on iOS in the first place. The sentinel's height also gives the
+ * per-frame scroll handler is what made the collection page vibrate on iOS.
+ * The sentinel's height also gives the
  * toggle natural hysteresis — it flips at one edge, not on every pixel.
  */
 function useScrolledPastAnnouncement(
@@ -193,7 +192,7 @@ export function Header({
   return (
     <>
       {/* Sits at document top, the announcement bar's own height. Once it
-          scrolls out of view the bar collapses — see
+          scrolls out of view <html> gets `page-scrolled` — see
           useScrolledPastAnnouncement. */}
       <div
         aria-hidden="true"

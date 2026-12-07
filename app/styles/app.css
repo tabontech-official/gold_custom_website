@@ -231,7 +231,7 @@ code {
   @media (min-width: 60em) {
     --header-pin-h: var(--header-menu-h, 0px);
   }
-  /* Rendered height of the sticky .header-primary row on mobile: no vertical
+  /* Rendered height of the .header-primary row on mobile: no vertical
      padding left here either, so this is just the 5.2rem logo image.
      Re-measure if .header-logo-img's height at this breakpoint changes. */
   --mobile-header-height: 5.2rem;
@@ -495,9 +495,14 @@ html:has(.overlay.expanded) {
    Keep the announcement and primary header accessible above it at every mobile
    breakpoint, and allow long category lists to scroll inside the drawer. */
 @media (max-width: 60em) {
-  /* ponytail: anchor to .header-primary — the only sticky layer on mobile — so
-     the drawer opens directly under it. The old 7.25rem also counted the
-     announcement bar, which isn't sticky and scrolls away, leaving a gap. */
+  /* The header row scrolls away on mobile, except while the menu is open: the
+     drawer hangs below it and the burger is what closes it. Sticky keeps the
+     row's space in the page, so nothing jumps when the menu opens. */
+  body:has(.overlay--mobile.expanded) .header-primary {
+    position: sticky;
+    top: 0;
+  }
+
   .overlay--mobile {
     top: var(--mobile-header-height);
   }
@@ -797,12 +802,7 @@ html:has(.overlay.expanded) {
     top: var(--mobile-menu-top);
   }
 
-  body:has(.collection-toolbar) .overlay.overlay--mobile {
-    --mobile-menu-top: calc(var(--announce-h, 2rem) + 3.65rem);
-  }
-
-  html.page-scrolled .overlay.overlay--mobile,
-  html.page-scrolled body:has(.collection-toolbar) .overlay.overlay--mobile {
+  html.page-scrolled .overlay.overlay--mobile {
     --mobile-menu-top: 3.65rem;
   }
 
@@ -1307,10 +1307,6 @@ button.reset:hover:not(:has(> *)) {
     grid-column: 2;
   }
 
-  body:has(.collection-toolbar):has(.announcement-bar--sale) {
-    --announce-h: 3rem;
-  }
-
   .announcement-bar--sale .announcement-close {
     right: 0.65rem;
     width: 1.75rem;
@@ -1483,7 +1479,7 @@ button.announcement-link {
     /* Taller than the old 1.45rem strip: the two actions are real tap
        targets here, not text, and 2rem is the smallest row that keeps them
        above ~28px of touchable height. Anything reading the bar's height on
-       phones (--announce-h, .overlay--mobile) is updated with it. */
+       phones (.overlay--mobile) is updated with it. */
     min-height: 2rem;
     padding: 0.22rem 0.4rem;
   }
@@ -1581,9 +1577,6 @@ button.announcement-link {
 /* Tier 2 — primary row: search + region | logo | account + cart */
 .header-primary {
   align-items: center;
-  /* Solid, not --cg-white (92% alpha): this row is sticky, so any translucency
-     lets the page scroll through it and turns the logo into a mess. Opaque
-     also makes the backdrop blur pointless — nothing shows through to blur. */
   background: var(--header-bg);
   border-bottom: 1px solid var(--header-line);
   box-sizing: border-box;
@@ -1592,13 +1585,12 @@ button.announcement-link {
   gap: 1rem;
   min-height: 0;
   padding: 0 var(--section-pad);
-  position: sticky;
-  top: 0;
+  /* Scrolls away with the page at every width: on phones it took too much of
+     the screen from the products, on desktop only the menu bar stays. */
+  position: relative;
   width: 100%;
   z-index: 900;
   @media (min-width: 60em) {
-    /* Desktop: the logo row scrolls away; only the menu bar stays. */
-    position: relative;
     height: var(--desktop-header-primary-height);
     padding: 0 var(--section-pad);
   }
@@ -1706,9 +1698,8 @@ button.announcement-link {
   }
 }
 
-/* Tier 3 — mega menu bar. Scrolls away with the page (as does the Tier 1
-   announcement bar, which was never sticky); only .header-primary stays
-   pinned, so the logo/search/cart row is always reachable. */
+/* Tier 3 — mega menu bar, desktop only: the one part of the header that stays
+   pinned. The announcement bar and .header-primary scroll away. */
 .header {
   align-items: center;
   /* Opaque so the mega-menu dropdowns don't show the page through them. */
@@ -4436,6 +4427,29 @@ button.announcement-link {
   border-radius: 999px !important;
 }
 
+/* Elfsight stacks and centres its header when it is 600px wide or less
+   (googleReviews.js v3.60: isSmall = width <= 600). Keep it one row: rating
+   left, "Review us on Google" right. */
+.google-reviews-stage [class*='HeaderContainer__Inner'] {
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  text-align: left !important;
+}
+
+.google-reviews-stage [class*='HeaderContainer__Inner'] .es-header-info {
+  align-items: flex-start !important;
+  flex: none;
+}
+
+.google-reviews-stage :is(
+  [class*='HeaderHeading__Container'],
+  [class*='HeaderRating__RatingContainer']
+) {
+  justify-content: flex-start !important;
+}
+
 .google-reviews-stage .es-carousel-item .es-review-background-container {
   box-sizing: border-box;
   block-size: 10rem;
@@ -4502,6 +4516,36 @@ button.announcement-link {
 
   .google-reviews-stage [class*='HeaderComponent__StyledHeader'] {
     padding-inline: 0.625rem !important;
+  }
+
+  /* Shrink the logo, rating and stars together so the row fits a phone. The
+     button takes what is left and wraps to two lines on the narrowest. */
+  .google-reviews-stage [class*='HeaderContainer__Inner'] .es-header-info {
+    zoom: 0.75;
+  }
+
+  .google-reviews-stage [class*='HeaderWriteReviewButton__Component'] {
+    min-inline-size: 0;
+  }
+
+  .google-reviews-stage [class*='HeaderWriteReviewButton__WriteReviewButton'] {
+    min-block-size: 2rem;
+    padding: 0.25rem 0.625rem !important;
+  }
+
+  /* Elfsight pads this inner span too (9px 21px), on top of the button. */
+  .google-reviews-stage
+    [class*='HeaderWriteReviewButton__']
+    [class*='ButtonBase__Overlay'] {
+    padding: 0 !important;
+  }
+
+  .google-reviews-stage [class*='HeaderWriteReviewButton__'],
+  .google-reviews-stage [class*='HeaderWriteReviewButton__'] * {
+    font-size: 0.6875rem !important;
+    line-height: 1.2 !important;
+    text-align: center;
+    white-space: normal !important;
   }
 }
 
@@ -7149,16 +7193,11 @@ button.announcement-link {
   transition: transform 320ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-/* The real height of the sticky .header-primary row at each breakpoint. The
-   global --header-height (64px) is neither the 3.65rem phone row nor the
-   5.2rem tablet one, and the difference showed as a strip of page scrolling
-   past between the header and the pinned category strip. */
+/* What is pinned above these two: nothing on phones and tablets (the header
+   scrolls away there), the menu bar on desktop. */
 .collection-toolbar,
 .collection-sticky-head {
-  --pin: 3.65rem;
-  @media (min-width: 48em) {
-    --pin: var(--mobile-header-height);
-  }
+  --pin: 0px;
   @media (min-width: 60em) {
     --pin: var(--header-pin-h);
   }
@@ -7187,80 +7226,12 @@ button.announcement-link {
   }
 }
 
-/* Phones: NOTHING on this page is sticky.
-
-   Three passes at making the category strip and the filter bar hold still as
-   sticky boxes all failed on iOS. WebKit positions sticky elements on the
-   compositor thread while their offsets are recomputed on the main thread, so
-   any pinned box whose `top` is not a constant gets redrawn a frame late on
-   every scroll frame — the vibration. Padding, rounding the measured heights,
-   collapsing the two boxes into one wrapper and dropping every transform each
-   reduced it and none removed it, because the sticky recalculation itself is
-   the cause.
-
-   So the strip is plain in-flow content here: it scrolls away with the page
-   like any other block and cannot be repositioned mid-scroll, because there
-   is nothing to reposition. Categories stay reachable — they sit at the top
-   of the page, one flick away — and the filter bar, the control that has to
-   stay in reach, is a FIXED bar along the bottom of the screen instead.
-   `fixed` is anchored to the viewport, not to a scrolling ancestor, so it
-   never participates in the sticky machinery at all.
-
-   The header keeps its own `position: sticky; top: 0`, which is the one
-   stable case: a zero offset that never changes. It no longer hides on scroll
-   on any device (see the note in Header.tsx), so nothing below it ever has to
-   follow it.
-
-   !important because the desktop stacking rules above use long compound
-   selectors that would otherwise outrank this block. */
+/* Phones: the announcement and header scroll away with the page; the category
+   strip and filter bar pin at the top of the screen (--pin is 0 here). No
+   transforms or transitions on them: those made the bars shake on iOS. */
 @media (max-width: 48em) {
-  /* The whole top stack is FIXED, as one block: announcement, header row,
-     category strip. It has to be all three or none — the announcement bar
-     scrolls away in normal flow, which moves the header's bottom edge for
-     the first ~24px of scroll, and anything fixed underneath would overlap
-     it there and then gap. Fixed to the viewport, every offset below is a
-     constant, so there is nothing for WebKit to recompute mid-scroll.
-
-     Heights are explicit rather than measured: 2rem announcement +
-     3.65rem header row = 5.65rem, so the strip's own top never depends on a
-     value that can arrive a frame late. Only the strip's HEIGHT is measured
-     (--sticky-head-height, once at mount and on resize) because the circles
-     and their labels reflow with the text.
-
-     Scoped with :has(.collection-toolbar), NOT :has(.collection-sticky-head):
-     the toolbar is the band this stack exists to pin, and it also renders on
-     pages with no category strip (search). Keying off the strip left search's
-     fixed toolbar reading an undefined --announce-h — its `top` computed to
-     auto and the bar froze mid-page. Every other mobile page keeps the
-     announcement scrolling away as before. */
-  /* Every band's offset derives from this one value, so collapsing the
-     announcement moves the whole stack in a single step. `page-scrolled` is
-     set by an IntersectionObserver in Header.tsx once the viewport passes the
-     bar — one discrete class change, never a per-frame recalculation. */
-  body:has(.collection-toolbar) {
-    --announce-h: 2rem;
-  }
-
-  /* Collapsing the announcement MOVES the stack with `translate`, it does not
-     shrink --announce-h. Shrinking it changed .page-body's padding, which
-     shifted the whole page 32px each time the bar crossed (Search Console
-     CLS > 0.25 on mobile collections). A translate is not a layout shift,
-     and the padding it reserves stays put. */
-  html.page-scrolled
-    body:has(.collection-toolbar)
-    :is(
-      .clearance-bar,
-      .announcement-bar,
-      .header-primary,
-      .collection-sticky-head,
-      .collection-toolbar
-    ) {
-    translate: 0 calc(-1 * var(--announce-h));
-  }
-
-  /* The strip's height before CollectionStickyHead measures it. With no
-     default the page rendered 150px short and jumped down after hydration —
-     the biggest single CLS hit (0.158 on a throttled phone). On phones it is
+  /* The strip's height before CollectionStickyHead measures it, so the
+     filter bar pins at the right offset from first paint. On phones it is
      deterministic: one circle (.subnav-icon width) + its 2-line label and
      paddings = 60px. The measured value replaces this (inline style on
      <html> wins), within a pixel of it. */
@@ -7268,98 +7239,27 @@ button.announcement-link {
     --sticky-head-height: calc(clamp(90px, 22.5vw, 120px) + 60px);
   }
 
-  body:has(.collection-toolbar) .announcement-bar {
-    height: var(--announce-h);
-    left: 0;
-    min-height: 0;
-    /* Collapses to nothing rather than display:none — the height IS the
-       offset every band below reads, so one value moves all of them. */
-    overflow: hidden;
-    padding-block: 0;
-    position: fixed;
-    right: 0;
-    top: 0;
-    z-index: 901;
-  }
-
-  /* TEMPORARY (clearance sale): the clearance bar stands in for the
-     announcement bar, so it takes that bar's fixed slot here. Left in flow it
-     hid under the fixed stack and pushed the page down by its own height — a
-     white band under the header on mobile search and collection pages. */
-  body:has(.collection-toolbar) .clearance-bar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 902;
-    box-sizing: border-box;
-    height: var(--announce-h);
-    min-height: 0;
-    padding-block: 0;
-    overflow: hidden;
-  }
-
-  body:has(.collection-toolbar) .header-primary {
-    left: 0;
-    position: fixed;
-    right: 0;
-    top: var(--announce-h);
-  }
-
   .collection-sticky-head {
     background: #fff;
-    left: 0;
     padding: 0.5rem 0 0.4rem;
-    position: fixed;
-    right: 0;
-    top: calc(var(--announce-h) + 3.65rem);
     transform: none !important;
     transition: none;
     z-index: 55;
   }
 
-  /* Last band of the fixed stack, directly under the strip. --sticky-head-height
-     is the strip's measured height (once at mount and on resize), so the bar
-     sits flush against it whether the circle labels wrap to one line or two. */
+  /* Pins directly under the strip. */
   .collection-toolbar {
     background: #fff;
     /* White, not the default 2px --color-border: the strip directly above is
        also white, so a dark rule here read as a seam between two bars that
        are meant to look like one block. */
     border-top: 1px solid #fff;
-    bottom: auto !important;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
-    left: 0;
     margin: 0 !important;
     padding: 0.5rem var(--section-pad);
-    position: fixed !important;
-    right: 0;
-    /* 1px UNDER the strip's bottom edge. --sticky-head-height is rounded UP
-       from a fractional measurement, so butting them exactly could leave a
-       sub-pixel hairline with the scrolling page showing through it. An
-       overlap cannot gap, and both bars are white so it is invisible. */
-    top: calc(
-      var(--announce-h) + 3.65rem + var(--sticky-head-height, 0px) - 1px
-    ) !important;
     transform: none !important;
     transition: none;
     z-index: 54;
-  }
-
-  /* Clears the whole fixed stack: announcement + header + strip (0 when the
-     page has none) + this bar. Without it the page would start underneath
-     them.
-
-     --toolbar-height is measured by JS after hydration; until then the
-     toolbar is already fixed (pure CSS) but this padding would be short by
-     its height, parking the page heading half under the bar on first paint.
-     2.6rem is the bar's real height (0.5rem×2 padding + its one row of
-     buttons), corrected to the exact measurement once JS runs. */
-  body:has(.collection-toolbar) .page-body {
-    padding-top: calc(
-      var(--announce-h) + 3.65rem + var(--sticky-head-height, 0px) +
-        var(--toolbar-height, 3.1rem)
-    );
   }
 
   /* Collections with no circular category strip (CollectionSubNavIcons
@@ -9116,8 +9016,9 @@ button.announcement-link {
 
 .product-price-on-sale {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  grid-gap: 0.5rem;
+  gap: 0 0.5rem;
   font-size: 2.15rem;
   font-weight: 800;
   color: var(--color-ink);
@@ -10560,6 +10461,18 @@ button.announcement-link {
     font-size: clamp(0.68rem, 3cqi, 0.8rem);
     line-height: 1.2;
     white-space: normal;
+  }
+}
+
+/* Too narrow for the pictures and the button side by side. */
+@container (max-width: 14rem) {
+  .fbt-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fbt-total {
+    align-items: flex-start;
+    text-align: left;
   }
 }
 
@@ -16794,8 +16707,7 @@ button.announcement-link {
 
 /* TEMPORARY: engagement-ring clearance strip. It replaces .announcement-bar
    while CLEARANCE_SALE_LIVE is true in Header.tsx; turn the sale off there.
-   Delete every `.clearance-bar` rule once the sale is gone for good (two more
-   live in the mobile fixed-header stack, search "clearance-bar"). */
+   Delete every `.clearance-bar` rule once the sale is gone for good. */
 .clearance-bar {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -16848,9 +16760,10 @@ button.announcement-link {
 
 @media (max-width: 40em) {
   .clearance-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.5rem;
-    font-size: 0.66rem;
-    letter-spacing: 0.08em;
+    font-size: clamp(0.56rem, 2.7vw, 0.66rem);
+    letter-spacing: 0.05em;
   }
 
   .clearance-bar-tag {
@@ -16858,8 +16771,8 @@ button.announcement-link {
   }
 
   .clearance-bar-text {
-    grid-column: 1 / 3;
     justify-self: start;
+    white-space: normal;
   }
 }
 
@@ -17043,10 +16956,14 @@ button.announcement-link {
     border-radius: 6px;
     background: #0b0b0b;
     border-color: #0b0b0b;
-    font-size: 13px;
+    flex-wrap: wrap;
+    gap: 0 0.4em;
+    font-size: clamp(11px, 3.4vw, 13px);
     font-weight: 700;
-    letter-spacing: 0.06em;
-    white-space: nowrap;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    /* The price drops to a second line rather than out of the button. */
+    white-space: normal;
   }
 
   /* The 10%-off tab sits just above Tidio's launcher, which is exactly where
@@ -17208,60 +17125,18 @@ button.announcement-link {
   visibility: hidden;
 }
 
+/* Always its own line under the prices, so it never squeezes them on a phone. */
 .product-savings {
-  display: block;
-  margin-top: 0.2rem;
-  font-size: 0.85rem;
+  flex-basis: 100%;
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: #7a1f2b;
-}
-
-/* Phone collection pages: the category row and the filter bar stick under the
-   header once they reach it. The banner is in the page flow above them, so it
-   scrolls away, the same as on the homepage. */
-@media (max-width: 60em) {
-  body:has(.collection-toolbar) .collection-sticky-head {
-    position: sticky !important;
-    top: calc(var(--announce-h) + 3.65rem) !important;
-    left: auto;
-    right: auto;
-  }
-
-  body:has(.collection-toolbar) .collection-toolbar {
-    position: sticky !important;
-    top: calc(
-      var(--announce-h) + 3.65rem + var(--sticky-head-height, 0px) - 1px
-    ) !important;
-    left: auto;
-    right: auto;
-  }
-
-  body:has(.collection-toolbar) .page-body {
-    padding-top: calc(var(--announce-h) + 3.65rem);
-  }
 }
 
 /* Mobile collection controls: one calm, iOS-like glass bar. Kept after the
    sticky-position rules so the header stack cannot undo its layout. */
 @media (max-width: 47.99em) {
-  /* Keep the mobile collection stack on one positioning path. Scroll-state
-     classes normally translate the header and the two sticky collection
-     rows, which makes their compositor layers chase one another and visibly
-     shake. Their sticky offsets are already constant, so leave the entire
-     stack in place while a collection is open. */
-  html.page-scrolled
-    body:has(.collection .collection-toolbar)
-    :is(
-      .clearance-bar,
-      .announcement-bar,
-      .header-primary,
-      .collection-sticky-head,
-      .collection-toolbar
-    ) {
-    translate: none;
-  }
-
-  body:has(.collection .collection-toolbar) .header-primary,
   body:has(.collection .collection-toolbar) .collection-sticky-head,
   body:has(.collection .collection-toolbar) .collection-toolbar {
     transform: none !important;
@@ -17282,7 +17157,7 @@ button.announcement-link {
     left: 0;
     position: fixed !important;
     right: 0;
-    top: calc(var(--announce-h) + 3.65rem) !important;
+    top: 0 !important;
   }
 
   body:has(.collection .collection-toolbar)
@@ -17293,9 +17168,7 @@ button.announcement-link {
     margin: 0 !important;
     position: fixed !important;
     right: var(--section-pad);
-    top: calc(
-      var(--announce-h) + 3.65rem + var(--sticky-head-height, 0px) - 1px
-    ) !important;
+    top: max(0px, var(--sticky-head-height, 0px) - 1px) !important;
   }
 
   body:has(.collection .collection-toolbar)
@@ -17303,15 +17176,6 @@ button.announcement-link {
     + .home-section
     .collection-layout {
     padding-top: calc(var(--toolbar-height, 3.1rem) + 1.4rem);
-  }
-
-  /* Reserve the fixed header's space before the in-flow sale timer. */
-  body:has(.collection .collection-toolbar) > .black-friday-timer-bar {
-    margin-top: calc(var(--announce-h) + 3.65rem);
-  }
-
-  body:has(.collection .collection-toolbar) > .black-friday-timer-bar ~ .page-wrapper .page-body {
-    padding-top: 0;
   }
 
   body:has(.collection-toolbar) .collection-toolbar {
@@ -17621,12 +17485,16 @@ button.announcement-link {
   font-weight: 600;
 }
 
+/* minmax(0, …): a plain track grows to its widest unbreakable child, which
+   pushed the whole form past the edge of a narrow phone. */
 .product-buy-column .product-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 
 .product-buy-column .product-purchase-grid {
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   margin-top: 0;
 }
@@ -17660,7 +17528,12 @@ button.announcement-link {
   gap: 10px;
   background: #fff;
   border: 1.5px solid #0b0b0b;
-  white-space: nowrap;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+.product-buy-column .pdp-consult svg {
+  flex: none;
 }
 
 .product-buy-column .product-page-wishlist {
@@ -17896,28 +17769,6 @@ button.announcement-link {
     padding-block: 0;
   }
 
-  /* Elfsight stacks and centres its header when it is 600px wide or less
-     (googleReviews.js v3.60: isSmall = width <= 600), which this column
-     always is. Keep the rating left and "Review us on Google" right. */
-  .product-google-reviews [class*='HeaderContainer__Inner'] {
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    justify-content: space-between !important;
-    gap: 12px !important;
-    text-align: left !important;
-  }
-
-  .product-google-reviews [class*='HeaderContainer__Inner'] .es-header-info {
-    align-items: flex-start !important;
-  }
-
-  .product-google-reviews :is(
-    [class*='HeaderHeading__Container'],
-    [class*='HeaderRating__RatingContainer']
-  ) {
-    justify-content: flex-start !important;
-  }
-
   /* The options block inside the card is a .pdp-card too: keep it flush so
      the Length/Metal labels line up with everything else. */
   .product-buy-column .product-customize-card.pdp-card {
@@ -17983,6 +17834,40 @@ button.announcement-link {
   }
 }
 
+/* Tablets and small laptops: two even columns. The tracks above share spare
+   width equally on top of the buy column's 22rem minimum, which left the
+   gallery about 160px wide on a tablet. */
+@media (min-width: 48.01em) and (max-width: 75em) {
+  .product-layout,
+  .breadcrumb--pdp {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .product-heading {
+    width: 100%;
+  }
+
+  .product-main {
+    padding-inline: 0;
+  }
+}
+
+@media (min-width: 48.01em) and (max-width: 64em) {
+  .product-buy-column .pdp-card {
+    padding-inline: 16px;
+  }
+
+  .pdp-trust-strip li {
+    flex-direction: column;
+    padding: 10px 6px;
+  }
+
+  /* Half a tablet is too narrow for the rating and the button in one row. */
+  .product-google-reviews [class*='HeaderContainer__Inner'] {
+    flex-wrap: wrap !important;
+  }
+}
+
 /* Phone-only pieces; shown in the block below. */
 .pdp-mobile-top,
 .pdp-karat-badge {
@@ -18002,6 +17887,7 @@ button.announcement-link {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
     padding: 0 16px;
   }
 
@@ -18089,14 +17975,25 @@ button.announcement-link {
     border-top: 8px solid #f2f2f3;
   }
 
-  /* Type: H1 22, price 28, body 14.5, nothing under 12. */
+  /* Type: H1 22, price 28, body 14.5; H1 and price ease down under 370px. */
   .product-buy-column .product-heading h1 {
-    font-size: 22px;
+    font-size: clamp(18px, 6vw, 22px);
   }
 
   .product-buy-column .product-price,
   .product-buy-column .product-price-on-sale {
-    font-size: 28px;
+    font-size: clamp(20px, 7.6vw, 28px);
+  }
+
+  .product-buy-column .pdp-consult {
+    padding: 0 12px;
+    font-size: clamp(11px, 3.4vw, 13px);
+    letter-spacing: 0.06em;
+  }
+
+  /* Whatever the merchant pastes into a description stays on the screen. */
+  .product-buy-column .product-details-body :where(img, video, iframe, table) {
+    max-width: 100%;
   }
 
   .product-buy-column .product-description-intro,
@@ -18124,11 +18021,14 @@ button.announcement-link {
   }
 
 
-  /* Pay over time: copy left, lender marks right, one row from 360px. The
-     copy wraps to two lines before the marks do. */
+  /* Pay over time: copy left, lender marks right, one row from 320px; below
+     that the marks drop under the copy. */
   .product-buy-column .product-financing {
-    flex-wrap: nowrap;
     gap: 12px;
+  }
+
+  .product-financing-copy {
+    flex-basis: 8rem;
   }
 
   .product-buy-column .product-financing-list {
@@ -18186,6 +18086,38 @@ button.announcement-link {
     content: '';
     position: absolute;
     inset: 0;
+  }
+}
+
+/* Under 360px the one-line panels no longer fit, so they reflow. */
+@media (max-width: 22.49em) {
+  /* Two across, or one when even that is tight. The last cell of an odd count
+     takes the full row (repeated :nth-child(n) to outrank the 3-column spans). */
+  .pdp-spec-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr));
+  }
+
+  .pdp-spec:nth-child(n):nth-child(n):last-child {
+    grid-column: auto;
+  }
+
+  .pdp-spec:nth-child(n):nth-child(odd):last-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Icon over label, three even columns. */
+  .pdp-trust-strip li {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px 4px;
+    font-size: 11px;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .pdp-trust-strip svg {
+    flex-basis: auto;
   }
 }
 
