@@ -52,16 +52,10 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
 
   return [
     ...pageSeo({
-      // The store's own homepage title, as authored in Shopify's Online Store
-      // preferences — minus the "| Gold Custom LA" it was authored with.
-      // pageSeo strips a trailing brand anyway, so leaving it here only made
-      // the source disagree with the output.
-      //
-      // The homepage is the one page where a brand suffix is defensible, and
-      // it is still the right call to drop it: Google derives the site name
-      // for this result from the WebSite JSON-LD and the domain, not from the
-      // title tag, so the words here are better spent on what the store sells.
-      title: 'Real 10K & 14K Solid Gold Jewelry',
+      // Carries the brand at the SEO team's request, unlike most pages.
+      // pageSeo only strips a bare "| Gold Custom", so the "LA" form stays.
+      title:
+        'Real 10K & 14K Gold Chains, Rings & Custom Jewelry | Gold Custom LA',
       titleTemplate: '%s',
       description: policies ? policySeoDescription(policies) : SITE.description,
       url: origin,
@@ -604,13 +598,6 @@ function Hero({content}: {content: HeroContent | null}) {
   const loopSlides =
     count > 1 ? [slides[count - 1], ...slides, slides[0]] : slides;
 
-  // The visible slide's words are the page's h1. It changes as the carousel
-  // rotates, so screen readers track what's actually on screen. Falls back to
-  // the store's own name when no slide has text — an unauthored banner used to
-  // leave the homepage with no h1 at all.
-  const activeText =
-    slides[active]?.text?.trim() || 'Fine Gold Jewelry, Chains & Rings';
-
   return (
     <>
       {/*
@@ -629,7 +616,9 @@ function Hero({content}: {content: HeroContent | null}) {
             container has slides — otherwise phones fall back to the landscape
             banners below. Its own swipe state, independent of the desktop
             track above. */}
-        {activeText && <h1 className="sr-only">{activeText}</h1>}
+        <h1 className="sr-only">
+          Real Solid Gold Jewelry, Made in Our Downtown LA Factory.
+        </h1>
         {mobileSlides.length > 0 && <MobileHeroSlider slides={mobileSlides} />}
         {count > 0 && (
           <div
