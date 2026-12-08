@@ -1,10 +1,9 @@
 import type {CartLineUpdateInput} from '@shopify/hydrogen/storefront-api-types';
 import type {CartLayout, LineItemChildrenMap} from '~/components/CartMain';
-import {CartForm, Image, type OptimisticCartLine} from '@shopify/hydrogen';
+import {CartForm, Image, Money, type OptimisticCartLine} from '@shopify/hydrogen';
 import {cdnLoader} from '~/lib/cdnImage';
 import {useVariantUrl} from '~/lib/variants';
 import {Link, useFetcher} from 'react-router';
-import {ProductPrice} from './ProductPrice';
 import {useAside} from './Aside';
 import {PENDANT_PHOTO_ATTRIBUTE_KEY} from '~/lib/pendantPhoto';
 import type {
@@ -23,10 +22,13 @@ export type CartLine = OptimisticCartLine<CartApiQueryFragment>;
 export function CartLineItem({
   layout,
   line,
+  listTotal,
   childrenMap,
 }: {
   layout: CartLayout;
   line: CartLine;
+  /** The line's total before its saving, when it has one. */
+  listTotal?: string;
   childrenMap: LineItemChildrenMap;
 }) {
   const {id, merchandise} = line;
@@ -113,51 +115,39 @@ export function CartLineItem({
     />
   );
 
-  // Page layout mirrors the columned cart table: product | quantity | total |
-  // remove. Aside keeps the compact stacked layout.
-  const inner =
-    layout === 'page' ? (
-      <div className="cart-line-inner">
-        <div className="cart-line-product">
-          {thumb}
-          <div className="cart-line-info">
-            {titleLink}
-            {optionsList}
-          </div>
-        </div>
-        <div className="cart-line-col cart-line-col--qty">
-          <CartLineQuantity line={line} layout="page" />
-        </div>
-        <div className="cart-line-col cart-line-col--total">
-          <div className="cart-line-price">
-            <ProductPrice price={line?.cost?.totalAmount} />
-          </div>
-        </div>
-        <div className="cart-line-col cart-line-col--action">
-          <CartLineRemoveButton
-            lineIds={[id]}
-            disabled={!!line.isOptimistic}
-            variant="stepper"
-          />
-        </div>
-      </div>
-    ) : (
+  return (
+    <li key={id} className="cart-line">
       <div className="cart-line-inner">
         {thumb}
         <div className="cart-line-info">
           {titleLink}
-          <div className="cart-line-price">
-            <ProductPrice price={line?.cost?.totalAmount} />
-          </div>
           {optionsList}
-          <CartLineQuantity line={line} />
+          <div className="cart-line-foot">
+            <CartLineQuantity line={line} />
+            {/* At 1 the stepper's own minus is the remove control. */}
+            {layout === 'page' && line.quantity > 1 && (
+              <CartLineRemoveButton
+                lineIds={[id]}
+                disabled={!!line.isOptimistic}
+              />
+            )}
+            {line.cost?.totalAmount && (
+              <div className="cart-line-price">
+                <Money as="span" data={line.cost.totalAmount} />
+                {listTotal && (
+                  <s className="cart-line-was">
+                    <span className="sr-only">Was </span>
+                    <Money
+                      as="span"
+                      data={{...line.cost.totalAmount, amount: listTotal}}
+                    />
+                  </s>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
-    );
-
-  return (
-    <li key={id} className="cart-line">
-      {inner}
 
       {lineItemChildren ? (
         <div>
@@ -185,13 +175,7 @@ export function CartLineItem({
  * These controls are disabled when the line item is new, and the server
  * hasn't yet responded that it was successfully added to the cart.
  */
-function CartLineQuantity({
-  line,
-  layout = 'aside',
-}: {
-  line: CartLine;
-  layout?: CartLayout;
-}) {
+function CartLineQuantity({line}: {line: CartLine}) {
   // Hooks must run before any early return, so read the stock signal up top.
   const hitStockCeiling = useAtStockMax(line?.id ?? '');
 
@@ -217,20 +201,12 @@ function CartLineQuantity({
     <div className="cart-line-quantity">
       <div className="cart-qty-stepper">
         {quantity <= 1 ? (
-          layout === 'page' ? (
-            // Page layout has a dedicated Action-column trash, so the stepper
-            // just shows a disabled "−" at quantity 1 (can't go below 1 here).
-            <button aria-label="Decrease quantity" disabled>
-              <span>&#8722;</span>
-            </button>
-          ) : (
-            // Aside: at 1, the decrease slot becomes the remove control.
-            <CartLineRemoveButton
-              lineIds={[lineId]}
-              disabled={!!isOptimistic}
-              variant="stepper"
-            />
-          )
+          // At 1, the decrease slot becomes the remove control.
+          <CartLineRemoveButton
+            lineIds={[lineId]}
+            disabled={!!isOptimistic}
+            variant="stepper"
+          />
         ) : (
           <CartLineUpdateButton lines={[{id: lineId, quantity: quantity - 1}]}>
             <button
@@ -250,7 +226,6 @@ function CartLineQuantity({
             name="increase-quantity"
             value={nextQuantity}
             disabled={!!isOptimistic || atStockMax}
-            className={atStockMax ? 'is-stock-max' : undefined}
           >
             <span>&#43;</span>
           </button>
@@ -283,7 +258,7 @@ function CartLineRemoveButton({
     >
       <button
         className={
-          variant === 'stepper' ? 'cart-remove-icon' : 'cart-remove-btn'
+          variant === 'stepper' ? undefined : 'cart-remove-btn'
         }
         disabled={disabled}
         type="submit"

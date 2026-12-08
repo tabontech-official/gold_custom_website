@@ -3,7 +3,10 @@ import {Link} from 'react-router';
 import type {CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
 import {CartLineItem, type CartLine} from '~/components/CartLineItem';
+import {AppointmentModal} from './AppointmentModal';
+import {CartBestSellers} from './CartBestSellers';
 import {CartSummary} from './CartSummary';
+import {cartSavings} from '~/lib/cartSavings';
 
 export type CartLayout = 'page' | 'aside';
 
@@ -48,6 +51,7 @@ export function CartMain({layout, cart: originalCart}: CartMainProps) {
   const className = `cart-main cart-main--${layout} ${withDiscount ? 'with-discount' : ''}`;
   const cartHasItems = cart?.totalQuantity ? cart.totalQuantity > 0 : false;
   const childrenMap = getLineItemChildrenMap(cart?.lines?.nodes ?? []);
+  const {saved, listTotals} = cartSavings(originalCart);
 
   return (
     <div className={className}>
@@ -57,14 +61,6 @@ export function CartMain({layout, cart: originalCart}: CartMainProps) {
           Line items
         </p>
         <div className="cart-lines-list">
-          {layout === 'page' && (
-            <div className="cart-lines-header" aria-hidden="true">
-              <span>Product</span>
-              <span>Quantity</span>
-              <span>Total</span>
-              <span>Action</span>
-            </div>
-          )}
           <ul aria-labelledby="cart-lines">
             {(cart?.lines?.nodes ?? []).map((line) => {
               // we do not render non-parent lines at the root of the cart
@@ -78,6 +74,7 @@ export function CartMain({layout, cart: originalCart}: CartMainProps) {
                 <CartLineItem
                   key={line.id}
                   line={line}
+                  listTotal={listTotals[line.id]}
                   layout={layout}
                   childrenMap={childrenMap}
                 />
@@ -85,34 +82,57 @@ export function CartMain({layout, cart: originalCart}: CartMainProps) {
             })}
           </ul>
         </div>
-        {cartHasItems && <CartSummary cart={cart} layout={layout} />}
+        {cartHasItems && (
+          <CartSummary cart={cart} layout={layout} saved={saved} />
+        )}
       </div>
     </div>
   );
 }
 
 function CartEmpty({
-  hidden = false,
+  hidden,
+  layout,
 }: {
   hidden: boolean;
-  layout?: CartMainProps['layout'];
+  layout: CartLayout;
 }) {
   const {close} = useAside();
   return (
     <div hidden={hidden} className="cart-empty">
+      <span className="cart-empty-icon" aria-hidden="true">
+        <svg
+          width="26"
+          height="26"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M5 8h14l1 12.5H4L5 8z" />
+          <path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5" />
+        </svg>
+      </span>
       <p className="cart-empty-title">Your bag is empty</p>
-      <p className="cart-empty-text">
-        Looks like you haven&rsquo;t added anything yet. Let&rsquo;s find
-        something you&rsquo;ll love.
-      </p>
-      <Link
-        className="btn btn-primary"
-        to="/collections"
-        onClick={close}
-        prefetch="viewport"
-      >
-        Continue shopping
-      </Link>
+      <p className="cart-empty-text">Pieces you add will show up here.</p>
+      <div className="cart-empty-actions">
+        <Link
+          className="cart-btn cart-btn--dark"
+          to="/collections"
+          onClick={close}
+          prefetch="viewport"
+        >
+          Continue shopping
+        </Link>
+        <AppointmentModal
+          triggerLabel="Book appointment"
+          triggerClassName="cart-btn"
+          onOpen={close}
+        />
+      </div>
+      <CartBestSellers empty={!hidden} layout={layout} />
     </div>
   );
 }

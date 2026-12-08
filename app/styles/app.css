@@ -214,8 +214,6 @@ code {
 
 :root {
   --aside-width: 400px;
-  --cart-aside-summary-height-with-discount: 300px;
-  --cart-aside-summary-height: 250px;
   --grid-item-width: min(355px, 100%);
   --header-height: 64px;
   /* No vertical padding left on .header-primary at this width, so the row
@@ -811,98 +809,6 @@ html:has(.overlay.expanded) {
     height: calc(100dvh - var(--mobile-menu-top));
     max-height: calc(100dvh - var(--mobile-menu-top));
   }
-}
-
-/* Cart gets a self-contained, elevated drawer so it never competes with the
-   sticky announcement/header layers. */
-.overlay--cart aside header {
-  flex: 0 0 auto;
-  height: 4.5rem;
-  border-bottom: 1px solid rgba(36, 29, 19, 0.18);
-  padding: 0 1.5rem;
-}
-
-.overlay--cart aside header h3 {
-  font-size: 0.9rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.overlay--cart aside header .close {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border: 1px solid rgba(36, 29, 19, 0.16);
-  border-radius: 50%;
-  font-size: 1.25rem;
-  line-height: 1;
-}
-
-.overlay--cart aside .aside-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  margin: 0;
-  overflow: hidden;
-  padding: 0;
-}
-
-.overlay--cart aside {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.overlay--cart .cart-empty {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  min-height: 100%;
-  padding: 2rem 1.5rem 5rem;
-}
-
-.overlay--cart .cart-empty-title {
-  font-size: clamp(1.7rem, 5vw, 2.15rem);
-  letter-spacing: -0.03em;
-}
-
-.overlay--cart .cart-main {
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  height: 100%;
-  max-height: none;
-  overflow: hidden;
-}
-
-.overlay--cart .cart-details--aside {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-}
-
-.overlay--cart .cart-lines-list {
-  flex: 1 1 auto;
-  min-height: 0;
-  max-height: none;
-  overflow-y: auto;
-  padding: 0 1.25rem;
-}
-
-.overlay--cart .cart-summary-aside {
-  flex: 0 0 auto;
-  left: auto;
-  position: static;
-  width: 100%;
-  padding: 1rem 1.25rem;
-}
-
-/* HTML's hidden attribute must always beat the empty-state display rule. */
-.overlay--cart .cart-empty[hidden] {
-  display: none;
 }
 
 button.reset {
@@ -2582,6 +2488,22 @@ button.announcement-link {
   z-index: 1999 !important;
 }
 
+/* Phones and tablets: out of the way entirely while a drawer or the filter
+   panel is open, where the launcher and its "Chat with us" bubble cover the
+   bag's prices and the filter options. It comes back on close. */
+@media (max-width: 59.99em) {
+  html:has(.overlay.expanded, .collection-sidebar.is-open) [id^='tidio-chat'] {
+    display: none !important;
+  }
+}
+
+/* No chat and no 10% off tab where the shopper is buying, at any width: product
+   pages, /cart and the open cart drawer. */
+html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
+  :is(.offer-tab, [id^='tidio-chat']) {
+  display: none !important;
+}
+
 /* Same family, weight and tracking as the page headings above — only the
    size is smaller, because these are column labels in site furniture rather
    than headings of the page's content. Was 800, which read as a third weight
@@ -2997,290 +2919,343 @@ button.announcement-link {
 * --------------------------------------------------
 * components/Cart
 * --------------------------------------------------
+* One look for the drawer and /cart: grouped cards with hairlines between rows,
+* pill controls, two weights of one typeface. The drawer is frosted glass; the
+* page sits on white, where glass has nothing to show through.
 */
-.cart-main {
-  height: 100%;
-  max-height: calc(100vh - var(--cart-aside-summary-height));
-  overflow-y: auto;
-  width: auto;
-}
-
-.cart-main.with-discount {
-  max-height: calc(100vh - var(--cart-aside-summary-height-with-discount));
-}
-
-/* --- Cart page (layout="page") --- */
+.overlay--cart,
 .cart {
-  max-width: 1500px;
+  --cart-ink: #1c1c1e;
+  --cart-soft: rgba(60, 60, 67, 0.8);
+  --cart-line: rgba(60, 60, 67, 0.13);
+  --cart-fill: rgba(118, 118, 128, 0.12);
+  --cart-fill-hover: rgba(118, 118, 128, 0.2);
+  --cart-sale: #7a1f2b;
+  --cart-radius: 1.125rem;
+}
+
+/* --- Drawer --- */
+.overlay--cart {
+  /* Phones keep a strip of the page in view, so this reads as a drawer over it
+     rather than a new page. Tapping the strip closes it. */
+  --aside-width: min(420px, 87vw);
+  /* Closing: a beat for the pressed button to show, then the panel slides out.
+     Visibility has to wait for that, or the drawer just vanishes. */
+  transition:
+    opacity 280ms ease 90ms,
+    visibility 0s 370ms;
+}
+
+.overlay--cart.expanded {
+  transition: opacity 240ms ease;
+}
+
+.overlay--cart.expanded aside {
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.overlay--cart aside {
+  display: flex;
+  flex-direction: column;
+  /* dvh: with 100vh Safari's toolbar covers Check out. */
+  height: 100dvh;
+  overflow: hidden;
+  background: #f4f4f6;
+  color: var(--cart-ink);
+  transition: transform 280ms ease-in 90ms;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .overlay--cart aside {
+    background: rgba(246, 246, 248, 0.82);
+    -webkit-backdrop-filter: blur(30px) saturate(170%);
+    backdrop-filter: blur(30px) saturate(170%);
+  }
+}
+
+.overlay--cart aside header {
+  flex: 0 0 auto;
+  height: 4rem;
+  padding: 0 1rem 0 1.25rem;
+  border-bottom: 0;
+}
+
+.overlay--cart aside header h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.overlay--cart aside header .close {
+  position: relative;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: none;
+  color: var(--cart-ink);
+  /* The × is drawn below: a typed one sits off-centre and wobbles as it turns. */
+  font-size: 0;
+  line-height: 0;
+  opacity: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 160ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.overlay--cart aside header .close::before,
+.overlay--cart aside header .close::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 0.95rem;
+  height: 1.75px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+.overlay--cart aside header .close::after {
+  transform: rotate(-45deg);
+}
+
+@media (hover: hover) {
+  .overlay--cart aside header .close:hover {
+    transform: rotate(90deg);
+  }
+}
+
+/* Pressed: gold, smaller and turned. It stays that way while the drawer
+   closes, because a quick tap lets go before :active can be seen. */
+.overlay--cart aside header .close:active,
+.overlay--cart:not(.expanded) aside header .close {
+  color: var(--color-gold-dark);
+  transform: rotate(90deg) scale(0.75);
+}
+
+.overlay--cart aside header .close:focus-visible {
+  outline: 2px solid var(--color-gold-deep);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay--cart aside,
+  .overlay--cart.expanded aside,
+  .overlay--cart aside header .close {
+    transition-duration: 0s;
+  }
+}
+
+.overlay--cart aside .aside-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+}
+
+.overlay--cart .cart-main {
+  height: 100%;
+}
+
+/* Each half scrolls as a whole, so the lines pass under the frosted summary. */
+.overlay--cart .cart-details--aside,
+.overlay--cart .cart-empty {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.overlay--cart .cart-lines-list {
+  flex: 1 0 auto;
+  padding: 0 1rem 1rem;
+}
+
+/* The halves set their own `display`, which would beat the hidden attribute. */
+.cart-main > [hidden] {
+  display: none !important;
+}
+
+/* --- Page --- */
+.cart {
+  max-width: 72rem;
   margin: 0 auto;
-  padding: 2.5rem 2rem 5rem;
+  padding: 2rem 1rem 4rem;
+  color: var(--cart-ink);
 }
 
 .cart-page-head {
+  margin-bottom: 1.5rem;
   text-align: center;
-  margin-bottom: 2.5rem;
-  padding-bottom: 1.75rem;
-  border-bottom: 1px solid var(--color-border);
 }
 
 .cart-page-head h1 {
   margin: 0;
-}
-
-.cart-main--page {
-  height: auto;
-  max-height: none;
-  overflow: visible;
+  font-size: 1.75rem;
+  font-weight: 700;
 }
 
 .cart-details--page {
   display: grid;
-  grid-template-columns: 1fr 380px;
-  gap: 2rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
   align-items: start;
 }
 
-.cart-details--page ul[aria-labelledby='cart-lines'] {
-  list-style: none;
+@media (min-width: 60em) {
+  .cart {
+    padding: 2.5rem 2rem 5rem;
+  }
+
+  .cart-details--page {
+    grid-template-columns: minmax(0, 1fr) 23rem;
+  }
+}
+
+/* --- Cards --- */
+.cart-lines-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.cart-lines-list > ul,
+.cart-skeleton-lines,
+.cart-rows {
   margin: 0;
   padding: 0;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--cart-line);
+  border-radius: var(--cart-radius);
 }
 
-/* Line list sits in a bordered, sharp-cornered panel to match the summary. */
-.cart-main--page .cart-lines-list {
-  border: 1px solid var(--color-border);
-  border-radius: 0;
-  padding: 1.5rem 1.75rem;
-  background: var(--color-bg);
+.overlay--cart .cart-lines-list > ul,
+.overlay--cart .cart-rows {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
 }
 
-/* Column headers above the rows (desktop table look). */
-.cart-lines-header {
-  display: grid;
-  grid-template-columns: 1fr 11rem 9rem 5rem;
-  gap: 1rem;
-  align-items: center;
-  padding-bottom: 1rem;
-  margin-bottom: 0.5rem;
-  border-bottom: 1px solid var(--color-border);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-ink-soft);
-}
-
-.cart-lines-header > span:nth-child(2) {
-  text-align: center;
-}
-
-.cart-lines-header > span:nth-child(3) {
-  text-align: left;
-}
-
-.cart-lines-header > span:nth-child(4) {
-  text-align: right;
-}
-
-@media (max-width: 60em) {
-  .cart-details--page {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-
-  .cart-lines-header {
-    display: none;
-  }
-
-  .cart-main--page .cart-lines-list {
-    padding: 1rem 1.1rem;
-  }
+.cart-section-title {
+  margin: 0 0 0.5rem 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0;
 }
 
 /* --- Line item --- */
-.cart-line {
-  padding: 0.75rem 0;
+.cart-main .cart-line {
+  margin: 0;
+  padding: 0.875rem;
 }
 
-.cart-main--page .cart-line {
-  padding: 1.25rem 0;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.cart-main--page .cart-line:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.cart-main--page .cart-lines-list > ul > .cart-line:first-child {
-  padding-top: 0;
-}
-
-/* CartPageSkeleton's rows: same first-row rule as the real list above. */
-.cart-skeleton-lines > .cart-line:first-child {
-  padding-top: 0;
+.cart-main .cart-line + .cart-line {
+  border-top: 1px solid var(--cart-line);
 }
 
 .cart-line-inner {
   display: flex;
-  gap: 1.25rem;
+  gap: 0.875rem;
   align-items: flex-start;
 }
 
-/* Page rows: 4-column grid aligned to the header. */
-.cart-main--page .cart-line-inner {
-  display: grid;
-  grid-template-columns: 1fr 11rem 9rem 5rem;
-  gap: 1rem;
-  align-items: center;
-}
-
-.cart-line-product {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  min-width: 0;
-}
-
-.cart-line-col {
-  display: flex;
-  align-items: center;
-}
-
-.cart-line-col--qty {
-  justify-content: center;
-}
-
-.cart-line-col--total {
-  justify-content: flex-start;
-}
-
-.cart-line-col--action {
-  justify-content: flex-end;
-}
-
-/* Mobile: rows become a compact two-row stack (image+info, then controls). */
-@media (max-width: 60em) {
-  .cart-main--page .cart-line-inner {
-    grid-template-columns: 1fr auto auto;
-    grid-template-areas:
-      'product product product'
-      'qty total action';
-    gap: 0.85rem 1rem;
-    align-items: center;
-  }
-
-  .cart-line-product {
-    grid-area: product;
-  }
-
-  .cart-line-col--qty {
-    grid-area: qty;
-    justify-content: flex-start;
-  }
-
-  .cart-line-col--total {
-    grid-area: total;
-    justify-content: flex-end;
-    margin-left: auto;
-  }
-
-  .cart-line-col--action {
-    grid-area: action;
-  }
-}
-
-.cart-line img {
-  height: 100%;
-  display: block;
-  margin-right: 0.75rem;
-}
-
-.cart-main--page .cart-line img {
-  width: 84px;
-  height: 84px;
-  object-fit: cover;
-  border-radius: 0;
-  border: 1px solid var(--color-border);
-  margin: 0;
-  flex-shrink: 0;
+.cart-line-inner > img {
+  flex: 0 0 auto;
+  width: 5rem;
+  height: 5rem;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 0.75rem;
 }
 
 .cart-line-info {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
 }
 
-.cart-line-title {
+.cart-line-title,
+.cart-line-title:hover {
+  color: inherit;
   text-decoration: none;
 }
 
-.cart-line-title p {
-  margin: 0 0 0.35rem;
+.cart-main .cart-line-title p {
+  margin: 0;
+  line-height: 1.35;
 }
 
 .cart-line-title strong {
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.cart-line-title:hover strong {
-  color: var(--color-gold-dark);
-}
-
-.cart-line-price {
+  font-size: 0.875rem;
   font-weight: 700;
-  font-size: 1.05rem;
-  color: var(--color-ink);
-  font-family: var(--font-display);
 }
 
 .cart-line-options {
-  list-style: none;
+  margin: 0.2rem 0 0;
   padding: 0;
-  margin: 0.5rem 0 0.9rem;
+  list-style: none;
+}
+
+.cart-main .cart-line-options li {
+  margin: 0;
 }
 
 .cart-line-options small {
-  color: var(--color-ink-soft);
-  font-size: 0.8rem;
+  color: var(--cart-soft);
+  font-size: 0.75rem;
 }
 
-.cart-line-quantity {
+.cart-line-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  gap: 0.5rem 0.875rem;
+  margin-top: 0.625rem;
+}
+
+.cart-line-price {
+  margin-left: auto;
+  text-align: right;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.cart-line-was {
+  display: block;
+  color: var(--cart-soft);
+  font-size: 0.75rem;
+  font-weight: 400;
 }
 
 .cart-qty-stepper {
   display: inline-flex;
-  align-items: stretch;
-  border: 1px solid var(--color-border);
-  border-radius: 0;
+  align-items: center;
   overflow: hidden;
+  background: var(--cart-fill);
+  border-radius: 999px;
 }
 
 .cart-qty-stepper button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
   background: transparent;
-  border: none;
-  cursor: pointer;
-  width: 34px;
-  height: 34px;
+  border: 0;
+  color: var(--cart-ink);
   font-size: 1.05rem;
   line-height: 1;
-  color: var(--color-ink);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
+  cursor: pointer;
+  transition: background-color 150ms ease;
 }
 
 .cart-qty-stepper button:hover:not(:disabled) {
-  background: var(--color-gold-soft);
-  color: var(--color-gold-deep);
+  background: var(--cart-fill);
 }
 
 .cart-qty-stepper button:disabled {
@@ -3288,66 +3263,26 @@ button.announcement-link {
   cursor: not-allowed;
 }
 
-/* At stock ceiling the "+" reads as solid/blocked rather than just faded. */
-.cart-qty-stepper button.is-stock-max:disabled {
-  opacity: 1;
-  background: var(--color-border);
-  color: var(--color-ink-soft);
-}
-
-/* Remove control living inside the stepper (shown when quantity is 1). */
-.cart-remove-icon {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  width: 34px;
-  height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-ink-soft);
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
-}
-
-.cart-remove-icon:hover:not(:disabled) {
-  background: var(--color-gold-soft);
-  color: var(--color-sale);
-}
-
-.cart-remove-icon:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
 .cart-qty-value {
-  min-width: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  font-size: 0.9rem;
-  border-left: 1px solid var(--color-border);
-  border-right: 1px solid var(--color-border);
+  min-width: 1.5rem;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 
 .cart-remove-btn {
-  background: none;
-  border: none;
   padding: 0;
-  cursor: pointer;
-  color: var(--color-ink-soft);
-  font-family: var(--font-body);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  background: none;
+  border: 0;
+  color: var(--cart-soft);
+  font-size: 0.8125rem;
   text-decoration: underline;
   text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .cart-remove-btn:hover {
-  color: var(--color-sale);
+  color: var(--cart-sale);
 }
 
 .cart-remove-btn:disabled {
@@ -3361,7 +3296,413 @@ button.announcement-link {
   list-style: none;
 }
 
-/* --- Empty state --- */
+/* The drawer on a phone: room for the stepper and the price on one line. */
+@media (max-width: 30em) {
+  .overlay--cart .cart-line-inner > img {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .overlay--cart .cart-line-foot {
+    gap: 0.5rem;
+  }
+}
+
+@media (min-width: 48em) {
+  .cart-main--page .cart-line {
+    padding: 1.25rem;
+  }
+
+  .cart-main--page .cart-line-inner {
+    gap: 1.25rem;
+  }
+
+  .cart-main--page .cart-line-inner > img {
+    width: 7rem;
+    height: 7rem;
+  }
+
+  .cart-main--page .cart-line-title strong,
+  .cart-main--page .cart-line-price {
+    font-size: 1rem;
+  }
+}
+
+/* --- Best sellers, as rows --- */
+.cart-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.75rem 0.875rem;
+}
+
+.cart-row + .cart-row {
+  border-top: 1px solid var(--cart-line);
+}
+
+.cart-row img {
+  flex: 0 0 auto;
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 0.625rem;
+}
+
+.cart-row-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.cart-row-copy a,
+.cart-row-copy a:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The whole row opens the piece. */
+.cart-row-copy a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* --- Buttons --- */
+.cart-btn,
+.cart-pill {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  background: var(--cart-fill);
+  border: 0;
+  border-radius: 999px;
+  color: var(--cart-ink);
+  font-family: var(--font-body);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 120ms ease;
+}
+
+.cart-btn {
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  font-size: 0.9375rem;
+}
+
+.cart-pill {
+  min-height: 2.25rem;
+  padding: 0 1rem;
+  font-size: 0.8125rem;
+}
+
+.cart-btn:hover,
+.cart-pill:hover {
+  background: var(--cart-fill-hover);
+  color: var(--cart-ink);
+  text-decoration: none;
+}
+
+.cart-btn--dark,
+.cart-btn--dark:hover {
+  background: var(--cart-ink);
+  color: #fff;
+}
+
+.cart-btn--dark:hover {
+  background: #000;
+}
+
+.cart-btn:active,
+.cart-pill:active {
+  transform: scale(0.97);
+}
+
+.cart-pill:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cart-btn:focus-visible,
+.cart-pill:focus-visible,
+.cart-qty-stepper button:focus-visible {
+  outline: 2px solid var(--color-gold-deep);
+  outline-offset: 2px;
+}
+
+.cart-qty-stepper button:focus-visible {
+  outline-offset: -3px;
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-btn:active,
+  .cart-pill:active {
+    transform: none;
+  }
+}
+
+/* --- Summary --- */
+.cart-summary-aside {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  flex: 0 0 auto;
+  padding: 0.875rem 1.25rem max(1rem, env(safe-area-inset-bottom));
+  background: rgba(252, 252, 253, 0.86);
+  border-top: 1px solid var(--cart-line);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+}
+
+/* Too short to pin the summary and still see a line (a phone on its side, or
+   with the keyboard up): it scrolls with the rest. */
+@media (max-height: 34em) {
+  .cart-summary-aside {
+    position: static;
+  }
+}
+
+.cart-summary-page {
+  padding: 1.25rem;
+  background: #f6f6f7;
+  border: 1px solid rgba(17, 17, 17, 0.07);
+  border-radius: var(--cart-radius);
+}
+
+@media (min-width: 60em) {
+  .cart-summary-page {
+    position: sticky;
+    top: calc(var(--header-pin-h) + 1rem);
+  }
+}
+
+.cart-summary-page h4 {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.cart-totals {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.cart-totals > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.3rem;
+  color: var(--cart-soft);
+}
+
+.cart-totals > div:first-child {
+  margin-top: 0;
+}
+
+.cart-totals dd {
+  margin: 0;
+}
+
+.cart-totals .cart-totals-saved {
+  color: var(--cart-sale);
+  font-weight: 700;
+}
+
+.cart-totals .cart-totals-main {
+  margin-top: 0.5rem;
+  color: var(--cart-ink);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.cart-totals small {
+  display: block;
+  color: var(--cart-soft);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.cart-actions {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 0.875rem;
+}
+
+.cart-summary-aside .cart-actions {
+  grid-template-columns: 1fr 1.4fr;
+}
+
+/* Discount and gift card codes */
+.cart-codes {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 1rem;
+}
+
+.cart-codes form,
+.cart-note form {
+  max-width: none;
+}
+
+.cart-codes form > div {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cart-codes input[type='text'],
+.cart-note textarea {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  background: #fff;
+  border: 1px solid var(--cart-line);
+  border-radius: 0.75rem;
+  color: var(--cart-ink);
+  font-family: var(--font-body);
+  /* 16px: anything smaller makes iOS zoom the page on focus. */
+  font-size: 1rem;
+}
+
+.cart-codes input[type='text']:focus,
+.cart-note textarea:focus {
+  outline: 2px solid var(--cart-ink);
+  outline-offset: -1px;
+}
+
+.cart-codes dl {
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.cart-codes dt {
+  color: var(--cart-soft);
+}
+
+.cart-discount {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cart-discount code {
+  flex: 1 1 auto;
+  padding: 0;
+  background: none;
+  font-family: var(--font-body);
+  font-weight: 700;
+}
+
+/* --- Note, financing, trust --- */
+.cart-note {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--cart-line);
+}
+
+.cart-extras > * {
+  padding: 0.875rem 0;
+}
+
+.cart-extras > * + * {
+  border-top: 1px solid var(--cart-line);
+}
+
+.cart-extras {
+  margin: 0.5rem 0 -0.875rem;
+}
+
+.cart-note-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--cart-ink);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cart-note-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.cart-note textarea {
+  resize: vertical;
+}
+
+.cart-main .cart-financing {
+  margin: 0;
+  color: var(--cart-soft);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.cart-financing strong {
+  display: block;
+  color: var(--cart-ink);
+  font-size: 0.8125rem;
+}
+
+.cart-financing a {
+  color: var(--cart-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.cart-main .cart-trust {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  list-style: none;
+  color: var(--cart-soft);
+  font-size: 0.75rem;
+}
+
+.cart-main .cart-trust li {
+  margin: 0;
+}
+
+.cart-trust li::before {
+  content: '';
+  display: inline-block;
+  width: 0.3rem;
+  height: 0.55rem;
+  margin: 0 0.55rem 0.1rem 0.15rem;
+  border: solid var(--color-gold-dark);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+.cart-trust a {
+  color: inherit;
+}
+
+/* --- Empty state (shared with the wishlist page) --- */
 .cart-empty {
   text-align: center;
   padding: 3rem 1rem;
@@ -3386,290 +3727,81 @@ button.announcement-link {
   margin: 0 auto 1.75rem;
 }
 
-/* --- Summary --- */
-.cart-summary-page {
-  position: sticky;
-  top: calc(var(--header-height) + 1rem);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: 0;
-  padding: 1.75rem;
+/* The bag's own empty state */
+.cart-main .cart-empty {
+  align-items: center;
+  padding: 1.5rem 1rem;
 }
 
-.cart-summary-page h4 {
-  font-family: var(--font-display);
+.cart-empty-icon {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  margin-bottom: 1rem;
+  background: var(--cart-fill);
+  border-radius: 50%;
+}
+
+.overlay--cart .cart-empty-icon {
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+
+.cart-main .cart-empty-title {
+  margin: 0 0 0.25rem;
   font-size: 1.25rem;
-  font-weight: 600;
-  margin: 0 0 1.5rem;
-}
-
-.cart-summary-aside {
-  background: white;
-  border-top: 1px solid var(--color-dark);
-  bottom: 0;
-  padding-top: 0.75rem;
-  position: absolute;
-  width: calc(var(--aside-width) - 40px);
-}
-
-.cart-subtotal {
-  align-items: baseline;
-  display: flex;
-  justify-content: space-between;
-  margin: 0;
-  padding-top: 1rem;
-  border-top: 1px solid var(--color-border);
-}
-
-.cart-subtotal dt {
-  color: var(--color-ink);
-  font-weight: 600;
-  font-size: 1.05rem;
-}
-
-.cart-subtotal dd {
-  margin: 0;
   font-weight: 700;
-  font-size: 1.35rem;
-  font-family: var(--font-display);
 }
 
-.cart-summary-page > div {
-  margin-top: 1.1rem;
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--color-border);
+.cart-main .cart-empty-text {
+  margin: 0 auto 1.25rem;
+  color: var(--cart-soft);
+  font-size: 0.875rem;
 }
 
-.cart-summary-page form > div {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.cart-summary-page input[type='text'] {
-  flex: 1;
-  min-width: 0;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0;
-  font-family: var(--font-body);
-  font-size: 0.85rem;
-  background: var(--color-bg);
-}
-
-.cart-summary-page input[type='text']:focus {
-  outline: none;
-  border-color: var(--color-gold);
-}
-
-.cart-summary-page form button {
-  padding: 0.6rem 1.1rem;
-  border: 1px solid var(--color-gold);
-  background: transparent;
-  color: var(--color-gold-deep);
-  border-radius: 0;
-  font-family: var(--font-body);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
-}
-
-.cart-summary-page form button:hover:not(:disabled) {
-  background: var(--color-gold);
-  color: #000;
-}
-
-.cart-summary-page dt {
-  color: var(--color-ink-soft);
-  font-size: 0.85rem;
-  margin-bottom: 0.35rem;
-}
-
-.cart-discount {
-  align-items: center;
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 0.25rem;
-}
-
-.cart-discount code {
-  font-family: var(--font-body);
-  font-weight: 600;
-  color: var(--color-gold-deep);
-}
-
-.cart-checkout a {
-  display: block;
-  text-align: center;
-  background: linear-gradient(
-    120deg,
-    var(--color-gold-dark),
-    var(--color-gold) 50%,
-    var(--color-gold-dark)
-  );
-  color: #000;
-  border-radius: 2px;
-  padding: 0.95rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 600;
-  font-size: 0.8rem;
-  box-shadow: 0 8px 30px rgba(212, 175, 55, 0.25);
-  transition: box-shadow 200ms ease;
-}
-
-.cart-checkout a:hover {
-  text-decoration: none;
-  box-shadow: 0 8px 40px rgba(212, 175, 55, 0.5);
-}
-
-.cart-checkout a p {
-  margin: 0;
-}
-
-/* --- Cart aside: note, taxes, terms, actions --- */
-.cart-tax-note {
-  margin: 0.4rem 0 0.75rem;
-  font-size: 0.72rem;
-  color: var(--color-ink-soft);
-}
-
-.cart-note {
-  border-bottom: 1px solid var(--color-border);
-  padding-bottom: 0.75rem;
-  margin-bottom: 0.75rem;
-}
-
-.cart-note-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  color: var(--color-ink);
-  font-family: var(--font-body);
-  font-size: 0.78rem;
-  letter-spacing: 0.02em;
-}
-
-.cart-note-toggle:hover {
-  color: var(--color-gold-deep);
-}
-
-.cart-note-form {
-  margin-top: 0.6rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.cart-note-form textarea {
+.cart-empty-actions {
+  display: grid;
+  gap: 0.625rem;
   width: 100%;
-  resize: vertical;
-  padding: 0.6rem 0.7rem;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  font-family: var(--font-body);
-  font-size: 0.82rem;
-  background: var(--color-bg);
+  max-width: 20rem;
+  margin-inline: auto;
 }
 
-.cart-note-form textarea:focus {
-  outline: none;
-  border-color: var(--color-gold);
+.cart-picks {
+  width: 100%;
+  margin-top: 2rem;
+  text-align: left;
 }
 
-.cart-note-form button {
-  align-self: flex-start;
-  padding: 0.45rem 0.9rem;
-  border: 1px solid var(--color-gold);
-  background: transparent;
-  color: var(--color-gold-deep);
-  border-radius: 4px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
+@media (min-width: 48em) {
+  .cart-main--page .cart-empty-actions {
+    grid-template-columns: 1fr 1fr;
+    max-width: 24rem;
+  }
+
+  .cart-main--page .cart-picks {
+    margin-top: 3.5rem;
+  }
+
+  .cart-main--page .cart-picks .cart-section-title {
+    margin-bottom: 1rem;
+    font-size: 1.125rem;
+  }
 }
 
-.cart-note-form button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.cart-picks-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 0.75rem;
 }
 
-.cart-terms {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  margin: 0.75rem 0;
-  font-size: 0.78rem;
-  color: var(--color-ink-soft);
-  cursor: pointer;
-}
-
-.cart-terms input {
-  margin-top: 0.15rem;
-  accent-color: var(--color-gold-deep);
-}
-
-.cart-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.cart-view-btn {
-  display: block;
-  text-align: center;
-  padding: 0.9rem;
-  border: 1px solid var(--color-dark);
-  background: transparent;
-  color: var(--color-ink);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 600;
-  font-size: 0.78rem;
-  border-radius: 0;
-}
-
-.cart-view-btn:hover {
-  text-decoration: none;
-  background: var(--color-dark);
-  color: #fff;
-}
-
-.cart-checkout-btn {
-  display: block;
-  text-align: center;
-  background: var(--color-dark);
-  color: #fff;
-  border-radius: 0;
-  padding: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 600;
-  font-size: 0.8rem;
-  transition: opacity 150ms ease;
-}
-
-.cart-checkout-btn:hover {
-  text-decoration: none;
-  opacity: 0.88;
-}
-
-.cart-checkout-btn.is-disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  pointer-events: none;
+@media (min-width: 48em) {
+  .cart-picks-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
 }
 
 /*
@@ -16995,7 +17127,7 @@ button.announcement-link {
 @media (max-width: 48em) {
   :root {
     /* The bar's height above the home indicator: 44px button + 8px above
-       and below. Read by the page padding and the offer-tab lift below. */
+       and below. Read by the page padding below. */
     --sticky-atc-h: 3.75rem;
   }
 
@@ -17035,12 +17167,6 @@ button.announcement-link {
     border-radius: 6px;
   }
 
-  /* Tidio's launcher sits bottom-left over this bar once it has loaded
-     (it loads on the first tap/scroll), so the bar starts after it. */
-  body:has(#tidio-chat) .sticky-atc {
-    padding-left: 72px;
-  }
-
   /* Takes the rest of the row before the heart. */
   .sticky-atc-btn {
     flex: 1 1 auto;
@@ -17059,14 +17185,6 @@ button.announcement-link {
     line-height: 1.2;
     /* The price drops to a second line rather than out of the button. */
     white-space: normal;
-  }
-
-  /* The 10%-off tab sits just above Tidio's launcher, which is exactly where
-     this bar's top edge lands. */
-  body:has(.sticky-atc) .offer-tab {
-    --offer-tab-bottom: calc(
-      var(--sticky-atc-h) + 0.75rem + env(safe-area-inset-bottom)
-    );
   }
 }
 

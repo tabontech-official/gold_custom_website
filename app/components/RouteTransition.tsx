@@ -214,31 +214,15 @@ export function CartPageSkeleton() {
       </span>
       <div className="cart-details cart-details--page" aria-hidden="true">
         <div className="cart-lines-list">
-          <div className="cart-lines-header">
-            <span>Product</span>
-            <span>Quantity</span>
-            <span>Total</span>
-            <span>Action</span>
-          </div>
           <div className="cart-skeleton-lines">
             {Array.from({length: 2}).map((_, index) => (
               <div className="cart-line" key={index}>
                 <div className="cart-line-inner">
-                  <div className="cart-line-product">
-                    <Bone w="84px" h="84px" radius="0" />
-                    <div className="cart-line-info route-skeleton-buybox">
-                      <Bone w="75%" />
-                      <Bone w="40%" h="0.8rem" />
-                    </div>
-                  </div>
-                  <div className="cart-line-col cart-line-col--qty">
-                    <Bone w="6.5rem" h="2.25rem" radius="0" />
-                  </div>
-                  <div className="cart-line-col cart-line-col--total">
-                    <Bone w="5rem" />
-                  </div>
-                  <div className="cart-line-col cart-line-col--action">
-                    <Bone w="1.5rem" h="1.5rem" />
+                  <Bone w="5rem" h="5rem" radius="0.75rem" />
+                  <div className="cart-line-info route-skeleton-buybox">
+                    <Bone w="75%" />
+                    <Bone w="40%" h="0.8rem" />
+                    <Bone w="6rem" h="2.25rem" radius="999px" />
                   </div>
                 </div>
               </div>
@@ -246,11 +230,11 @@ export function CartPageSkeleton() {
           </div>
         </div>
         <div className="cart-summary-page route-skeleton-buybox">
-          <h4>Order Summary</h4>
+          <h4>Order summary</h4>
           <Bone h="0.9rem" />
           <Bone w="70%" h="0.8rem" />
-          <Bone h="2.75rem" radius="0" />
-          <Bone h="3rem" radius="0" />
+          <Bone h="2.75rem" radius="0.75rem" />
+          <Bone h="3rem" radius="999px" />
         </div>
       </div>
     </div>

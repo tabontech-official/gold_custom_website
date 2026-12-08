@@ -1,5 +1,5 @@
 import type {MoneyV2} from '@shopify/hydrogen/storefront-api-types';
-import {isProductCampaignEligible, type PromotionalCampaign} from './promotionalCampaign';
+import {isProductCampaignEligible, type PromotionalCampaign} from './promotionalCampaign.ts';
 
 type Money = Pick<MoneyV2, 'amount' | 'currencyCode'>;
 type Product = {

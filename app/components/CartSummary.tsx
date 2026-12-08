@@ -1,9 +1,13 @@
 import type {CartApiQueryFragment} from 'storefrontapi.generated';
 import type {CartLayout} from '~/components/CartMain';
 import {CartForm, Money, type OptimisticCart} from '@shopify/hydrogen';
-import {useEffect, useRef, useState} from 'react';
+import {Fragment, useEffect, useRef, useState} from 'react';
 import {Link, useFetcher} from 'react-router';
 import {useAside} from './Aside';
+import {FinancingLink} from './FinancingLink';
+import {formatUsd} from '~/lib/discount';
+import {FINANCE_LINKS} from '~/lib/finance';
+
 /** True for any finite amount, zero included; false for missing, blank or
  *  non-numeric values. */
 function isValidAmount(amount: string | number | null | undefined) {
@@ -15,55 +19,130 @@ function isValidAmount(amount: string | number | null | undefined) {
 type CartSummaryProps = {
   cart: OptimisticCart<CartApiQueryFragment | null>;
   layout: CartLayout;
+  /** Dollars off the pieces' regular prices — see cartSavings. */
+  saved: number;
 };
 
-export function CartSummary({cart, layout}: CartSummaryProps) {
+export function CartSummary({cart, layout, saved}: CartSummaryProps) {
   const className =
     layout === 'page' ? 'cart-summary-page' : 'cart-summary-aside';
   const subtotal = cart?.cost?.subtotalAmount;
 
   return (
-    <div aria-labelledby="cart-summary" className={className}>
-      {layout === 'page' && <h4>Order Summary</h4>}
-      {/* Both layouts: the note was aside-only, so a note added in the drawer
-          looked lost on /cart. Checkout doesn't show it either way — it lands
-          on the order (admin → order → Notes). */}
+    <div className={className}>
+      {layout === 'page' && <h4>Order summary</h4>}
+      {/* Both layouts: drawer-only, a note added there looked lost on /cart.
+          Checkout doesn't show it either way — it lands on the order (admin →
+          order → Notes). */}
       <CartNote note={cart?.note} />
-
-      <dl className="cart-subtotal">
-        <dt>Subtotal</dt>
-        <dd>
-          {/* A numeric check, not truthiness: a subtotal of 0 is real and
-              shows as $0.00. Only a missing or non-numeric amount shows "-". */}
-          {subtotal && isValidAmount(subtotal.amount) ? (
-            <Money data={subtotal} />
-          ) : (
-            '-'
-          )}
-        </dd>
+      <dl className="cart-totals">
+        <div>
+          <dt>Standard U.S. shipping</dt>
+          <dd>Free</dd>
+        </div>
+        {saved >= 1 && (
+          <div className="cart-totals-saved">
+            <dt>You save</dt>
+            <dd>{formatUsd(saved)}</dd>
+          </div>
+        )}
+        <div className="cart-totals-main">
+          <dt>
+            Subtotal <small>Taxes calculated at checkout</small>
+          </dt>
+          <dd>
+            {/* A numeric check, not truthiness: a subtotal of 0 is real and
+                shows as $0.00. Only a missing or non-numeric amount shows "-". */}
+            {subtotal && isValidAmount(subtotal.amount) ? (
+              <Money data={subtotal} />
+            ) : (
+              '-'
+            )}
+          </dd>
+        </div>
       </dl>
-      <p className="cart-tax-note">Taxes and shipping calculated at checkout</p>
 
       {layout === 'page' && (
-        <>
+        <div className="cart-codes">
           <CartDiscounts discountCodes={cart?.discountCodes} />
           <CartGiftCard giftCardCodes={cart?.appliedGiftCards} />
-        </>
+        </div>
       )}
 
       <div className="cart-actions">
         {layout === 'aside' && <ViewCartLink />}
         <CartCheckoutActions checkoutUrl={cart?.checkoutUrl} />
       </div>
+      {/* /cart only: the drawer keeps to the pieces, the price and the way out. */}
+      {layout === 'page' && (
+        <div className="cart-extras">
+          <CartFinancing />
+          <CartTrust />
+        </div>
+      )}
     </div>
+  );
+}
+
+const LENDERS = [
+  {label: 'Acima', name: 'Acima Leasing', href: FINANCE_LINKS.acima},
+  {
+    label: 'American First',
+    name: 'American First Finance',
+    href: FINANCE_LINKS.americanFirst,
+  },
+  {
+    label: 'Progressive',
+    name: 'Progressive Leasing',
+    href: FINANCE_LINKS.progressive,
+  },
+];
+
+/**
+ * No monthly amount on purpose: quoting one is lending advertising, with
+ * disclosures attached. Shop Pay states its own at checkout.
+ */
+function CartFinancing() {
+  return (
+    <p className="cart-financing">
+      <strong>Pay over time</strong>
+      Shop Pay at checkout, or apply with{' '}
+      {LENDERS.map(({label, ...partner}, index) => (
+        <Fragment key={label}>
+          {index > 0 && (index === LENDERS.length - 1 ? ' or ' : ', ')}
+          <FinancingLink partner={partner} location="cart_page">
+            {label}
+          </FinancingLink>
+        </Fragment>
+      ))}
+      . Subject to approval.
+    </p>
+  );
+}
+
+/**
+ * Same rule as trustClaims.ts: only what a policy backs. Not "solid gold" (the
+ * store sells hollow and semi-solid pieces too), and returns and warranty are
+ * for manufacturing defects only.
+ */
+function CartTrust() {
+  return (
+    <ul className="cart-trust">
+      <li>10K &amp; 14K gold</li>
+      <li>Secure checkout</li>
+      <li>Defect warranty</li>
+      <li>
+        <Link to="/policies/refund-policy">14-day defect exchange</Link>
+      </li>
+    </ul>
   );
 }
 
 function ViewCartLink() {
   const {close} = useAside();
   return (
-    <Link className="btn cart-view-btn" to="/cart" onClick={close}>
-      View cart
+    <Link className="cart-btn" to="/cart" onClick={close}>
+      View bag
     </Link>
   );
 }
@@ -100,7 +179,11 @@ function CartNote({note}: {note?: string | null}) {
             defaultValue={value}
             placeholder="Add gift message or special instructions…"
           />
-          <button type="submit" disabled={fetcher.state !== 'idle'}>
+          <button
+            type="submit"
+            className="cart-pill"
+            disabled={fetcher.state !== 'idle'}
+          >
             {fetcher.state !== 'idle' ? 'Saving…' : 'Save note'}
           </button>
         </fetcher.Form>
@@ -134,7 +217,7 @@ function CartCheckoutActions({checkoutUrl}: {checkoutUrl?: string}) {
 
   return (
     <a
-      className="btn btn-primary cart-checkout-btn"
+      className="cart-btn cart-btn--dark"
       href={checkoutUrl}
       target="_self"
     >
@@ -162,8 +245,11 @@ function CartDiscounts({
           <UpdateDiscountForm>
             <div className="cart-discount">
               <code>{codes?.join(', ')}</code>
-              &nbsp;
-              <button type="submit" aria-label="Remove discount">
+              <button
+                type="submit"
+                className="cart-pill"
+                aria-label="Remove discount"
+              >
                 Remove
               </button>
             </div>
@@ -183,8 +269,11 @@ function CartDiscounts({
             name="discountCode"
             placeholder="Discount code"
           />
-          &nbsp;
-          <button type="submit" aria-label="Apply discount code">
+          <button
+            type="submit"
+            className="cart-pill"
+            aria-label="Apply discount code"
+          >
             Apply
           </button>
         </div>
@@ -236,10 +325,10 @@ function CartGiftCard({
             <RemoveGiftCardForm key={giftCard.id} giftCardId={giftCard.id}>
               <div className="cart-discount">
                 <code>***{giftCard.lastCharacters}</code>
-                &nbsp;
                 <Money data={giftCard.amountUsed} />
-                &nbsp;
-                <button type="submit">Remove</button>
+                <button type="submit" className="cart-pill">
+                  Remove
+                </button>
               </div>
             </RemoveGiftCardForm>
           ))}
@@ -254,8 +343,11 @@ function CartGiftCard({
             placeholder="Gift card code"
             ref={giftCardCodeInput}
           />
-          &nbsp;
-          <button type="submit" disabled={giftCardAddFetcher.state !== 'idle'}>
+          <button
+            type="submit"
+            className="cart-pill"
+            disabled={giftCardAddFetcher.state !== 'idle'}
+          >
             Apply
           </button>
         </div>

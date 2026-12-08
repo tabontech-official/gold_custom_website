@@ -7,10 +7,13 @@ export type FinancingPartner = {name: string; href: string};
 export function FinancingLink({
   partner,
   className,
+  location,
   children,
 }: {
   partner: FinancingPartner;
   className?: string;
+  /** Where on the site the link sits, for GA4's `link_location`. */
+  location?: string;
   children: ReactNode;
 }) {
   const {publish} = useAnalytics();
@@ -26,7 +29,10 @@ export function FinancingLink({
       onClick={() =>
         publish('custom_ga4', {
           event: 'finance_link',
-          params: {method: partner.name},
+          params: {
+            method: partner.name,
+            ...(location && {link_location: location}),
+          },
           metaEvent: 'SubmitApplication',
         })
       }

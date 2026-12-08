@@ -79,7 +79,7 @@ export function PageLayout({
 
 function CartAside({cart}: {cart: PageLayoutProps['cart']}) {
   return (
-    <Aside type="cart" heading="CART">
+    <Aside type="cart" heading="Your bag">
       <Suspense fallback={<p>Loading cart ...</p>}>
         {/* Every Await of the root cart promise needs its own errorElement:
             one without it rethrows a rejected cart (React Router aborts it

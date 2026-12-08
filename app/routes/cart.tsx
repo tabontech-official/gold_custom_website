@@ -243,8 +243,7 @@ export default function Cart() {
   return (
     <div className="cart">
       <div className="cart-page-head">
-        <span className="eyebrow">Your Selection</span>
-        <h1>Shopping Bag</h1>
+        <h1>Your bag</h1>
       </div>
       <Suspense fallback={<CartPageSkeleton />}>
         <Await resolve={rootData?.cart} errorElement={<CartRetry />}>

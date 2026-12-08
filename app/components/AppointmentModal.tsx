@@ -17,9 +17,12 @@ const EMBED_SCRIPT = 'https://link.msgsndr.com/js/form_embed.js';
 export function AppointmentModal({
   triggerLabel = 'Book Private Consultation',
   triggerClassName = 'btn product-book-consult product-book-consult--cta',
+  onOpen,
 }: {
   triggerLabel?: ReactNode;
   triggerClassName?: string;
+  /** Runs as the calendar opens, such as closing a drawer it would cover. */
+  onOpen?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const {publish} = useAnalytics();
@@ -39,6 +42,7 @@ export function AppointmentModal({
             params: {method: 'appointment'},
           });
           setOpen(true);
+          onOpen?.();
         }}
       >
         {triggerLabel}
