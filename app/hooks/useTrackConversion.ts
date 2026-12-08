@@ -5,8 +5,8 @@ import {useAnalytics} from '@shopify/hydrogen';
  * Reports a form conversion to GA4 (and optionally Meta) once, when the form
  * actually succeeds.
  *
- * Tracking the submit instead would be wrong: /api/subscribe and
- * /api/appointment both reject invalid and duplicate submissions, so a shopper
+ * Tracking the submit instead would be wrong: /api/subscribe
+ * rejects invalid and duplicate submissions, so a shopper
  * who mistypes their email twice before getting it right would arrive in GA4
  * as three sign-ups. Success is the only signal that means what the event name
  * claims.

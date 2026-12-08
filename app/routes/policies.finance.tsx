@@ -30,7 +30,6 @@ export default function Finance() {
         </p>
 
         <h2>We Partner With</h2>
-        {/* Same lead form as the product page's logo strip — FinancingLink. */}
         <ul>
           <li>
             <FinancingLink

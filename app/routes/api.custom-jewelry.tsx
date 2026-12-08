@@ -10,7 +10,7 @@ import {
   specDetailLines,
 } from '~/lib/customDesignOptions';
 
-// Custom jewelry inquiry. Same customer-record pattern as api.appointment:
+// Custom jewelry inquiry:
 // create the customer via the Storefront API (TAKEN = already on file,
 // fine), then record the inquiry on the customer's custom.* metafields —
 // the chosen product type into custom.product, the visitor's reference
@@ -107,8 +107,7 @@ export async function action({request, context}: Route.ActionArgs) {
 
     // The Customer-record metaobject entry IS the submission now — the
     // per-field customer metafield definitions were replaced by it.
-    // date = when the request was sent (there is no requested date here,
-    // unlike the appointment flow).
+    // date = when the request was sent (there is no requested date here).
     const recordId = await createCustomerRecord(context.env, {
       request_type: 'Custom Jewelry Request',
       name,

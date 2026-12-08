@@ -2260,31 +2260,6 @@ export type HomeArticlesQuery = {
   };
 };
 
-export type AppointmentProductQueryVariables = StorefrontAPI.Exact<{
-  handle: StorefrontAPI.Scalars['String']['input'];
-}>;
-
-export type AppointmentProductQuery = {
-  product?: StorefrontAPI.Maybe<
-    Pick<StorefrontAPI.Product, 'title'> & {
-      media: {nodes: Array<Pick<StorefrontAPI.MediaImage, 'id'>>};
-    }
-  >;
-};
-
-export type AppointmentCustomerMutationVariables = StorefrontAPI.Exact<{
-  input: StorefrontAPI.CustomerCreateInput;
-}>;
-
-export type AppointmentCustomerMutation = {
-  customerCreate?: StorefrontAPI.Maybe<{
-    customer?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Customer, 'id'>>;
-    customerUserErrors: Array<
-      Pick<StorefrontAPI.CustomerUserError, 'code' | 'field' | 'message'>
-    >;
-  }>;
-};
-
 export type MenuTopEngagementRingsQueryVariables = StorefrontAPI.Exact<{
   country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
   language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
@@ -4574,10 +4549,6 @@ interface GeneratedQueryTypes {
     return: HomeArticlesQuery;
     variables: HomeArticlesQueryVariables;
   };
-  '#graphql\n  query AppointmentProduct($handle: String!) {\n    product(handle: $handle) {\n      title\n      media(first: 1) {\n        nodes {\n          ... on MediaImage {\n            id\n          }\n        }\n      }\n    }\n  }\n': {
-    return: AppointmentProductQuery;
-    variables: AppointmentProductQueryVariables;
-  };
   '#graphql\n  query MenuTopEngagementRings($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    products(\n      first: 3\n      sortKey: BEST_SELLING\n      query: "tag:\'Top showing rings\' available_for_sale:true"\n    ) {\n      nodes {\n        id\n        title\n        handle\n        options {\n          name\n          optionValues {\n            name\n          }\n        }\n        featuredImage {\n          id\n          url\n          altText\n          width\n          height\n        }\n        priceRange {\n          minVariantPrice {\n            amount\n            currencyCode\n          }\n        }\n        media(first: 20) {\n          nodes {\n            alt\n            ... on MediaImage {\n              image {\n                id\n                url\n                altText\n                width\n                height\n              }\n            }\n          }\n        }\n        variants(first: 10) {\n          nodes {\n            selectedOptions {\n              name\n              value\n            }\n            price {\n              amount\n              currencyCode\n            }\n          }\n        }\n      }\n    }\n  }\n': {
     return: MenuTopEngagementRingsQuery;
     variables: MenuTopEngagementRingsQueryVariables;
@@ -4693,10 +4664,6 @@ interface GeneratedQueryTypes {
 }
 
 interface GeneratedMutationTypes {
-  '#graphql\n  mutation AppointmentCustomer($input: CustomerCreateInput!) {\n    customerCreate(input: $input) {\n      customer {\n        id\n      }\n      customerUserErrors {\n        code\n        field\n        message\n      }\n    }\n  }\n': {
-    return: AppointmentCustomerMutation;
-    variables: AppointmentCustomerMutationVariables;
-  };
   '#graphql\n  mutation CustomJewelryCustomer($input: CustomerCreateInput!) {\n    customerCreate(input: $input) {\n      customer {\n        id\n      }\n      customerUserErrors {\n        code\n        message\n      }\n    }\n  }\n': {
     return: CustomJewelryCustomerMutation;
     variables: CustomJewelryCustomerMutationVariables;

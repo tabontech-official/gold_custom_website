@@ -72,7 +72,7 @@ import {galleryLeadImage, mediaForSelectedOptions} from '~/lib/variantMedia';
 import {cdnLoader} from '~/lib/cdnImage';
 import {cartLineAttribute} from '~/lib/cartLines';
 import {FINANCE_LINKS} from '~/lib/finance';
-import {FinancingLink, type FinancingProduct} from '~/components/FinancingLink';
+import {FinancingLink} from '~/components/FinancingLink';
 import {
   buildShopPayMeta,
   variantIdNumber,
@@ -980,13 +980,7 @@ export default function Product() {
                 photoUrl={photoUrl}
                 onPhotoChange={needsPhoto ? setPhotoUrl : undefined}
               />
-              <FinancingPartners
-                product={{
-                  title: product.title,
-                  variant: selectedVariant?.title,
-                  price: Number(selectedVariant?.price?.amount) || undefined,
-                }}
-              />
+              <FinancingPartners />
               <TrustStrip />
             </div>
 
@@ -1528,11 +1522,10 @@ const FINANCING_PARTNERS = [
 ];
 
 /**
- * Partner logos. Each one asks for name, phone and budget before sending the
- * shopper to the lender — see FinancingLink, which also owns the
- * `finance_link` / SubmitApplication tracking these links always sent.
+ * Partner logos, each straight to the lender's application — see
+ * FinancingLink, which owns their `finance_link` / SubmitApplication tracking.
  */
-function FinancingPartners({product}: {product: FinancingProduct}) {
+function FinancingPartners() {
   return (
     <>
       {/* Heading sits outside the bordered box; `aria-labelledby` resolves by
@@ -1555,7 +1548,6 @@ function FinancingPartners({product}: {product: FinancingProduct}) {
             <li key={partner.name} style={{flexGrow: partner.weight}}>
               <FinancingLink
                 partner={partner}
-                product={product}
                 className="product-financing-link"
               >
                 <img

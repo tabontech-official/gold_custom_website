@@ -13757,27 +13757,11 @@ button.announcement-link {
   margin-bottom: 1.5rem;
 }
 
-.appt-eyebrow {
-  display: inline-block;
-  font-size: 0.68rem;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--color-gold-dark);
-  margin-bottom: 0.55rem;
-}
-
 .appt-head h2 {
   margin: 0 0 0.4rem;
   font-size: 1.5rem;
   font-weight: 500;
   color: var(--color-ink);
-}
-
-.appt-piece {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--color-ink-soft);
-  font-style: italic;
 }
 
 .appt-field {
@@ -14149,32 +14133,6 @@ button.announcement-link {
   }
 }
 
-.appt-form-error {
-  margin: 0 0 1rem;
-  padding: 0.6rem 0.8rem;
-  background: rgba(178, 58, 72, 0.08);
-  border-left: 2px solid var(--color-sale);
-  font-size: 0.85rem;
-  color: var(--color-sale);
-}
-
-/* Inside the modal the consult button IS the primary action, so it keeps a
-   solid fill while the on-page trigger stays a ghost. Same rule covers the
-   "Done" button on the confirmation panel. */
-.appt-submit,
-.appt-success .product-book-consult {
-  margin-top: 0.3rem;
-  background: var(--color-ink);
-  color: #fff;
-  border-color: var(--color-ink);
-}
-
-.appt-submit:hover:not(:disabled),
-.appt-success .product-book-consult:hover:not(:disabled) {
-  background: #000;
-  border-color: #000;
-}
-
 .appt-fineprint {
   margin: 0.85rem 0 0;
   text-align: center;
@@ -14182,97 +14140,29 @@ button.announcement-link {
   color: var(--color-ink-soft);
 }
 
-/* Financing lead form (components/FinancingLink.tsx). Everything else on it —
-   overlay, card, eyebrow, fields, button, success mark — is the appointment
-   modal's own classes above, so the two read as one family. Only the budget
-   choice, the consent line and the text links are new. */
-.fin-lede {
-  max-width: 34ch;
-  margin: 0 auto 0.5rem;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: var(--color-ink-soft);
-}
-
-.fin-budget {
-  margin: 0 0 1.1rem;
-  padding: 0;
-  border: 0;
-}
-
-/* Same label treatment as .appt-field > span. */
-.fin-budget legend {
-  margin-bottom: 0.4rem;
-  padding: 0;
-  font-size: 0.74rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-ink-soft);
-}
-
-.fin-budget-options {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr));
-  gap: 0.5rem;
-}
-
-.fin-budget-options label {
-  display: grid;
-  place-items: center;
-  min-height: 2.75rem;
-  padding: 0 0.5rem;
-  background: #fff;
-  border: 1px solid var(--color-border);
-  font-size: 0.86rem;
-  color: var(--color-ink);
-  cursor: pointer;
-  transition:
-    border-color 140ms ease,
-    background-color 140ms ease;
-}
-
-.fin-budget-options label:hover {
-  border-color: var(--color-gold);
-}
-
-.fin-budget-options label.is-selected {
-  background: var(--color-gold-soft);
-  border-color: var(--color-gold-dark);
-  font-weight: 600;
-}
-
-.fin-budget-options label:has(:focus-visible) {
-  outline: 2px solid var(--color-gold-dark);
-  outline-offset: 2px;
-}
-
-.fin-consent {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.6rem;
-  margin: 0 0 1.25rem;
-  font-size: 0.84rem;
-  line-height: 1.45;
-  color: var(--color-ink-soft);
-  cursor: pointer;
-}
-
-.fin-consent input {
-  flex: none;
-  width: 1.05rem;
-  height: 1.05rem;
-  margin: 0.1rem 0 0;
-  accent-color: var(--color-gold-dark);
-}
-
-.fin-text-link {
-  color: var(--color-ink);
+.appt-fineprint a {
+  color: inherit;
   text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
-.fin-text-link:hover {
-  color: var(--color-gold-dark);
+/* Booking calendar (AppointmentModal): wide enough for its month and times
+   side by side. The vendor's script sets the frame's real height inline; until
+   then, or if it is blocked, the frame scrolls inside this one. */
+.appt-modal--calendar {
+  max-width: 56rem;
+}
+
+.appt-calendar {
+  min-height: min(40rem, 70vh);
+  overflow: hidden;
+  position: relative;
+}
+
+.appt-calendar iframe {
+  border: 0;
+  display: block;
+  height: 46rem;
+  width: 100%;
 }
 
 /* Compact the modal on phones — full-desktop padding/spacing/height overflows
@@ -14289,6 +14179,10 @@ button.announcement-link {
     padding: 1.3rem 1.1rem 1.2rem;
   }
 
+  .appt-modal--calendar {
+    padding-inline: 0.5rem;
+  }
+
   .appt-close {
     top: 0.5rem;
     right: 0.6rem;
@@ -14300,14 +14194,6 @@ button.announcement-link {
 
   .appt-head h2 {
     font-size: 1.15rem;
-  }
-
-  .appt-eyebrow {
-    margin-bottom: 0.35rem;
-  }
-
-  .appt-piece {
-    font-size: 0.82rem;
   }
 
   .appt-field {

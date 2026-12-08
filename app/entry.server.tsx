@@ -43,6 +43,8 @@ export default async function handleRequest(
       // Turnstile bot check it loads before submitting a design.
       'https://embed.jewelerstudio.ai',
       'https://challenges.cloudflare.com',
+      // Booking calendar's resize script (AppointmentModal).
+      'https://link.msgsndr.com',
     ],
     // Allow embedded product videos (YouTube / Vimeo) and hosted Shopify video.
     frameSrc: [
@@ -64,6 +66,8 @@ export default async function handleRequest(
       'https://www.facebook.com',
       // Turnstile renders its challenge in a Cloudflare iframe.
       'https://challenges.cloudflare.com',
+      // Booking calendar (AppointmentModal).
+      'https://api.leadconnectorhq.com',
     ],
     // Hosted product videos are served from the store's primary domain
     // (checkout.goldcustom.com/cdn/shop/videos/...), not cdn.shopify.com.

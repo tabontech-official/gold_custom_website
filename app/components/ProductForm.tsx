@@ -248,15 +248,6 @@ export function ProductForm({
         )}
 
         <AppointmentModal
-          product={{
-            id: product.id,
-            title: product.title,
-            handle: product.handle,
-            variantInfo:
-              selectedVariant?.sku?.trim() ||
-              selectedVariant?.title?.trim() ||
-              '',
-          }}
           triggerClassName="btn product-book-consult pdp-consult"
           triggerLabel={
             <>

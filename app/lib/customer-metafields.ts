@@ -1,5 +1,5 @@
-// Shared server-side plumbing for the appointment and custom-jewelry forms.
-// Both flows create a Shopify customer via the Storefront API, then record
+// Shared server-side plumbing for the custom-jewelry form.
+// It creates a Shopify customer via the Storefront API, then records
 // the submission on that customer's admin-defined metafields (namespace
 // "custom" — the definitions already exist in admin; none are created
 // here). Metafields and file uploads are Admin-API-only, so those calls use
