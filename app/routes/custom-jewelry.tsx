@@ -1,12 +1,11 @@
-import {useEffect, useRef, useState} from 'react';
+import {useState} from 'react';
 import {Link} from 'react-router';
 import {Image} from '@shopify/hydrogen';
 import {cdnLoader} from '~/lib/cdnImage';
 import type {Route} from './+types/custom-jewelry';
-import {CustomDesignBuilder} from '~/components/CustomDesignBuilder';
+import {AppointmentModal} from '~/components/AppointmentModal';
 import {JewelerStudio} from '~/components/JewelerStudio';
 import {PHONE, SITE, absoluteUrl, pageSeo, rootDataFrom, siteOrigin} from '~/lib/seo';
-import customDesignStyles from '~/styles/custom-design.css?url';
 import customJewelryStyles from '~/styles/custom-jewelry.css?url';
 
 /* Same chrome as /showroom: Anton for the hero headline only, plus the one
@@ -18,8 +17,6 @@ export const links: Route.LinksFunction = () => [
     href: 'https://fonts.googleapis.com/css2?family=Anton&display=swap',
   },
   {rel: 'stylesheet', href: customJewelryStyles},
-  // The request form under the closing band.
-  {rel: 'stylesheet', href: customDesignStyles},
 ];
 
 export const meta: Route.MetaFunction = ({matches}) =>
@@ -63,17 +60,6 @@ const STEPS = [
 export default function CustomJewelry() {
   const [started, setStarted] = useState(false);
   const start = () => setStarted(true);
-
-  /* The closing band's request form: opened on demand, then scrolled to. */
-  const [formOpen, setFormOpen] = useState(false);
-  const formRef = useRef<HTMLDivElement>(null);
-  const openForm = () => {
-    if (formOpen) formRef.current?.scrollIntoView({behavior: 'smooth'});
-    else setFormOpen(true);
-  };
-  useEffect(() => {
-    if (formOpen) formRef.current?.scrollIntoView({behavior: 'smooth'});
-  }, [formOpen]);
 
   return (
     <main className="svc-page">
@@ -147,35 +133,20 @@ export default function CustomJewelry() {
         <div className="section-inner">
           <h2>Have an idea? Start here.</h2>
           <p>
-            Send us the details with the request form, or come to the Hill
-            Street showroom with a photo and talk it through in person.
+            Book a time with one of our jewelry experts, or bring a photo to
+            the Hill Street showroom and talk it through in person.
           </p>
           <div className="svc-actions">
-            <button
-              type="button"
-              className="btn btn-primary svc-cta"
-              onClick={openForm}
-              aria-expanded={formOpen}
-              aria-controls="custom-request-form"
-            >
-              Use the request form
-            </button>
+            <AppointmentModal
+              triggerLabel="Book a meeting with our expert"
+              triggerClassName="btn btn-primary svc-cta"
+            />
             <Link className="btn svc-cta svc-cta-ghost" to="/showroom">
               Visit the showroom
             </Link>
           </div>
         </div>
       </section>
-
-      {formOpen && (
-        <div
-          id="custom-request-form"
-          className="custom-request-form"
-          ref={formRef}
-        >
-          <CustomDesignBuilder />
-        </div>
-      )}
     </main>
   );
 }
