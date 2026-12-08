@@ -31,22 +31,32 @@
  */
 
 export type FacetKey =
+  | 'category'
   | 'metal'
   | 'karat'
+  | 'stone'
   | 'carat'
   | 'length'
   | 'width'
   | 'style'
+  | 'gender'
   | 'type';
 
-/** Sidebar order and labels. */
+/**
+ * Sidebar order and labels. Category, Stone and Gender are /search's alone
+ * (lib/searchFacets fills them): a collection page already is one, so
+ * indexProduct leaves them empty there and the sidebar drops an empty group.
+ */
 export const FACETS: {key: FacetKey; label: string}[] = [
+  {key: 'category', label: 'Category'},
   {key: 'metal', label: 'Metal'},
   {key: 'karat', label: 'Karat'},
+  {key: 'stone', label: 'Stone'},
   {key: 'carat', label: 'Carat'},
   {key: 'length', label: 'Length'},
   {key: 'width', label: 'Width'},
   {key: 'style', label: 'Style'},
+  {key: 'gender', label: 'Gender'},
   {key: 'type', label: 'Type'},
 ];
 
@@ -428,6 +438,9 @@ export function indexProduct(
     id: product.id,
     groupName: product.groupName,
     options,
+    category: [],
+    stone: [],
+    gender: [],
     metal: metalsOf(product),
     karat: karatsOf(product),
     carat: carat ? [carat] : [],

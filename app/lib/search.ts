@@ -2,6 +2,7 @@ import type {
   QuickSearchQuery,
   RegularSearchQuery,
 } from 'storefrontapi.generated';
+import type {FacetGroup} from './searchFacets';
 
 type ResultWithItems<Type extends 'predictive' | 'regular', Items> = {
   type: Type;
@@ -24,7 +25,12 @@ export type QuickSearchItems = {
 export type RegularSearchReturn = ResultWithItems<
   'regular',
   Pick<RegularSearchQuery, 'pages' | 'products'>
->;
+> & {
+  /** Sidebar groups, streamed in after the grid — see lib/searchFacets. */
+  facets: Promise<FacetGroup[]>;
+  /** Cards the active filters match in all; unset when nothing is filtered. */
+  matched?: number;
+};
 export type PredictiveSearchReturn = ResultWithItems<
   'predictive',
   QuickSearchItems
@@ -99,7 +105,7 @@ const searchWords = (value: string) =>
  * ponytail: suffix strip, not a stemmer. Every word this catalogue pluralises
  * is regular, so a real stemmer would be a dependency earning nothing.
  */
-const singular = (word: string) => {
+export const singular = (word: string) => {
   if (word.length > 4 && /(ch|sh|s|x|z)es$/.test(word))
     return word.slice(0, -2);
   if (word.length > 3 && word.endsWith('s') && !word.endsWith('ss'))
@@ -144,6 +150,36 @@ export function isFieldQualifiedTerm(term: string): boolean {
 }
 
 /**
+ * The pieces a text names, as category labels: "Cross Pendant" → ["Pendants"].
+ * Chain and necklace are left out: the catalogue uses them for each other, and
+ * "chain-link" describes rings and bracelets too.
+ */
+export function namedPieces(text?: string | null): string[] {
+  const words = (text ?? '').matchAll(/\b(ring|bracelet|earring|pendant)s?\b/gi);
+  return [
+    ...new Set(
+      [...words].map(
+        ([, word]) => `${word[0].toUpperCase()}${word.slice(1).toLowerCase()}s`,
+      ),
+    ),
+  ];
+}
+
+/**
+ * The product type, unless the title contradicts it. 25 pendants are typed
+ * "Rings" in Shopify, which put them in every search for a ring.
+ */
+function trustedType(product: {title: string; productType?: string | null}) {
+  const inTitle = namedPieces(product.title);
+  const inType = namedPieces(product.productType);
+  const contradicts =
+    inTitle.length > 0 &&
+    inType.length > 0 &&
+    !inType.some((piece) => inTitle.includes(piece));
+  return contradicts ? '' : (product.productType ?? '');
+}
+
+/**
  * Keep only the products a shopper would accept as an answer.
  *
  * Shopify ORs the words of a query together, so "18 inch chain" comes back as
@@ -173,7 +209,7 @@ export function productsMatchingTerm<
 
   return products.filter((product) => {
     const words = new Set(
-      normalizeWords(`${product.title} ${product.productType ?? ''}`),
+      normalizeWords(`${product.title} ${trustedType(product)}`),
     );
     return termWords.every((word, index) =>
       wordInHaystack(word, words, index === termWords.length - 1),

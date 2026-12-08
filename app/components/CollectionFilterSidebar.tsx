@@ -105,15 +105,6 @@ export function CollectionFilterSidebar({
   // and price, so the rail must not offer orderings it cannot honour. Only
   // label/value are read here — the sortKey is the route loader's business.
   sortOptions = SORT_OPTIONS,
-  // Off for /search: facet counts there disagree with the result set the same
-  // filter actually returns (Shopify reported 14 for a value that yields 20
-  // products). Collections pass `deferredCounts`, card counts that match the
-  // grouped grid, so they stay on.
-  showCounts = true,
-  // Off for /search, where the query itself is already the visible context and
-  // the toolbar's "Clear all" plus the rail's own checkboxes still undo a
-  // filter — nothing becomes unreachable by hiding the chip row.
-  showAppliedChips = true,
   // Rendered node, not title/image props — keeps this component decoupled
   // from ShareButtons and how the page builds its share content (same
   // pattern as ProductForm's `wishlistButton`). Absent on /search.
@@ -128,8 +119,6 @@ export function CollectionFilterSidebar({
 }: {
   filters: Filter[];
   sortOptions?: ReadonlyArray<{label: string; value: string}>;
-  showCounts?: boolean;
-  showAppliedChips?: boolean;
   shareButton?: ReactNode;
   belowToolbar?: ReactNode;
   /** Groups that arrive after the page — the storefront's own facets. */
@@ -338,7 +327,7 @@ export function CollectionFilterSidebar({
                 >
                   <span className="sidebar-check" aria-hidden="true" />
                   <span>{value.label}</span>
-                  {showCounts && countFor(value)}
+                  {countFor(value)}
                 </Link>
               </li>
             );
@@ -425,7 +414,7 @@ export function CollectionFilterSidebar({
 
       {belowToolbar}
 
-      {showAppliedChips && activeChips.length > 0 && (
+      {activeChips.length > 0 && (
         <div className="collection-active-filters">
           <span className="collection-active-filters-label">Applied:</span>
           <ul className="collection-chip-list">
@@ -515,7 +504,23 @@ export function CollectionFilterSidebar({
         {deferredFilters && (
           <Suspense fallback={null}>
             <Await resolve={deferredFilters} errorElement={null}>
-              {(groups) => groups.map((filter) => renderGroup(filter, true))}
+              {(groups) =>
+                groups.map((filter) => {
+                  // /search's price bounds come with its groups.
+                  if (filter.type !== 'PRICE_RANGE') {
+                    return renderGroup(filter, true);
+                  }
+                  const bounds = getPriceBounds(filter);
+                  return (
+                    bounds && (
+                      <details className="sidebar-group" key={filter.id} open>
+                        <summary>{filter.label}</summary>
+                        <PriceRange bounds={bounds} />
+                      </details>
+                    )
+                  );
+                })
+              }
             </Await>
           </Suspense>
         )}

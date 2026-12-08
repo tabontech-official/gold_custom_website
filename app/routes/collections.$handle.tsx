@@ -77,6 +77,7 @@ import {
 } from '~/lib/faqs';
 import {CacheCatalog, CacheContent, CacheNav, CacheStatic} from '~/lib/cache';
 import {PRODUCT_ITEM_FRAGMENT} from '~/lib/fragments';
+import {loadCards} from '~/lib/facetCards';
 import {groupProducts} from '~/lib/productGroups';
 import {productSavings} from '~/lib/discount';
 import {
@@ -752,29 +753,6 @@ async function loadFacetCardCounts(
   }
 }
 
-/** Grid cards for these product ids, in this order, ≤250 per query. */
-async function loadCards(
-  storefront: Route.LoaderArgs['context']['storefront'],
-  ids: string[],
-) {
-  const chunks: string[][] = [];
-  for (let i = 0; i < ids.length; i += PAGE_LIMIT) {
-    chunks.push(ids.slice(i, i + PAGE_LIMIT));
-  }
-  const pages = await Promise.all(
-    chunks.map((chunk) =>
-      storefront.query(FACET_CARDS_QUERY, {
-        variables: {ids: chunk},
-        cache: CacheCatalog(),
-      }),
-    ),
-  );
-  // A product unpublished since the index was cached comes back null.
-  return pages.flatMap((page) =>
-    page.nodes.filter((node: {id: string} | null) => node && 'id' in node),
-  );
-}
-
 /**
  * Load data necessary for rendering content above the fold. This is the critical data
  * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
@@ -1388,65 +1366,6 @@ const FACET_INDEX_QUERY = `#graphql
         pageInfo {
           hasNextPage
           endCursor
-        }
-      }
-    }
-  }
-` as const;
-
-/** Grid cards for a Karat/Carat/Style-filtered page, by id. */
-const FACET_CARDS_QUERY = `#graphql
-  ${PRODUCT_ITEM_FRAGMENT}
-  query CollectionFacetCards(
-    $ids: [ID!]!
-    $country: CountryCode
-    $language: LanguageCode
-  ) @inContext(country: $country, language: $language) {
-    nodes(ids: $ids) {
-      ... on Product {
-        ...ProductItem
-        options {
-          name
-          optionValues {
-            name
-            firstSelectableVariant {
-              id
-              availableForSale
-              selectedOptions {
-                name
-                value
-              }
-              image {
-                id
-                url
-                altText
-                width
-                height
-              }
-              price {
-                amount
-                currencyCode
-              }
-              compareAtPrice {
-                amount
-                currencyCode
-              }
-            }
-          }
-        }
-        media(first: 25) {
-          nodes {
-            alt
-            ... on MediaImage {
-              image {
-                id
-                url
-                altText
-                width
-                height
-              }
-            }
-          }
         }
       }
     }

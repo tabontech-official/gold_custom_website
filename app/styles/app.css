@@ -11783,7 +11783,10 @@ button.announcement-link {
 /* Pushed to the far right instead — Sort now sits in normal flow right next
    to Filters, and this is the one thing that ends up alone at the opposite
    edge. */
-.collection-toolbar .share-wrap {
+.collection-toolbar .share-wrap,
+/* /search has no Share button: Sort does the pushing, so Clear all sits beside
+   Filter there too. */
+.collection-toolbar:not(:has(.share-wrap)) .collection-sort-select {
   margin-left: auto;
 }
 
@@ -11922,6 +11925,22 @@ button.announcement-link {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.75rem;
+}
+
+/* Keep the row close to the bar: without this the bar's bottom margin and the
+   desktop grid gap stack up to about 5rem above it. */
+.collection-toolbar:has(+ .collection-active-filters) {
+  margin-bottom: 0;
+}
+
+@media (min-width: 60em) {
+  .collection-layout:has(> .collection-active-filters) {
+    row-gap: 0.75rem;
+  }
+
+  .collection-layout > .collection-active-filters {
+    margin-top: 0;
+  }
 }
 
 .collection-active-filters-label {
@@ -17395,6 +17414,19 @@ button.announcement-link {
     width: 33.333%;
     max-width: 33.333%;
     min-width: 0;
+  }
+
+  body:has(.collection-toolbar)
+    .collection-toolbar:has(+ .collection-active-filters) {
+    margin-bottom: 0.25rem !important;
+  }
+
+  /* /search has no Share button: Filters and Sort take half each. */
+  .collection-toolbar:not(:has(.share-wrap)) .collection-filter-trigger,
+  .collection-toolbar:not(:has(.share-wrap)) .collection-sort-select {
+    flex-basis: 50%;
+    width: 50%;
+    max-width: 50%;
   }
 
   .collection-toolbar .collection-sort-select,

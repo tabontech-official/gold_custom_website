@@ -1,7 +1,7 @@
-import {Link, useLoaderData} from 'react-router';
+import {Link, useLoaderData, useSearchParams} from 'react-router';
 import type {Route} from './+types/search';
 import {backCachedLoad} from '~/lib/backCache';
-import {Analytics} from '@shopify/hydrogen';
+import {Analytics, type Storefront} from '@shopify/hydrogen';
 import {SearchResults} from '~/components/SearchResults';
 import {Breadcrumb} from '~/components/Breadcrumb';
 import {
@@ -17,11 +17,20 @@ import {tagFromSearchTerm} from '~/lib/browseTags';
 import {CollectionFilterSidebar} from '~/components/CollectionFilterSidebar';
 import {
   SEARCH_SORT_OPTIONS,
+  getFacetFiltersFromParam,
   getFiltersFromParam,
   getSearchSortFromParam,
 } from '~/lib/collectionFilter';
 import {CacheCatalog} from '~/lib/cache';
 import {groupProducts} from '~/lib/productGroups';
+import {loadCards} from '~/lib/facetCards';
+import {
+  SEARCH_BATCH,
+  SEARCH_PRICE_BANDS,
+  filterSearch,
+  searchIndexQuery,
+  type SearchIndexProduct,
+} from '~/lib/searchFacets';
 
 // Result pages are thin/duplicative and would burn crawl budget across every
 // query permutation, so the route is noindex — but still followable so
@@ -60,38 +69,29 @@ export async function loader({request, context}: Route.LoaderArgs) {
  * Renders the /search route
  */
 export default function SearchPage() {
-  const {type, term, result, error} = useLoaderData<typeof loader>();
-  if (type === 'predictive') return null;
+  const data = useLoaderData<typeof loader>();
+  const [searchParams] = useSearchParams();
+  if (data.type === 'predictive') return null;
+  const {term, result, error, facets, matched} = data;
 
   const hasResults = Boolean(term) && Boolean(result?.total);
-
-  // `input` is typed as a JSON scalar but is a JSON string at runtime — same
-  // normalisation the collection route does before handing facets to the rail.
-  const filters = (result?.items?.products?.productFilters ?? []).map(                                          
-    (filter) => ({
-      id: filter.id,
-      label: filter.label,
-      type: filter.type,
-      values: filter.values.map((value) => ({
-        id: value.id,
-        label: value.label,
-        count: value.count,
-        input: String(value.input),
-      })),
-    }),
-  );
+  const isListView = searchParams.get('view') === 'list';
 
   // Non-null only when the visitor arrived from a tag link in the collection
   // sidebar, which encodes the tag as `tag:"…"` in `q`.
   const browsedTag = tagFromSearchTerm(term);
 
   const results = !hasResults ? (
-    <SearchResults.Empty />
+    <SearchResults.Empty filtered={matched !== undefined} />
   ) : (
     <SearchResults result={result} term={term}>
       {({pages, products, term}) => (
         <div className="search-page-sections">
-          <SearchResults.Products products={products} term={term} />
+          <SearchResults.Products
+            products={products}
+            term={term}
+            matched={matched}
+          />
           <SearchResults.Pages pages={pages} term={term} />
         </div>
       )}
@@ -152,12 +152,15 @@ export default function SearchPage() {
         <section className="home-section">
           <div className="section-inner collection-layout">
             <CollectionFilterSidebar
-              filters={filters}
+              filters={[]}
+              deferredFilters={facets}
               sortOptions={SEARCH_SORT_OPTIONS}
-              showCounts={false}
-              showAppliedChips={false}
             />
-            <div className="collection-main">{results}</div>
+            <div
+              className={`collection-main${isListView ? ' is-list-view' : ''}`}
+            >
+              {results}
+            </div>
           </div>
         </section>
       ) : (
@@ -256,7 +259,6 @@ export const SEARCH_QUERY = `#graphql
     $term: String!
     $partialTerm: String!
     $skuTerm: String!
-    $productFilters: [ProductFilter!]
     $sortKey: SearchSortKeys
     $reverse: Boolean
   ) @inContext(country: $country, language: $language) {
@@ -276,26 +278,12 @@ export const SEARCH_QUERY = `#graphql
       query: $term,
       sortKey: $sortKey,
       reverse: $reverse,
-      productFilters: $productFilters,
       types: [PRODUCT],
       unavailableProducts: LAST,
     ) {
       nodes {
         ...on Product {
           ...SearchProduct
-        }
-      }
-      # The facets available for THIS result set, so the rail offers only
-      # filters that can actually narrow the current search.
-      productFilters {
-        id
-        label
-        type
-        values {
-          id
-          label
-          count
-          input
         }
       }
     }
@@ -340,6 +328,101 @@ export const SEARCH_QUERY = `#graphql
   ${SEARCH_PAGE_FRAGMENT}
 ` as const;
 
+/** Every product a search matches, reduced to what filtering needs. */
+const SEARCH_INDEX_QUERY = `#graphql
+  query SearchIndex(
+    $country: CountryCode
+    $language: LanguageCode
+    $query: String!
+    $after: String
+  ) @inContext(country: $country, language: $language) {
+    # sortKey ID: the only order whose paging was complete. RELEVANCE dropped
+    # a quarter of the catalogue between pages.
+    products(first: 250, after: $after, query: $query, sortKey: ID) {
+      nodes {
+        id
+        handle
+        title
+        productType
+        category {
+          name
+        }
+        groupName: metafield(namespace: "custom", key: "group_name") {
+          value
+        }
+        options {
+          name
+          optionValues {
+            name
+            # The price the card shows once this metal is picked.
+            firstSelectableVariant {
+              price {
+                amount
+              }
+            }
+          }
+        }
+        collections(first: 30) {
+          nodes {
+            handle
+          }
+        }
+        selectedOrFirstAvailableVariant {
+          price {
+            amount
+          }
+        }
+        priceRange {
+          minVariantPrice {
+            amount
+          }
+        }
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+` as const;
+
+/**
+ * The whole result set behind a search term, for the filters.
+ *
+ * `search` cannot supply it: it stops at 1,000 products and ORs the words, and
+ * Shopify can't filter on Karat, Carat, Stone or Style at all. `products` ANDs
+ * the words, so it returns the matches and little else. Split into price bands
+ * that load side by side: "ring" is 1,530 products, 7 pages end to end.
+ */
+async function loadSearchIndex(
+  storefront: Storefront,
+  term: string,
+): Promise<SearchIndexProduct[]> {
+  const query = searchIndexQuery(term);
+  if (!query) return [];
+
+  const bands = await Promise.all(
+    SEARCH_PRICE_BANDS.map(async (band) => {
+      const found: SearchIndexProduct[] = [];
+      let after: string | null = null;
+      do {
+        const data: any = await storefront.query(SEARCH_INDEX_QUERY, {
+          variables: {query: `${query} AND ${band}`, after},
+          cache: CacheCatalog(),
+        });
+        const products = data?.products;
+        if (!products) break;
+        found.push(...products.nodes);
+        after = products.pageInfo.hasNextPage
+          ? products.pageInfo.endCursor
+          : null;
+      } while (after);
+      return found;
+    }),
+  );
+  return bands.flat();
+}
+
 /**
  * Applies the shopper's chosen sort AFTER relevance filtering, never before —
  * the Shopify query itself always runs in RELEVANCE order (see regularSearch).
@@ -372,9 +455,16 @@ async function regularSearch({
   const url = new URL(request.url);
   const term = String(url.searchParams.get('q') || '');
   // Same `filter` and `sort` params the collection rail writes, so the sidebar
-  // component works here unchanged. No `{available: true}` filter is added —
-  // `unavailableProducts: HIDE` on the query already does that job.
-  const productFilters = getFiltersFromParam(url.searchParams);
+  // component works here unchanged. All of them are applied here, not by
+  // Shopify: the page is a union of three searches, and handing the filter to
+  // one left the other two to put every filtered-out product back.
+  const facetFilters = getFacetFiltersFromParam(url.searchParams);
+  const otherFilters = getFiltersFromParam(url.searchParams);
+  const isFiltered = facetFilters.length + otherFilters.length > 0;
+  const index = loadSearchIndex(storefront, term);
+  // Awaited only after the query below; this keeps an early failure from being
+  // an unhandled rejection in the meantime.
+  index.catch(() => {});
   const sort = getSearchSortFromParam(url.searchParams.get('sort'));
 
   // Search pages and products for the `q` term — blog articles are deliberately
@@ -409,7 +499,6 @@ async function regularSearch({
         term,
         partialTerm: withTrailingWildcard(term),
         skuTerm: `${skuQuery(term)}*`,
-        productFilters,
         sortKey: 'RELEVANCE',
         reverse: false,
       },
@@ -438,22 +527,41 @@ async function regularSearch({
     ...(partial?.nodes ?? []).filter((product) => !seenExact.has(product.id)),
   ]);
 
+  // In relevance order.
+  const matches = [
+    ...(bySku?.nodes ?? []),
+    ...wordMatched.filter((product) => !seenViaSku.has(product.id)),
+  ];
+
+  const narrow = (products: SearchIndexProduct[]) =>
+    filterSearch({
+      term,
+      products,
+      relevance: matches.map((product) => product.id),
+      facetFilters,
+      otherFilters,
+      priceSort:
+        sort.sortKey !== 'PRICE' ? null : sort.reverse ? 'desc' : 'asc',
+    });
+
+  // Grouped last, so each group's card is its first product in the order the
+  // shopper actually sees — including a price sort.
+  let nodes = isFiltered ? [] : groupProducts(sortSearchProducts(matches, sort));
+  let matched: number | undefined;
+  if (isFiltered) {
+    const {ids} = narrow(await index);
+    const show = Number(url.searchParams.get('show'));
+    nodes = (await loadCards(
+      storefront,
+      ids.slice(0, show > 0 ? show : SEARCH_BATCH),
+    )) as unknown as typeof nodes;
+    matched = ids.length;
+  }
+
   const filtered = {
-    pages,
-    products: {
-      ...products,
-      // Grouped last, so each group's card is its first product in the order
-      // the shopper actually sees — including a price sort.
-      nodes: groupProducts(
-        sortSearchProducts(
-          [
-            ...(bySku?.nodes ?? []),
-            ...wordMatched.filter((product) => !seenViaSku.has(product.id)),
-          ],
-          sort,
-        ),
-      ),
-    },
+    // A filter is about pieces; a page has no metal to match.
+    pages: isFiltered ? {...pages, nodes: []} : pages,
+    products: {...products, nodes},
   };
 
   const total = Object.values(filtered).reduce(
@@ -465,7 +573,19 @@ async function regularSearch({
     ? errors.map(({message}: {message: string}) => message).join(', ')
     : undefined;
 
-  return {type: 'regular', term, error, result: {total, items: filtered}};
+  return {
+    type: 'regular',
+    term,
+    error,
+    result: {total, items: filtered},
+    matched,
+    facets: index
+      .then((products) => narrow(products).groups)
+      .catch((reason) => {
+        console.error('[search facets]', reason);
+        return [];
+      }),
+  };
 }
 
 /**
