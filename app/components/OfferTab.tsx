@@ -21,6 +21,7 @@ export function OfferTab() {
   return (
     <div className="offer-tab">
       <SignupModal
+        autoOpenAfterMs={5000}
         triggerClassName="offer-tab-btn"
         triggerLabel={<><span>New customers</span><span><strong>10% off</strong> first order</span></>}
       />

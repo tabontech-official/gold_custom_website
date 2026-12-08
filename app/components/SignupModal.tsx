@@ -1,14 +1,18 @@
 import {useEffect, useState} from 'react';
 import {createPortal} from 'react-dom';
-import {useFetcher} from 'react-router';
+import {Link, useFetcher} from 'react-router';
 import {useTrackConversion} from '~/hooks/useTrackConversion';
+import {cdnWidth} from '~/lib/cdnImage';
+
+const PHOTO =
+  'https://cdn.shopify.com/s/files/1/0806/9568/9464/files/Gold_for_Her_fcace704-e78a-4168-9de6-6373c91c0020.webp';
 
 /**
  * "Get 10% off" email capture, opened from the announcement bar.
  *
  * Posts to the same /api/subscribe the footer form uses — one subscribe
- * endpoint, one list. Chrome (overlay, scrim, close, fields) reuses the
- * appointment modal's classes rather than a second set of near-identical CSS.
+ * endpoint, one list. The overlay, scrim and success mark reuse the appointment
+ * modal's classes; the photo-and-form panel is its own (.signup-*).
  */
 export function SignupModal({
   triggerLabel,
@@ -33,8 +37,9 @@ export function SignupModal({
   // reason to leave.
   useEffect(() => {
     if (!autoOpenAfterMs) return;
-    if (sessionStorage.getItem('gc-offer-shown')) return;
     const timer = window.setTimeout(() => {
+      // Checked when it fires, so opening it by hand first also counts.
+      if (sessionStorage.getItem('gc-offer-shown')) return;
       sessionStorage.setItem('gc-offer-shown', '1');
       setOpen(true);
     }, autoOpenAfterMs);
@@ -59,7 +64,10 @@ export function SignupModal({
       <button
         type="button"
         className={triggerClassName}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          sessionStorage.setItem('gc-offer-shown', '1');
+          setOpen(true);
+        }}
       >
         {triggerLabel}
       </button>
@@ -78,76 +86,101 @@ export function SignupModal({
               aria-label="Close"
               onClick={() => setOpen(false)}
             />
-            <div className="appt-modal">
+            <div className="signup-modal">
+              <img
+                className="signup-photo"
+                src={cdnWidth(PHOTO, 800)}
+                alt=""
+                width={695}
+                height={458}
+              />
+
+              <div className="signup-panel">
+                {succeeded ? (
+                  <div className="appt-success signup-welcome">
+                    <div className="appt-success-mark" aria-hidden="true">
+                      <svg viewBox="0 0 52 52">
+                        <circle cx="26" cy="26" r="24" fill="none" />
+                        <path fill="none" d="M15 27l7 7 15-16" />
+                      </svg>
+                    </div>
+                    <h2>Check your inbox</h2>
+                    <p>Your discount code has been sent to your inbox.</p>
+                    <button
+                      type="button"
+                      className="signup-submit"
+                      onClick={() => setOpen(false)}
+                    >
+                      Start shopping
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <h2>Unlock 10% off your first order</h2>
+                    <p className="signup-lede">
+                      Join our inner circle for exclusive offers and first
+                      access to new collections.
+                    </p>
+                    <fetcher.Form method="post" action="/api/subscribe">
+                      <input
+                        type="email"
+                        name="email"
+                        autoComplete="email"
+                        placeholder="Email address"
+                        aria-label="Email address"
+                        aria-invalid={fetcher.data?.error ? true : undefined}
+                        required
+                      />
+                      {fetcher.data?.error ? (
+                        <em className="appt-error" role="alert">
+                          {fetcher.data.error}
+                        </em>
+                      ) : null}
+                      <button
+                        className="signup-submit"
+                        disabled={busy}
+                        type="submit"
+                      >
+                        {busy ? 'Joining…' : 'Get my 10% off'}
+                      </button>
+                    </fetcher.Form>
+                    <p className="signup-note">
+                      By signing up, you agree to receive marketing emails. See
+                      our{' '}
+                      <Link
+                        to="/policies/privacy-policy"
+                        onClick={() => setOpen(false)}
+                      >
+                        privacy policy
+                      </Link>{' '}
+                      and{' '}
+                      <Link
+                        to="/policies/terms-of-service"
+                        onClick={() => setOpen(false)}
+                      >
+                        terms of service
+                      </Link>
+                      .
+                    </p>
+                  </>
+                )}
+              </div>
+
               <button
                 type="button"
-                className="appt-close"
+                className="signup-close"
                 onClick={() => setOpen(false)}
                 aria-label="Close"
               >
-                &times;
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                  <path
+                    d="M2 2l12 12M14 2L2 14"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
               </button>
-
-              {!succeeded && (
-                <header className="appt-head">
-                  <span className="appt-eyebrow">Gold Custom Club</span>
-                  <h2>Take 10% off your first order</h2>
-                  <p className="appt-piece">
-                    Join for the code, plus first look at new drops and private
-                    offers.
-                  </p>
-                </header>
-              )}
-
-              {succeeded ? (
-                <div className="appt-success signup-welcome">
-                  <div className="appt-success-mark" aria-hidden="true">
-                    <svg viewBox="0 0 52 52">
-                      <circle cx="26" cy="26" r="24" fill="none" />
-                      <path fill="none" d="M15 27l7 7 15-16" />
-                    </svg>
-                  </div>
-                  <h2>Done</h2>
-                  <p>Your discount code has been sent to your inbox.</p>
-                  <button
-                    type="button"
-                    className="btn product-book-consult appt-submit"
-                    onClick={() => setOpen(false)}
-                  >
-                    Start shopping
-                  </button>
-                </div>
-              ) : (
-                <fetcher.Form
-                  method="post"
-                  action="/api/subscribe"
-                  className="signup-form"
-                >
-                  <label className="appt-field">
-                    <span>Email Address</span>
-                    <input
-                      type="email"
-                      name="email"
-                      autoComplete="email"
-                      required
-                    />
-                  </label>
-                  {fetcher.data?.error ? (
-                    <em className="appt-error">{fetcher.data.error}</em>
-                  ) : null}
-                  <button
-                    className="btn product-book-consult appt-submit"
-                    disabled={busy}
-                    type="submit"
-                  >
-                    {busy ? 'Joining' : 'Get my 10% off'}
-                  </button>
-                  <p className="signup-note">
-                    By joining, you agree to receive occasional Gold Custom
-                    emails. Unsubscribe anytime.
-                  </p>
-                </fetcher.Form>
-              )}
             </div>
           </div>,
           document.body,
