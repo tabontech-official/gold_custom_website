@@ -494,7 +494,7 @@ export function ErrorBoundary() {
             {notFound ? 'Page not found' : 'Something went wrong'}
           </p>
           <h1 id="lost-title">
-            {notFound ? 'This page has moved on.' : 'This page didn’t load.'}
+            {notFound ? 'Page not found' : 'This page didn’t load.'}
           </h1>
           <p className="lost-copy">
             {notFound
