@@ -881,50 +881,6 @@ export default function Product() {
       </div>
 
       <div className="product-layout">
-        <div className="product-gallery-column">
-          <ProductGallery
-            campaignPercent={campaignPricing?.promotional ? Math.round(root.promotionalCampaign.discount) : undefined}
-            campaignRibbon={campaignPricing?.promotional ? root.promotionalCampaign.badge : null}
-            media={mediaItems}
-            selectedImageUrl={galleryLeadImage(
-              mediaItems,
-              selectedVariant?.image?.url,
-            )}
-            title={title}
-          />
-          {/* Under the gallery, not in the buy column: it is a picture of
-              the pair, and it belongs with the pictures. Skipped for a
-              Picture Pendant still waiting on its photo — its line cannot be
-              built without one, and a bundle button that quietly adds a blank
-              pendant is exactly the bypass the upload gate in ProductForm
-              exists to prevent. */}
-          {!(needsPhoto && !photoUrl) && (
-            <FrequentlyBoughtTogether
-              current={{
-                id: product.id,
-                title: product.title,
-                imageUrl: selectedVariant?.image?.url,
-                imageAlt: selectedVariant?.image?.altText,
-                price: selectedVariant?.price,
-                variantId: selectedVariant?.availableForSale
-                  ? selectedVariant.id
-                  : null,
-                selectedVariant,
-                attributes: [
-                  ...(isRing
-                    ? [{key: RING_SIZE_ATTRIBUTE_KEY, value: ringSize}]
-                    : []),
-                  ...(photo?.url
-                    ? [{key: PENDANT_PHOTO_ATTRIBUTE_KEY, value: photo.url}]
-                    : []),
-                ],
-              }}
-              partner={bundlePartner}
-            />
-          )}
-          <GoogleReviewsSection productPage />
-        </div>
-
         {/* Wrapper exists for mobile only: it is `display: contents` below 48em
             so the heading, the gallery and the buy panel become siblings that
             `order` can interleave — title, then the piece, then the price.
@@ -1020,6 +976,52 @@ export default function Product() {
               />
             </div>
           </div>
+        </div>
+
+        {/* After the buy column in the markup so the h1 comes before the
+            Frequently Bought Together h2; CSS puts it back on the left. */}
+        <div className="product-gallery-column">
+          <ProductGallery
+            campaignPercent={campaignPricing?.promotional ? Math.round(root.promotionalCampaign.discount) : undefined}
+            campaignRibbon={campaignPricing?.promotional ? root.promotionalCampaign.badge : null}
+            media={mediaItems}
+            selectedImageUrl={galleryLeadImage(
+              mediaItems,
+              selectedVariant?.image?.url,
+            )}
+            title={title}
+          />
+          {/* Under the gallery, not in the buy column: it is a picture of
+              the pair, and it belongs with the pictures. Skipped for a
+              Picture Pendant still waiting on its photo — its line cannot be
+              built without one, and a bundle button that quietly adds a blank
+              pendant is exactly the bypass the upload gate in ProductForm
+              exists to prevent. */}
+          {!(needsPhoto && !photoUrl) && (
+            <FrequentlyBoughtTogether
+              current={{
+                id: product.id,
+                title: product.title,
+                imageUrl: selectedVariant?.image?.url,
+                imageAlt: selectedVariant?.image?.altText,
+                price: selectedVariant?.price,
+                variantId: selectedVariant?.availableForSale
+                  ? selectedVariant.id
+                  : null,
+                selectedVariant,
+                attributes: [
+                  ...(isRing
+                    ? [{key: RING_SIZE_ATTRIBUTE_KEY, value: ringSize}]
+                    : []),
+                  ...(photo?.url
+                    ? [{key: PENDANT_PHOTO_ATTRIBUTE_KEY, value: photo.url}]
+                    : []),
+                ],
+              }}
+              partner={bundlePartner}
+            />
+          )}
+          <GoogleReviewsSection productPage />
         </div>
       </div>
 

@@ -8402,6 +8402,9 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
   --pgg-rail-w: 3.5rem;
   --pgg-rail-gap: 0.9rem;
   --pgg-stage-offset: calc(var(--pgg-rail-w) + var(--pgg-rail-gap));
+  @media (min-width: 48em) {
+    grid-area: 1 / 1;
+  }
 }
 
 .product-image img {
@@ -8734,6 +8737,9 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
 .product-buy-column {
   @media (min-width: 48em) {
     align-self: start;
+    /* Row 1 / column 2: the gallery column follows this one in the markup
+       (so the h1 comes before the Frequently Bought Together h2). */
+    grid-area: 1 / 2;
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
