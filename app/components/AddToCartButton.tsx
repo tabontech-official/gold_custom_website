@@ -25,7 +25,7 @@ type AddToCartButtonProps = {
   className?: string;
   disabled?: boolean;
   lines: Array<OptimisticCartLineInput>;
-  onClick?: () => void;
+  onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   /** When set, the cart action redirects here after adding (express flow). */
   redirectTo?: string;
 };

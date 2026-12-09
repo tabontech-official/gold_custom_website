@@ -10,23 +10,23 @@ import {PENDANT_PHOTO_ACCEPT, pendantPhotoError} from '~/lib/pendantPhoto';
  * introducing a second overlay style, so the two dialogs on a product page read
  * as one system.
  *
- * The photo is picked and previewed locally first and only uploaded when the
- * shopper confirms, so cancelling costs nothing and someone flicking through
- * three photos uploads one. The preview sits in a circular gold bezel because
+ * Picking, changing and removing the photo all stay in the browser. Nothing
+ * reaches Shopify until the shopper adds the pendant to the bag (see
+ * uploadPendantPhoto), so changing your mind leaves no files behind. The preview sits in a circular gold bezel because
  * that is the pendant — a round gold frame with the picture set inside it.
  *
- * The URL that goes on the cart line is lifted to the product page through
- * `onChange`; this component never touches the cart.
+ * The chosen file is lifted to the product page through `onChange`; this
+ * component never uploads and never touches the cart.
  */
 export function PendantPhotoModal({
   productTitle,
-  url,
+  preview: selected,
   onChange,
 }: {
   productTitle: string;
-  /** Uploaded photo URL, or undefined when nothing is saved yet. */
-  url?: string;
-  onChange: (url?: string) => void;
+  /** Local preview of the chosen photo, or undefined when none is chosen. */
+  preview?: string;
+  onChange: (file?: File) => void;
 }) {
   const [open, setOpen] = useState(false);
   // Portal target only exists client-side; gate on mount so SSR skips it.
@@ -34,7 +34,6 @@ export function PendantPhotoModal({
   const [file, setFile] = useState<File>();
   const [preview, setPreview] = useState<string>();
   const [error, setError] = useState<string>();
-  const [uploading, setUploading] = useState(false);
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -95,40 +94,20 @@ export function PendantPhotoModal({
     setOpen(false);
   }
 
-  async function upload() {
+  function confirm() {
     if (!file) return;
-    setError(undefined);
-    setUploading(true);
-    try {
-      const body = new FormData();
-      body.append('photo', file);
-      body.append('product', productTitle);
-      const response = await fetch('/api/pendant-photo', {
-        method: 'POST',
-        body,
-      });
-      const result = (await response.json()) as {url?: string; error?: string};
-      if (!result.url) {
-        setError(result.error ?? 'That photo did not save. Try again.');
-        return;
-      }
-      onChange(result.url);
-      close();
-    } catch {
-      setError('That photo did not save. Try again.');
-    } finally {
-      setUploading(false);
-    }
+    onChange(file);
+    close();
   }
 
   return (
     <>
-      {url ? (
+      {selected ? (
         // Saved. The thumbnail is the confirmation, and both ways out of this
         // state are on the surface — a shopper should not have to open a dialog
         // to find out how to remove a photo they no longer want.
         <div className="pendant-photo-saved">
-          <img className="pendant-photo-saved-thumb" src={url} alt="" />
+          <img className="pendant-photo-saved-thumb" src={selected} alt="" />
           <div className="pendant-photo-saved-body">
             <p className="pendant-photo-saved-title">
               <CheckIcon />
@@ -222,19 +201,12 @@ export function PendantPhotoModal({
                           src={preview}
                           alt="Your picture, shown in the pendant frame"
                         />
-                        {uploading && (
-                          <span
-                            className="pendant-photo-progress"
-                            aria-hidden="true"
-                          />
-                        )}
                       </span>
                       <p className="pendant-modal-filename">{file?.name}</p>
                       <button
                         type="button"
                         className="pendant-modal-link"
                         onClick={() => inputRef.current?.click()}
-                        disabled={uploading}
                       >
                         Choose a different photo
                       </button>
@@ -292,17 +264,16 @@ export function PendantPhotoModal({
                   type="button"
                   className="pendant-modal-btn"
                   onClick={close}
-                  disabled={uploading}
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   className="pendant-modal-btn is-primary"
-                  onClick={upload}
-                  disabled={!file || uploading}
+                  onClick={confirm}
+                  disabled={!file}
                 >
-                  {uploading ? 'Uploading…' : 'Upload photo'}
+                  Use this photo
                 </button>
               </footer>
             </div>
@@ -311,6 +282,27 @@ export function PendantPhotoModal({
         )}
     </>
   );
+}
+
+/**
+ * Puts the photo in Shopify Files. Called once, when the pendant goes in the
+ * bag.
+ */
+export async function uploadPendantPhoto(file: File, productTitle: string) {
+  const body = new FormData();
+  body.append('photo', file);
+  body.append('product', productTitle);
+  let result: {url?: string; error?: string} = {};
+  try {
+    const response = await fetch('/api/pendant-photo', {method: 'POST', body});
+    result = (await response.json()) as typeof result;
+  } catch {
+    // Falls through to the message below.
+  }
+  if (!result.url) {
+    throw new Error(result.error ?? 'Your photo did not save. Try again.');
+  }
+  return result.url;
 }
 
 function CheckIcon() {

@@ -39,7 +39,7 @@ import {
 import {ProductPrice} from '~/components/ProductPrice';
 import {promotionPricing} from '~/lib/promotionPricing';
 import {ProductGallery, type GalleryMedia} from '~/components/ProductGallery';
-import {ProductForm} from '~/components/ProductForm';
+import {ProductForm, type PendantPhoto} from '~/components/ProductForm';
 import {StickyAddToCart} from '~/components/StickyAddToCart';
 import {HorizontalCarousel} from '~/components/HorizontalCarousel';
 import {GoogleReviewsSection} from '~/components/GoogleReviewsSection';
@@ -645,7 +645,7 @@ export default function Product() {
   const [ringSize, setRingSize] = useState(DEFAULT_RING_SIZE);
 
   // A Picture Pendant is made from the shopper's own photo, so it cannot be
-  // added to the bag without one. The uploaded photo's URL lives here for the
+  // added to the bag without one. The chosen photo lives here for the
   // same reason the ring size does: it belongs to the line about to be built,
   // not to the cart, the session or the customer — which is what keeps two
   // pendants bought with two different photos from sharing a slot.
@@ -655,7 +655,15 @@ export default function Product() {
   // preview the shopper did not just upload; starting empty also leaves them
   // free to buy the same pendant again with a different picture.
   const needsPhoto = isPicturePendantProduct(product);
-  const [photoUrl, setPhotoUrl] = useState<string | undefined>();
+  const [photo, setPhoto] = useState<PendantPhoto>();
+  const photoUrl = photo?.url;
+  // The preview holds the image in memory until it is revoked.
+  useEffect(() => {
+    const preview = photo?.preview;
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [photo?.preview]);
 
   // The purchase card, for the phone sticky bar: it watches the buy row inside
   // and clicks the real Add to bag rather than keeping a second one.
@@ -906,8 +914,8 @@ export default function Product() {
                   ...(isRing
                     ? [{key: RING_SIZE_ATTRIBUTE_KEY, value: ringSize}]
                     : []),
-                  ...(photoUrl
-                    ? [{key: PENDANT_PHOTO_ATTRIBUTE_KEY, value: photoUrl}]
+                  ...(photo?.url
+                    ? [{key: PENDANT_PHOTO_ATTRIBUTE_KEY, value: photo.url}]
                     : []),
                 ],
               }}
@@ -977,8 +985,23 @@ export default function Product() {
                 }}
                 ringSize={isRing ? ringSize : undefined}
                 onRingSizeChange={setRingSize}
-                photoUrl={photoUrl}
-                onPhotoChange={needsPhoto ? setPhotoUrl : undefined}
+                photo={photo}
+                onPhotoChange={
+                  needsPhoto
+                    ? (file) =>
+                        setPhoto(
+                          file
+                            ? {file, preview: URL.createObjectURL(file)}
+                            : undefined,
+                        )
+                    : undefined
+                }
+                onPhotoUploaded={(file, url) =>
+                  // Ignore an upload for a photo the shopper has since changed.
+                  setPhoto((current) =>
+                    current?.file === file ? {...current, url} : current,
+                  )
+                }
               />
               <FinancingPartners />
               <TrustStrip />

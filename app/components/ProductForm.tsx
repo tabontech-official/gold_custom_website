@@ -1,10 +1,10 @@
-import type {ReactNode} from 'react';
+import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {useLocation} from 'react-router';
 import {type MappedProductOptions} from '@shopify/hydrogen';
 import {AddToCartButton, AddedToBagLabel} from './AddToCartButton';
 import {AppointmentModal} from './AppointmentModal';
 import {useAside} from './Aside';
-import {PendantPhotoModal} from './PendantPhotoModal';
+import {PendantPhotoModal, uploadPendantPhoto} from './PendantPhotoModal';
 import {PremiumSelect, type PremiumSelectOption} from './PremiumSelect';
 import {PENDANT_PHOTO_ATTRIBUTE_KEY} from '~/lib/pendantPhoto';
 import {
@@ -24,6 +24,16 @@ export type VariantGroupSelect = {
   }>;
 };
 
+/**
+ * A Picture Pendant's photo. `file` and `preview` stay in the browser; `url`
+ * exists only once Add to bag has put the photo in Shopify Files.
+ */
+export type PendantPhoto = {
+  file: File;
+  preview: string;
+  url?: string;
+};
+
 export function ProductForm({
   productOptions,
   selectedVariant,
@@ -33,8 +43,9 @@ export function ProductForm({
   product,
   ringSize,
   onRingSizeChange,
-  photoUrl,
+  photo,
   onPhotoChange,
+  onPhotoUploaded,
 }: {
   productOptions: MappedProductOptions[];
   selectedVariant: ProductFragment['selectedOrFirstAvailableVariant'];
@@ -48,14 +59,32 @@ export function ProductForm({
   onRingSizeChange?: (size: string) => void;
   /**
    * Set only for Picture Pendants. `onPhotoChange` present is what makes the
-   * upload required — the piece is the photo, so there is nothing to add to
-   * the bag until one is uploaded.
+   * photo required — the piece is the photo, so there is nothing to add to
+   * the bag until one is chosen.
    */
-  photoUrl?: string;
-  onPhotoChange?: (url?: string) => void;
+  photo?: PendantPhoto;
+  onPhotoChange?: (file?: File) => void;
+  onPhotoUploaded?: (file: File, url: string) => void;
 }) {
   const {pathname} = useLocation();
   const {open} = useAside();
+
+  // The chosen photo is uploaded by Add to bag itself: the first click uploads
+  // and stops, and once the URL is on the line the button is clicked again to
+  // add it. Picking or changing the photo never uploads anything.
+  const photoPending = Boolean(photo && !photo.url);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string>();
+  const addAfterUpload = useRef(false);
+  const buyRowRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!photo?.url || !addAfterUpload.current) return;
+    addAfterUpload.current = false;
+    buyRowRef.current
+      ?.querySelector<HTMLButtonElement>('button[type="submit"].product-atc')
+      ?.click();
+  }, [photo?.url]);
+  useEffect(() => setUploadError(undefined), [photo?.file]);
 
   // Switching a group value (Center Diamond Carat) opens a SIBLING PRODUCT, so
   // the variant options live in the URL and used to be dropped on the way —
@@ -107,19 +136,19 @@ export function ProductForm({
   // than inline is what keeps two of them from being an either/or.
   const lineAttributes = [
     ...(ringSize ? [{key: RING_SIZE_ATTRIBUTE_KEY, value: ringSize}] : []),
-    ...(photoUrl
-      ? [{key: PENDANT_PHOTO_ATTRIBUTE_KEY, value: photoUrl}]
+    ...(photo?.url
+      ? [{key: PENDANT_PHOTO_ATTRIBUTE_KEY, value: photo.url}]
       : []),
   ];
   // A Picture Pendant with no photo has nothing to add to the bag, so the Add
-  // to bag button is not rendered at all until one is uploaded — a disabled
+  // to bag button is not rendered at all until one is chosen — a disabled
   // button the shopper cannot explain is worse than no button plus the control
   // that unlocks it.
-  const needsPhoto = Boolean(onPhotoChange) && !photoUrl;
+  const needsPhoto = Boolean(onPhotoChange) && !photo;
   const photoControl = onPhotoChange ? (
     <PendantPhotoModal
       productTitle={product.title}
-      url={photoUrl}
+      preview={photo?.preview}
       onChange={onPhotoChange}
     />
   ) : null;
@@ -189,17 +218,31 @@ export function ProductForm({
             the two is ever mounted. */}
         {!needsPhoto && photoControl}
 
-        <div className="product-buy-row">
+        <div className="product-buy-row" ref={buyRowRef}>
           {needsPhoto && photoControl}
           {!needsPhoto && (
           <AddToCartButton
             className="btn product-atc product-purchase-action"
             disabled={
+              uploading ||
               !selectedVariant ||
               !selectedVariant.availableForSale ||
               !(Number(selectedVariant.price?.amount) > 0)
             }
-            onClick={() => {
+            onClick={(event) => {
+              if (photo && photoPending) {
+                event.preventDefault();
+                const {file} = photo;
+                setUploading(true);
+                uploadPendantPhoto(file, product.title)
+                  .then((url) => {
+                    addAfterUpload.current = true;
+                    onPhotoUploaded?.(file, url);
+                  })
+                  .catch((error: Error) => setUploadError(error.message))
+                  .finally(() => setUploading(false));
+                return;
+              }
               open('cart');
             }}
             lines={
@@ -216,9 +259,12 @@ export function ProductForm({
                   ]
                 : []
             }
-            addedChildren={<AddedToBagLabel />}
+            // A photo not yet uploaded is a line the bag cannot hold yet.
+            addedChildren={photoPending ? undefined : <AddedToBagLabel />}
           >
-            {selectedVariant?.availableForSale ? (
+            {uploading ? (
+              'Saving your photo…'
+            ) : selectedVariant?.availableForSale ? (
               <>
                 Add to bag
                 {(displayPrice ?? selectedVariant.price) && (
@@ -237,6 +283,12 @@ export function ProductForm({
           )}
           {wishlistButton}
         </div>
+
+        {uploadError && (
+          <p className="pendant-modal-error" role="alert">
+            {uploadError}
+          </p>
+        )}
 
         {/* Add to bag is absent, not broken — say why, once, where the button
             would have been. */}
