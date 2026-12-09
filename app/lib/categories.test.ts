@@ -10,7 +10,6 @@
  */
 import assert from 'node:assert/strict';
 import {
-  buildProductPath,
   collectionLabel,
   getProductCategoryMatch,
   productCanonicalPath,
@@ -56,14 +55,10 @@ assert.equal(
 // --- canonical paths, which is what all of the above feeds -----------------
 
 // The shape the old Liquid storefront used, so its indexed links land here
-// with no redirect at all.
+// from every surface without a collection-scoped duplicate.
 assert.equal(
   productCanonicalPath({handle: 'gold-hoop', category: {name: 'Earrings'}}),
-  '/collections/earrings/products/gold-hoop',
-);
-assert.equal(
-  buildProductPath('chains', '10k-miami-cuban'),
-  '/collections/chains/products/10k-miami-cuban',
+  '/products/gold-hoop',
 );
 
 // Unmatched category has no collection to nest under, so it stays flat — and
@@ -79,7 +74,7 @@ assert.equal(
 // matter how many collections list it.
 assert.equal(
   productCanonicalPath({handle: 'gold-hoop', category: {name: 'Drop Earrings'}}),
-  '/collections/earrings/products/gold-hoop',
+  '/products/gold-hoop',
 );
 
 // --- breadcrumb labels for a collection handle -----------------------------

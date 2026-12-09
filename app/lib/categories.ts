@@ -107,44 +107,20 @@ export function getProductCategoryMatch(product: CategorizableProduct) {
 }
 
 /**
- * `/collections/{collection}/products/{handle}` — the storefront's one product
- * URL shape.
- *
- * This is the shape the previous Liquid storefront used, so every product link
- * Google, an old email or a customer's bookmark still holds resolves here
- * directly with no redirect at all. It also keeps the path a shopper is
- * standing in stable: clicking a product inside /collections/earrings no
- * longer throws them out to a different top-level branch of the site.
- */
-export function buildProductPath(collectionHandle: string, handle: string) {
-  return `/collections/${encodeURIComponent(collectionHandle)}/products/${encodeURIComponent(handle)}`;
-}
-
-/**
- * The path a product's links point at: the collection-nested URL when the
- * product has a category, the flat one when it does not.
- *
- * The collection segment is the product's OWN resolved category, never whichever
- * collection the shopper is browsing through, so a product links to the same
- * address from every collection it appears in. That is shopping context, NOT
- * the indexed URL: the `<link rel="canonical">`, the product JSON-LD and the
- * sitemap all use `productIndexPath`.
+ * The canonical path used by every product card and recommendation surface.
+ * Collection membership is browsing context, not product identity.
  */
 export function productCanonicalPath(
   product: CategorizableProduct & {handle: string},
 ) {
-  const category = getProductCategoryMatch(product);
-  if (!category) return `/products/${encodeURIComponent(product.handle)}`;
-
-  return buildProductPath(category.handle, product.handle);
+  return productIndexPath(product.handle);
 }
 
 /**
  * The one indexed URL for a product: the flat `/products/{handle}`.
  *
- * Every `/collections/<c>/products/<handle>` address still serves the product,
- * and each one declares this URL as its canonical, so search engines consolidate
- * them all onto one page per product. The sitemap lists this URL too.
+ * Legacy `/collections/<c>/products/<handle>` addresses redirect here. The
+ * sitemap, product metadata, and all internal links use this URL too.
  */
 export function productIndexPath(handle: string) {
   return `/products/${encodeURIComponent(handle)}`;

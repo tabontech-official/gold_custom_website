@@ -39,7 +39,7 @@ import {
 } from '~/lib/search';
 import {SEARCH_ENDPOINT} from '~/components/SearchFormPredictive';
 import {cdnLoader, cdnWidth} from '~/lib/cdnImage';
-import {buildProductPath, productCanonicalPath} from '~/lib/categories';
+import {productCanonicalPath} from '~/lib/categories';
 
 interface HeaderProps {
   header: HeaderQuery;
@@ -793,11 +793,8 @@ function MegaMenuItem({
                       key={product.id}
                       onClick={closeMegaMenu}
                       prefetch="intent"
-                      // These are always the active department's own products
-                      // (see featuredProducts above), so link into that
-                      // collection — same browsing context, and no redirect.
                       to={
-                        buildProductPath(handle, product.handle) +
+                        productCanonicalPath(product) +
                         (product.optionQuery ? `?${product.optionQuery}` : '')
                       }
                     >

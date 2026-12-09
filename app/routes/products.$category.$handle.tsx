@@ -15,9 +15,8 @@ import type {Route} from './+types/products.$category.$handle';
  */
 export async function loader({params, request}: Route.LoaderArgs) {
   const {search} = new URL(request.url);
-  const category = encodeURIComponent(params.category);
   const handle = encodeURIComponent(params.handle);
-  throw redirect(`/collections/${category}/products/${handle}${search}`, 301);
+  throw redirect(`/products/${handle}${search}`, 301);
 }
 
 export default function ProductCategoryRedirect() {

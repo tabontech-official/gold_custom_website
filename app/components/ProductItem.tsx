@@ -9,7 +9,7 @@ import type {
   ProductItemFragment,
   RecommendedProductFragment,
 } from 'storefrontapi.generated';
-import {buildProductPath, productCanonicalPath} from '~/lib/categories';
+import {productCanonicalPath} from '~/lib/categories';
 import {formatUsd, savingsFor} from '~/lib/discount';
 import {promotionPricing} from '~/lib/promotionPricing';
 import {AddToCartButton, AddedToBagLabel} from '~/components/AddToCartButton';
@@ -66,9 +66,7 @@ export function ProductItem({
     selectedMetals,
     selectedKarats,
   );
-  const baseProductUrl = collectionHandle
-    ? buildProductPath(collectionHandle, product.handle)
-    : productCanonicalPath(product);
+  const baseProductUrl = productCanonicalPath(product);
   const variantId = filterVariant?.id?.split('/').pop();
   const productUrl = variantId
     ? `${baseProductUrl}?variant=${encodeURIComponent(variantId)}`
