@@ -10213,6 +10213,10 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
   padding: 0 2rem 1.3rem 0;
 }
 
+.pdp-faq p a {
+  text-decoration: underline;
+}
+
 /* Mobile: smaller PDP FAQ text and less side inset so it uses more width. */
 @media (max-width: 48em) {
   .pdp-faq-section .section-inner {

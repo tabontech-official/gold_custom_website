@@ -1,0 +1,160 @@
+{
+  "chains": [
+    {
+      "question": "Is this chain real gold?",
+      "answer": "Yes. Every chain is made from real 10K or 14K gold (the karat is shown in the options) and carries a gold purity stamp. It is never gold-plated or gold-filled. The title says whether the chain is solid, semi-solid or hollow."
+    },
+    {
+      "question": "What is the difference between solid, semi-solid and hollow?",
+      "answer": "A solid chain is gold all the way through, so it is the heaviest and strongest. Semi-solid and hollow chains have a hollow core, so they are lighter and cost less for the same width. Check the title to see which one you are buying."
+    },
+    {
+      "question": "Which length should I choose?",
+      "answer": "16–20 inches sits around the base of the neck, 22–24 inches falls to the upper chest and is the most popular length for wearing a pendant, and 26–30 inches hangs lower for a layered look. You can also try lengths in person at our LA Jewelry District showroom."
+    },
+    {
+      "question": "Can I wear a pendant on this chain?",
+      "answer": "Yes. Cuban, Franco and rope chains are popular pendant chains. Check that the chain fits through the pendant's bail, and choose a wider chain for a heavier pendant."
+    },
+    {
+      "question": "How much does the chain weigh?",
+      "answer": "Listed weights are approximate and based on 10K gold. The final weight can vary by up to 15% either way because of production and finishing."
+    },
+    {
+      "question": "How fast will it ship?",
+      "answer": "In-stock pieces ship in 1–2 business days, and delivery usually takes 4–5 business days within the U.S. Standard shipping is free with no minimum, express shipping is $15, and every order ships insured with tracking. You can also pick up for free at our Los Angeles showroom."
+    }
+  ],
+  "pendants": [
+    {
+      "question": "Does the pendant come with a chain?",
+      "answer": "No. Pendants are sold on their own, so you can pair yours with the chain style and length you like from our <a href=\"/collections/chains\">chains collection</a>."
+    },
+    {
+      "question": "Is this pendant real gold?",
+      "answer": "Yes. Every pendant is made from real 10K or 14K gold (the karat is shown in the options) and carries a gold purity stamp. It is never gold-plated or gold-filled."
+    },
+    {
+      "question": "Which chain should I pair it with?",
+      "answer": "Pick a chain that fits through the pendant's bail. For larger, heavier pendants, a wider Cuban, Franco or rope chain looks balanced and holds the weight better."
+    },
+    {
+      "question": "Can you make a custom pendant?",
+      "answer": "Yes. We make custom gold pendants, including names, initials and photo pendants. See our <a href=\"/custom-jewelry\">custom jewelry page</a> or call (323) 688-8837."
+    },
+    {
+      "question": "How much does the pendant weigh?",
+      "answer": "Listed weights are approximate and based on 10K gold. The final weight can vary by up to 15% either way because of production and finishing."
+    }
+  ],
+  "rings": [
+    {
+      "question": "Is this ring real gold?",
+      "answer": "Yes. Every ring is made from real 10K or 14K gold (the karat is shown in the options) and carries a gold purity stamp. It is never gold-plated or gold-filled."
+    },
+    {
+      "question": "How do I find my ring size?",
+      "answer": "Use our guide, <a href=\"/blogs/how-to-find-your-ring-size-at-home\">How to Find Your Ring Size at Home</a>, or visit our LA Jewelry District showroom to be sized in person. If you're between sizes, choose the larger size."
+    },
+    {
+      "question": "Can my ring be resized later?",
+      "answer": "Size adjustments may be available. Call us at (323) 688-8837 or visit our LA showroom, and we'll tell you what's possible for your ring."
+    },
+    {
+      "question": "Can I return a ring if the size is wrong?",
+      "answer": "Online orders, including rings sized to order, can be exchanged or credited only for a confirmed manufacturing defect, within 14 days of delivery. Please check your size before ordering."
+    },
+    {
+      "question": "Can I see the ring before buying?",
+      "answer": "Yes. Visit our showroom at 550 S Hill St #660, Los Angeles, in the LA Jewelry District."
+    }
+  ],
+  "engagement_rings": [
+    {
+      "question": "Where can I see the diamond details?",
+      "answer": "The carat weight, stone shape and setting for each ring are listed on its product page. For questions about a specific stone, call us at (323) 688-8837 or visit our LA showroom."
+    },
+    {
+      "question": "Which gold options are available?",
+      "answer": "Our engagement rings and wedding bands come in 10K or 14K gold, in the colors shown in the options on the product page."
+    },
+    {
+      "question": "How do I get the right ring size?",
+      "answer": "Use our guide, <a href=\"/blogs/how-to-find-your-ring-size-at-home\">How to Find Your Ring Size at Home</a>, or visit our LA showroom to be sized in person. Size adjustments may be available."
+    },
+    {
+      "question": "Can I change the stone or design?",
+      "answer": "Yes. We make custom engagement rings and wedding bands. See our <a href=\"/custom-jewelry\">custom jewelry page</a> or call (323) 688-8837 to talk through your design."
+    },
+    {
+      "question": "Does it come with a warranty?",
+      "answer": "Yes. Every piece includes a manufacturing warranty. It covers manufacturing defects, not physical damage, loss or normal wear."
+    }
+  ],
+  "earrings": [
+    {
+      "question": "Are these earrings real gold?",
+      "answer": "Yes. All our earrings are made from real 10K or 14K gold (the karat is shown in the options) and carry a gold purity stamp. They are never gold-plated or gold-filled."
+    },
+    {
+      "question": "Are the stones real diamonds?",
+      "answer": "If the earrings have stones, the title and details say whether they are diamonds or cubic zirconia (CZ). Diamond earrings list the total carat weight (CT). For questions about a specific stone, call us at (323) 688-8837."
+    },
+    {
+      "question": "Does it come with a warranty?",
+      "answer": "Yes. Every piece includes a manufacturing warranty. It covers manufacturing defects, not physical damage, loss or normal wear."
+    },
+    {
+      "question": "Can I see the earrings before buying?",
+      "answer": "Yes. Visit our showroom at 550 S Hill St #660, Los Angeles, in the LA Jewelry District."
+    },
+    {
+      "question": "How fast will it ship?",
+      "answer": "In-stock pieces ship in 1–2 business days, and delivery usually takes 4–5 business days within the U.S. Standard shipping is free with no minimum, express shipping is $15, and every order ships insured with tracking. You can also pick up for free at our Los Angeles showroom."
+    }
+  ],
+  "bracelets": [
+    {
+      "question": "Is this bracelet real gold?",
+      "answer": "Yes. Every bracelet is made from real 10K or 14K gold (the karat is shown in the options) and carries a gold purity stamp. It is never gold-plated or gold-filled. The title says whether the bracelet is solid, semi-solid or hollow where that applies."
+    },
+    {
+      "question": "Which bracelet length should I choose?",
+      "answer": "Measure around your wrist with a soft tape and add about half an inch to an inch for a comfortable fit. Check the length listed in the product title or details. You can also try bracelets on at our LA Jewelry District showroom."
+    },
+    {
+      "question": "Are the stones real diamonds?",
+      "answer": "If the bracelet has stones, its title and details say whether they are diamonds or cubic zirconia (CZ). Diamond pieces list the total carat weight (CT). For questions about a specific stone, call us at (323) 688-8837."
+    },
+    {
+      "question": "How much does the bracelet weigh?",
+      "answer": "Listed weights are approximate and based on 10K gold. The final weight can vary by up to 15% either way because of production and finishing."
+    },
+    {
+      "question": "How fast will it ship?",
+      "answer": "In-stock pieces ship in 1–2 business days, and delivery usually takes 4–5 business days within the U.S. Standard shipping is free with no minimum, express shipping is $15, and every order ships insured with tracking. You can also pick up for free at our Los Angeles showroom."
+    }
+  ],
+  "default": [
+    {
+      "question": "Is this piece real gold?",
+      "answer": "Yes. Gold Custom jewelry is made from real 10K or 14K gold (the karat is shown in the options) and carries a gold purity stamp. It is never gold-plated or gold-filled."
+    },
+    {
+      "question": "How much does the piece weigh?",
+      "answer": "Listed weights are approximate and based on 10K gold. The final weight can vary by up to 15% either way because of production and finishing."
+    },
+    {
+      "question": "Does it come with a warranty?",
+      "answer": "Yes. Every piece includes a manufacturing warranty. It covers manufacturing defects, not physical damage, loss or normal wear."
+    },
+    {
+      "question": "Can I see the piece before buying?",
+      "answer": "Yes. Visit our showroom at 550 S Hill St #660, Los Angeles, in the LA Jewelry District."
+    },
+    {
+      "question": "How fast will it ship?",
+      "answer": "In-stock pieces ship in 1–2 business days, and delivery usually takes 4–5 business days within the U.S. Standard shipping is free with no minimum, express shipping is $15, and every order ships insured with tracking. You can also pick up for free at our Los Angeles showroom."
+    }
+  ]
+}

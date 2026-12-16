@@ -87,6 +87,7 @@ import {
   type InstallmentsPricing,
 } from '~/lib/shopPayInstallments';
 import {buildFaqJsonLd, parseFaqMetafield, type Faq} from '~/lib/faqs';
+import {presetFaqs} from '~/lib/productFaqs';
 import {TRUST_CLAIMS} from '~/lib/trustClaims';
 import {policySeoDescription, type SitePolicies} from '~/lib/sitePolicies';
 import {buildVideoJsonLd} from '~/lib/videoSchema';
@@ -790,7 +791,9 @@ export default function Product() {
   });
 
   const authoredFaqs = parseFaqMetafield(product.faqs?.value);
-  const faqs = authoredFaqs ?? fallbackFaqs(selectedVariant);
+  // Presets are never emitted as FAQPage JSON-LD: the same text sits on
+  // thousands of products. Only authored FAQs get structured data.
+  const faqs = authoredFaqs ?? presetFaqs(product);
 
   // Resolve the category to a shoppable collection so the crumb is clickable.
   // Shopify taxonomy names look like "Necklaces in Jewelry", so we match on
@@ -1170,38 +1173,6 @@ function TrustStrip() {
   );
 }
 
-/**
- * Rendered when the product has no authored `custom.ai_faq` metafield, so the
- * section never looks empty. Deliberately NOT emitted as FAQPage JSON-LD —
- * these answers are boilerplate derived from fields already in the Product
- * schema, and marking up generated filler as Q&A is what earns a manual
- * action. Only authored FAQs get structured data (see buildFaqJsonLd).
- */
-function fallbackFaqs(selectedVariant: any): Faq[] {
-  return [
-    {
-      question: 'What size or length options are available?',
-      answer:
-        'Every available size, length, and metal option for this piece is shown above as a selectable tag. Options not listed are not currently offered.',
-    },
-    {
-      question: 'Is it available right now?',
-      answer: selectedVariant?.availableForSale
-        ? 'Yes, this item is currently available for purchase.'
-        : 'Availability can change quickly. Please check the selected variant or contact us for the latest status.',
-    },
-    {
-      question: 'What if I need help after ordering?',
-      answer:
-        'We help with shipping, exchange and return questions through our customer care team and the FAQ page.',
-    },
-    {
-      question: 'Can I get a call for more details?',
-      answer: `Yes. Call us at ${PHONE.display} and our team can walk you through the details of this piece.`,
-    },
-  ];
-}
-
 function ProductFaqSection({faqs}: {faqs: Faq[]}) {
   if (!faqs.length) return null;
   return (
@@ -1214,7 +1185,11 @@ function ProductFaqSection({faqs}: {faqs: Faq[]}) {
           {faqs.map((faq) => (
             <details className="pdp-faq" key={faq.question}>
               <summary>{faq.question}</summary>
-              <p>{faq.answer}</p>
+              {faq.answerHtml ? (
+                <p dangerouslySetInnerHTML={{__html: faq.answerHtml}} />
+              ) : (
+                <p>{faq.answer}</p>
+              )}
             </details>
           ))}
         </div>
