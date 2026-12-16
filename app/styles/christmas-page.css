@@ -21,7 +21,8 @@
     var(--bf-gold) 80%,
     transparent
   );
-  background: var(--bf-black);
+  /* No background here: <body> carries the black (christmas.css), so the snow
+     shows between this page's cards. */
   color: var(--bf-text);
   /* Contains the breadcrumb's top margin. Without it the margin collapsed
      through this wrapper and showed as a white band under the header. */
@@ -253,14 +254,10 @@
   margin-top: 1.75rem;
 }
 
-.bf-hero::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 1px;
-  background: var(--bf-gold-line);
+/* A border, not ::after: the hero's pseudo-elements hold the snow. */
+.bf-hero {
+  border-bottom: 1px solid;
+  border-image: var(--bf-gold-line) 1;
 }
 
 @media (min-width: 48em) {
@@ -418,7 +415,7 @@
   scroll-margin-top: var(--header-height, 64px);
 }
 .bf-section:nth-of-type(odd) {
-  background: var(--bf-panel);
+  background: rgba(255, 255, 255, 0.033); /* = --bf-panel over black, see-through */
 }
 .bf-section + .bf-section::before {
   content: '';
