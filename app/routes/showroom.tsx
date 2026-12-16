@@ -132,6 +132,7 @@ export default function Showroom() {
             <iframe
               title="3D walkthrough of the Gold Custom showroom"
               src={TOUR_URL}
+              loading="lazy"
               allowFullScreen
               referrerPolicy="strict-origin-when-cross-origin"
             />

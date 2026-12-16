@@ -160,7 +160,8 @@ export default function Repairs() {
             <p className="showroom-lede">
               Ring resizing, gold chain repair, stone setting, polishing and
               restoration, done on our own bench in the Downtown LA Jewelry
-              District. Every estimate is free.
+              District. Every estimate is free. And if a clasp or link ever
+              breaks, we offer gold chain repair in-house.
             </p>
             <p className="showroom-lede">
               <strong>Showroom:</strong> 550 S Hill St #660, Los Angeles, CA

@@ -7,7 +7,13 @@ import {productIndexPath} from '~/lib/categories';
  * so Shopify's sitemap API has never heard of them. They ride along at the
  * end of the first pages sitemap. Each is a self-canonical, indexable 200.
  */
-const APP_PAGES = ['/showroom', '/repairs', '/custom-jewelry', '/contact'];
+const APP_PAGES = [
+  '/showroom',
+  '/repairs',
+  '/custom-jewelry',
+  '/contact',
+  '/christmas', // CHRISTMAS 2026 — TEMPORARY, remove after the event
+];
 
 export async function loader({
   request,

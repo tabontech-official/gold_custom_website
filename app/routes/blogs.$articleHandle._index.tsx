@@ -1,4 +1,4 @@
-import {redirect, useLoaderData} from 'react-router';
+import {Link, redirect, useLoaderData} from 'react-router';
 import type {Route} from './+types/blogs.$articleHandle._index';
 import {Image} from '@shopify/hydrogen';
 import {cdnLoader} from '~/lib/cdnImage';
@@ -304,6 +304,28 @@ export default function Article() {
           className="article-body"
           dangerouslySetInnerHTML={{__html: localizeLinks(contentHtml)}}
         />
+
+        <aside className="article-author-box" aria-label="About the author">
+          <p className="article-author-box-kicker">Written by</p>
+          <p className="article-author-box-name">
+            <Link to="/pages/gold-custom-team" prefetch="intent">
+              Gold Custom Team
+            </Link>
+          </p>
+          <p className="article-author-box-bio">
+            Written by the Gold Custom team in the Los Angeles Jewelry District.
+            We make real 10K and 14K gold jewelry in our Downtown LA factory and
+            help customers choose chains, rings and pendants every day in our
+            showroom at 550 S Hill St #660.
+          </p>
+          <Link
+            className="article-author-box-more"
+            to="/pages/about"
+            prefetch="intent"
+          >
+            More about us
+          </Link>
+        </aside>
       </article>
 
       {/* Reader to shopper: the guide's own collection, as a text link and

@@ -68,6 +68,30 @@ const at = (width: number, height: number) =>
 const tags = pageSeo({title: 'Earrings'});
 const prop = (name: string) =>
   tags.find((tag) => (tag as any).property === name) as any;
+const titleOf = (seoTags: ReturnType<typeof pageSeo>) =>
+  (seoTags.find((tag) => (tag as any).title) as any).title;
+
+// Sitewide template and duplicate-brand prevention, including Shopify SEO
+// fields and the homepage's explicitly preserved title.
+assert.equal(titleOf(tags), 'Earrings | Gold Custom');
+assert.equal(
+  titleOf(pageSeo({title: '10K & 14K Gold Charms | Gold Custom'})),
+  '10K & 14K Gold Charms | Gold Custom',
+);
+assert.equal(
+  titleOf(pageSeo({title: 'Gold Custom Chains for Men'})),
+  'Gold Custom Chains for Men',
+);
+assert.equal(
+  titleOf(
+    pageSeo({
+      title:
+        'Real 10K & 14K Gold Chains, Rings & Custom Jewelry | Gold Custom LA',
+      titleTemplate: '%s',
+    }),
+  ),
+  'Real 10K & 14K Gold Chains, Rings & Custom Jewelry | Gold Custom LA',
+);
 
 // The card must still declare an image, and an absolute one — a relative
 // og:image is the most reliable way to get a blank preview.

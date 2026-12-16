@@ -126,7 +126,7 @@ export function ProductItem({
       ref={cardRef}
       className={`product-item${className ? ` ${className}` : ''}${
         video ? ' has-card-video' : ''
-      }`}
+      }${savings ? ' is-on-sale' : ''}`} // is-on-sale: CHRISTMAS 2026 card styling hook
       // The whole card (photo, title, price) starts the hover video. Touch
       // has no hover, so there a press held past LONG_PRESS_MS starts it.
       //

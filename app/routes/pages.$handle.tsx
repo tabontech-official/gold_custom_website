@@ -6,11 +6,6 @@ import {
 import {PolicyDocument} from '~/components/PolicyDocument';
 import type {Route} from './+types/pages.$handle';
 import {Breadcrumb} from '~/components/Breadcrumb';
-import {
-  TrustPromise,
-  parseTrustBadges,
-  TRUST_BADGES_QUERY,
-} from '~/components/TrustPromise';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {FaqAccordion} from '~/components/FaqAccordion';
 import {FAQS_QUERY, buildFaqJsonLd, parseFaqs} from '~/lib/faqs';
@@ -29,16 +24,21 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
   const origin = siteOrigin(rootDataFrom(matches));
   const url = absoluteUrl(origin, `/pages/${data?.page.handle ?? ''}`);
   const faqs = data?.faqs ?? [];
+  const handle = data?.page.handle ?? '';
 
   return pageSeo({
     title: data?.page.seo?.title || data?.page.title || '',
     description: metaDescription(data?.page.seo?.description),
     url,
     jsonLd: [
-      breadcrumbJsonLd(origin, [
-        {name: 'Home', path: '/'},
-        {name: data?.page.title ?? '', path: `/pages/${data?.page.handle ?? ''}`},
-      ]),
+      breadcrumbJsonLd(
+        origin,
+        pageTrail(handle, data?.page.title ?? '').map((crumb) => ({
+          name: crumb.label,
+          path: crumb.to,
+        })),
+      ),
+      ...(handle === ABOUT_PAGE_HANDLE ? [ABOUT_PAGE_JSON_LD] : []),
       // Only when the page actually renders the accordion below. FAQPage markup
       // describing Q&A a visitor cannot see is precisely what earns a manual
       // action — see the warning on buildFaqJsonLd.
@@ -70,36 +70,16 @@ async function loadCriticalData({
     throw new Error('Missing page handle');
   }
 
-  // Our Core Values lives on About Us and nowhere else, so its metaobject is
-  // only fetched for that one handle — every other page would pay a round trip
-  // for a section it never renders. Same 5-minute cache the homepage used when
-  // the section lived there: authored content that changes a few times a year.
-  const wantsTrustBadges = params.handle === TRUST_BADGES_PAGE_HANDLE;
-  // Same one-handle gate as the trust badges above: only the FAQ page pays for
-  // the metaobject round trip. The homepage reads the very same `pages_faqs`
+  // Only the FAQ page pays for the metaobject round trip. The homepage reads the very same `pages_faqs`
   // source, so the two can never drift apart.
   const wantsFaqs = params.handle === FAQ_PAGE_HANDLE;
 
-  const [{page}, trustBadgesResponse, faqsResponse] = await Promise.all([
+  const [{page}, faqsResponse] = await Promise.all([
     context.storefront.query(PAGE_QUERY, {
       variables: {
         handle: params.handle,
       },
     }),
-    wantsTrustBadges
-      ? context.storefront
-          .query(TRUST_BADGES_QUERY, {
-            cache: context.storefront.CacheCustom({
-              mode: 'public',
-              maxAge: 300,
-              staleWhileRevalidate: 3600,
-            }),
-          })
-          .catch((error: Error) => {
-            console.error(error);
-            return null;
-          })
-      : null,
     wantsFaqs
       ? context.storefront
           .query(FAQS_QUERY, {cache: CacheContent()})
@@ -118,9 +98,6 @@ async function loadCriticalData({
 
   return {
     page,
-    // null, not [], when the section isn't wanted — the component is skipped
-    // entirely rather than rendering an empty Core Values block.
-    trustBadges: wantsTrustBadges ? parseTrustBadges(trustBadgesResponse) : null,
     faqs: wantsFaqs ? parseFaqs(faqsResponse, FAQ_SECTION_HANDLE) : [],
   };
 }
@@ -135,7 +112,26 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 }
 
 export default function Page() {
-  const {page, trustBadges, faqs} = useLoaderData<typeof loader>();
+  const {page, faqs} = useLoaderData<typeof loader>();
+
+  // About + team: same document layout as the policies (hero, kicker, reading
+  // column), with an About Us trail. Text still comes from the backend page.
+  if (page.handle === ABOUT_PAGE_HANDLE || page.handle === TEAM_PAGE_HANDLE) {
+    return (
+      <PolicyDocument
+        title={page.title}
+        kicker={
+          page.handle === ABOUT_PAGE_HANDLE
+            ? 'Gold Custom · About Us'
+            : 'Gold Custom · Our Team'
+        }
+        crumbs={pageTrail(page.handle, page.title)}
+        className="about-document"
+      >
+        <div dangerouslySetInnerHTML={{__html: localizeLinks(page.body)}} />
+      </PolicyDocument>
+    );
+  }
 
   // The customer-privacy page gets the same treatment as /policies/* — hero,
   // kicker, 52rem reading column — plus the opt-out controls its body refers
@@ -151,7 +147,7 @@ export default function Page() {
 
   return (
     <div className="page">
-      <Breadcrumb items={[{label: 'Home', to: '/'}, {label: page.title}]} />
+      <Breadcrumb items={pageTrail(page.handle, page.title)} />
       <header>
         <h1>{page.title}</h1>
       </header>
@@ -160,7 +156,6 @@ export default function Page() {
           these questions, and Google requires FAQ markup to match content the
           visitor can actually see. */}
       {faqs.length > 0 && <FaqAccordion faqs={faqs} showHeading={false} />}
-      {trustBadges && <TrustPromise badges={trustBadges} />}
     </div>
   );
 }
@@ -285,8 +280,63 @@ function DataSharingOptOut() {
   );
 }
 
-/** The one page Our Core Values renders on. */
-const TRUST_BADGES_PAGE_HANDLE = 'about-us';
+const ABOUT_PAGE_HANDLE = 'about';
+/** The blog author page; sits under About Us in the trail. */
+const TEAM_PAGE_HANDLE = 'gold-custom-team';
+
+/** Visible breadcrumb and its JSON-LD twin, so the two can never disagree. */
+function pageTrail(handle: string, title: string) {
+  const home = {label: 'Home', to: '/'};
+  const about = {label: 'About Us', to: `/pages/${ABOUT_PAGE_HANDLE}`};
+  if (handle === ABOUT_PAGE_HANDLE) return [home, about];
+  const self = {label: title, to: `/pages/${handle}`};
+  return handle === TEAM_PAGE_HANDLE ? [home, about, self] : [home, self];
+}
+
+const ABOUT_PAGE_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  url: 'https://www.goldcustom.com/pages/about',
+  name: 'About Gold Custom',
+  mainEntity: {
+    '@type': 'JewelryStore',
+    '@id': 'https://www.goldcustom.com/#store',
+    name: 'Gold Custom',
+    url: 'https://www.goldcustom.com/',
+    telephone: '+1-323-688-8837',
+    email: 'mr10k@goldcustom.com',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: '550 S Hill St #660',
+      addressLocality: 'Los Angeles',
+      addressRegion: 'CA',
+      postalCode: '90013',
+      addressCountry: 'US',
+    },
+    openingHoursSpecification: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: [
+          'Monday',
+          'Tuesday',
+          'Wednesday',
+          'Thursday',
+          'Friday',
+          'Saturday',
+        ],
+        opens: '12:00',
+        closes: '17:00',
+      },
+    ],
+    memberOf: {'@type': 'Organization', name: 'Jewelers of America'},
+    sameAs: [
+      'https://www.instagram.com/goldcustom_la/',
+      'https://www.tiktok.com/@goldcustomla',
+      'https://www.youtube.com/@goldcustomla',
+      'https://www.facebook.com/people/Gold-Custom-Los-Angeles/100090201579473/',
+    ],
+  },
+};
 // The Shopify page's own handle. The page is titled "FAQ's" but its handle
 // is 'faqs' — confirmed against the live Storefront API.
 const FAQ_PAGE_HANDLE = 'faqs';

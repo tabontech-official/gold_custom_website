@@ -2765,6 +2765,457 @@ export type ArticleItemFragment = Pick<
   >;
 };
 
+export type ChristmasCollectionFragment = Pick<
+  StorefrontAPI.Collection,
+  'handle'
+> & {
+  image?: StorefrontAPI.Maybe<
+    Pick<StorefrontAPI.Image, 'id' | 'url' | 'altText' | 'width' | 'height'>
+  >;
+};
+
+export type ChristmasLandingQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type ChristmasLandingQuery = {
+  engagement_rings?: StorefrontAPI.Maybe<
+    Pick<StorefrontAPI.Collection, 'handle'> & {
+      image?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Image, 'id' | 'url' | 'altText' | 'width' | 'height'>
+      >;
+    }
+  >;
+  top_engagement_rings: {
+    nodes: Array<
+      Pick<
+        StorefrontAPI.Product,
+        'id' | 'handle' | 'title' | 'publishedAt' | 'productType' | 'tags'
+      > & {
+        groupName?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+        category?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.TaxonomyCategory, 'name'>
+        >;
+        featuredImage?: StorefrontAPI.Maybe<
+          Pick<
+            StorefrontAPI.Image,
+            'id' | 'altText' | 'url' | 'width' | 'height'
+          >
+        >;
+        cardVideo: {
+          nodes: Array<
+            | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host' | 'alt'>
+            | Pick<StorefrontAPI.MediaImage, 'alt'>
+            | Pick<StorefrontAPI.Model3d, 'alt'>
+            | (Pick<StorefrontAPI.Video, 'alt'> & {
+                sources: Array<
+                  Pick<StorefrontAPI.VideoSource, 'url' | 'mimeType' | 'height'>
+                >;
+              })
+          >;
+        };
+        collections: {
+          nodes: Array<Pick<StorefrontAPI.Collection, 'id' | 'handle'>>;
+        };
+        selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
+          Pick<
+            StorefrontAPI.ProductVariant,
+            'id' | 'availableForSale' | 'sku'
+          > & {
+            price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
+            compareAtPrice?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
+            >;
+          }
+        >;
+        priceRange: {
+          minVariantPrice: Pick<
+            StorefrontAPI.MoneyV2,
+            'amount' | 'currencyCode'
+          >;
+          maxVariantPrice: Pick<
+            StorefrontAPI.MoneyV2,
+            'amount' | 'currencyCode'
+          >;
+        };
+      }
+    >;
+  };
+  rings?: StorefrontAPI.Maybe<
+    Pick<StorefrontAPI.Collection, 'handle'> & {
+      image?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Image, 'id' | 'url' | 'altText' | 'width' | 'height'>
+      >;
+    }
+  >;
+  top_rings: {
+    nodes: Array<
+      Pick<
+        StorefrontAPI.Product,
+        'id' | 'handle' | 'title' | 'publishedAt' | 'productType' | 'tags'
+      > & {
+        groupName?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+        category?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.TaxonomyCategory, 'name'>
+        >;
+        featuredImage?: StorefrontAPI.Maybe<
+          Pick<
+            StorefrontAPI.Image,
+            'id' | 'altText' | 'url' | 'width' | 'height'
+          >
+        >;
+        cardVideo: {
+          nodes: Array<
+            | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host' | 'alt'>
+            | Pick<StorefrontAPI.MediaImage, 'alt'>
+            | Pick<StorefrontAPI.Model3d, 'alt'>
+            | (Pick<StorefrontAPI.Video, 'alt'> & {
+                sources: Array<
+                  Pick<StorefrontAPI.VideoSource, 'url' | 'mimeType' | 'height'>
+                >;
+              })
+          >;
+        };
+        collections: {
+          nodes: Array<Pick<StorefrontAPI.Collection, 'id' | 'handle'>>;
+        };
+        selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
+          Pick<
+            StorefrontAPI.ProductVariant,
+            'id' | 'availableForSale' | 'sku'
+          > & {
+            price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
+            compareAtPrice?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
+            >;
+          }
+        >;
+        priceRange: {
+          minVariantPrice: Pick<
+            StorefrontAPI.MoneyV2,
+            'amount' | 'currencyCode'
+          >;
+          maxVariantPrice: Pick<
+            StorefrontAPI.MoneyV2,
+            'amount' | 'currencyCode'
+          >;
+        };
+      }
+    >;
+  };
+  chains?: StorefrontAPI.Maybe<
+    Pick<StorefrontAPI.Collection, 'handle'> & {
+      image?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Image, 'id' | 'url' | 'altText' | 'width' | 'height'>
+      >;
+    }
+  >;
+  top_chains: {
+    nodes: Array<
+      Pick<
+        StorefrontAPI.Product,
+        'id' | 'handle' | 'title' | 'publishedAt' | 'productType' | 'tags'
+      > & {
+        groupName?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+        category?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.TaxonomyCategory, 'name'>
+        >;
+        featuredImage?: StorefrontAPI.Maybe<
+          Pick<
+            StorefrontAPI.Image,
+            'id' | 'altText' | 'url' | 'width' | 'height'
+          >
+        >;
+        cardVideo: {
+          nodes: Array<
+            | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host' | 'alt'>
+            | Pick<StorefrontAPI.MediaImage, 'alt'>
+            | Pick<StorefrontAPI.Model3d, 'alt'>
+            | (Pick<StorefrontAPI.Video, 'alt'> & {
+                sources: Array<
+                  Pick<StorefrontAPI.VideoSource, 'url' | 'mimeType' | 'height'>
+                >;
+              })
+          >;
+        };
+        collections: {
+          nodes: Array<Pick<StorefrontAPI.Collection, 'id' | 'handle'>>;
+        };
+        selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
+          Pick<
+            StorefrontAPI.ProductVariant,
+            'id' | 'availableForSale' | 'sku'
+          > & {
+            price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
+            compareAtPrice?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
+            >;
+          }
+        >;
+        priceRange: {
+          minVariantPrice: Pick<
+            StorefrontAPI.MoneyV2,
+            'amount' | 'currencyCode'
+          >;
+          maxVariantPrice: Pick<
+            StorefrontAPI.MoneyV2,
+            'amount' | 'currencyCode'
+          >;
+        };
+      }
+    >;
+  };
+  pendants?: StorefrontAPI.Maybe<
+    Pick<StorefrontAPI.Collection, 'handle'> & {
+      image?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Image, 'id' | 'url' | 'altText' | 'width' | 'height'>
+      >;
+    }
+  >;
+  top_pendants: {
+    nodes: Array<
+      Pick<
+        StorefrontAPI.Product,
+        'id' | 'handle' | 'title' | 'publishedAt' | 'productType' | 'tags'
+      > & {
+        groupName?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+        category?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.TaxonomyCategory, 'name'>
+        >;
+        featuredImage?: StorefrontAPI.Maybe<
+          Pick<
+            StorefrontAPI.Image,
+            'id' | 'altText' | 'url' | 'width' | 'height'
+          >
+        >;
+        cardVideo: {
+          nodes: Array<
+            | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host' | 'alt'>
+            | Pick<StorefrontAPI.MediaImage, 'alt'>
+            | Pick<StorefrontAPI.Model3d, 'alt'>
+            | (Pick<StorefrontAPI.Video, 'alt'> & {
+                sources: Array<
+                  Pick<StorefrontAPI.VideoSource, 'url' | 'mimeType' | 'height'>
+                >;
+              })
+          >;
+        };
+        collections: {
+          nodes: Array<Pick<StorefrontAPI.Collection, 'id' | 'handle'>>;
+        };
+        selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
+          Pick<
+            StorefrontAPI.ProductVariant,
+            'id' | 'availableForSale' | 'sku'
+          > & {
+            price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
+            compareAtPrice?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
+            >;
+          }
+        >;
+        priceRange: {
+          minVariantPrice: Pick<
+            StorefrontAPI.MoneyV2,
+            'amount' | 'currencyCode'
+          >;
+          maxVariantPrice: Pick<
+            StorefrontAPI.MoneyV2,
+            'amount' | 'currencyCode'
+          >;
+        };
+      }
+    >;
+  };
+  earrings?: StorefrontAPI.Maybe<
+    Pick<StorefrontAPI.Collection, 'handle'> & {
+      image?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Image, 'id' | 'url' | 'altText' | 'width' | 'height'>
+      >;
+    }
+  >;
+  top_earrings: {
+    nodes: Array<
+      Pick<
+        StorefrontAPI.Product,
+        'id' | 'handle' | 'title' | 'publishedAt' | 'productType' | 'tags'
+      > & {
+        groupName?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+        category?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.TaxonomyCategory, 'name'>
+        >;
+        featuredImage?: StorefrontAPI.Maybe<
+          Pick<
+            StorefrontAPI.Image,
+            'id' | 'altText' | 'url' | 'width' | 'height'
+          >
+        >;
+        cardVideo: {
+          nodes: Array<
+            | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host' | 'alt'>
+            | Pick<StorefrontAPI.MediaImage, 'alt'>
+            | Pick<StorefrontAPI.Model3d, 'alt'>
+            | (Pick<StorefrontAPI.Video, 'alt'> & {
+                sources: Array<
+                  Pick<StorefrontAPI.VideoSource, 'url' | 'mimeType' | 'height'>
+                >;
+              })
+          >;
+        };
+        collections: {
+          nodes: Array<Pick<StorefrontAPI.Collection, 'id' | 'handle'>>;
+        };
+        selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
+          Pick<
+            StorefrontAPI.ProductVariant,
+            'id' | 'availableForSale' | 'sku'
+          > & {
+            price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
+            compareAtPrice?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
+            >;
+          }
+        >;
+        priceRange: {
+          minVariantPrice: Pick<
+            StorefrontAPI.MoneyV2,
+            'amount' | 'currencyCode'
+          >;
+          maxVariantPrice: Pick<
+            StorefrontAPI.MoneyV2,
+            'amount' | 'currencyCode'
+          >;
+        };
+      }
+    >;
+  };
+  bracelets?: StorefrontAPI.Maybe<
+    Pick<StorefrontAPI.Collection, 'handle'> & {
+      image?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Image, 'id' | 'url' | 'altText' | 'width' | 'height'>
+      >;
+    }
+  >;
+  top_bracelets: {
+    nodes: Array<
+      Pick<
+        StorefrontAPI.Product,
+        'id' | 'handle' | 'title' | 'publishedAt' | 'productType' | 'tags'
+      > & {
+        groupName?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+        category?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.TaxonomyCategory, 'name'>
+        >;
+        featuredImage?: StorefrontAPI.Maybe<
+          Pick<
+            StorefrontAPI.Image,
+            'id' | 'altText' | 'url' | 'width' | 'height'
+          >
+        >;
+        cardVideo: {
+          nodes: Array<
+            | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host' | 'alt'>
+            | Pick<StorefrontAPI.MediaImage, 'alt'>
+            | Pick<StorefrontAPI.Model3d, 'alt'>
+            | (Pick<StorefrontAPI.Video, 'alt'> & {
+                sources: Array<
+                  Pick<StorefrontAPI.VideoSource, 'url' | 'mimeType' | 'height'>
+                >;
+              })
+          >;
+        };
+        collections: {
+          nodes: Array<Pick<StorefrontAPI.Collection, 'id' | 'handle'>>;
+        };
+        selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
+          Pick<
+            StorefrontAPI.ProductVariant,
+            'id' | 'availableForSale' | 'sku'
+          > & {
+            price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
+            compareAtPrice?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
+            >;
+          }
+        >;
+        priceRange: {
+          minVariantPrice: Pick<
+            StorefrontAPI.MoneyV2,
+            'amount' | 'currencyCode'
+          >;
+          maxVariantPrice: Pick<
+            StorefrontAPI.MoneyV2,
+            'amount' | 'currencyCode'
+          >;
+        };
+      }
+    >;
+  };
+  diamond?: StorefrontAPI.Maybe<
+    Pick<StorefrontAPI.Collection, 'handle'> & {
+      image?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Image, 'id' | 'url' | 'altText' | 'width' | 'height'>
+      >;
+    }
+  >;
+  top_diamond: {
+    nodes: Array<
+      Pick<
+        StorefrontAPI.Product,
+        'id' | 'handle' | 'title' | 'publishedAt' | 'productType' | 'tags'
+      > & {
+        groupName?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+        category?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.TaxonomyCategory, 'name'>
+        >;
+        featuredImage?: StorefrontAPI.Maybe<
+          Pick<
+            StorefrontAPI.Image,
+            'id' | 'altText' | 'url' | 'width' | 'height'
+          >
+        >;
+        cardVideo: {
+          nodes: Array<
+            | Pick<StorefrontAPI.ExternalVideo, 'embedUrl' | 'host' | 'alt'>
+            | Pick<StorefrontAPI.MediaImage, 'alt'>
+            | Pick<StorefrontAPI.Model3d, 'alt'>
+            | (Pick<StorefrontAPI.Video, 'alt'> & {
+                sources: Array<
+                  Pick<StorefrontAPI.VideoSource, 'url' | 'mimeType' | 'height'>
+                >;
+              })
+          >;
+        };
+        collections: {
+          nodes: Array<Pick<StorefrontAPI.Collection, 'id' | 'handle'>>;
+        };
+        selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
+          Pick<
+            StorefrontAPI.ProductVariant,
+            'id' | 'availableForSale' | 'sku'
+          > & {
+            price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
+            compareAtPrice?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
+            >;
+          }
+        >;
+        priceRange: {
+          minVariantPrice: Pick<
+            StorefrontAPI.MoneyV2,
+            'amount' | 'currencyCode'
+          >;
+          maxVariantPrice: Pick<
+            StorefrontAPI.MoneyV2,
+            'amount' | 'currencyCode'
+          >;
+        };
+      }
+    >;
+  };
+};
+
 export type CollectionContentFragment = {
   collectionFaqs?: StorefrontAPI.Maybe<
     Pick<StorefrontAPI.Metafield, 'value'> & {
@@ -4627,6 +5078,10 @@ interface GeneratedQueryTypes {
   '#graphql\n  query BlogArticles(\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(country: $country, language: $language) {\n    blogs(first: 1) {\n      nodes {\n        title\n        handle\n        seo {\n          title\n          description\n        }\n        # ponytail: all posts at once; past 250 this needs paging again.\n        articles(first: 250) {\n          nodes {\n            ...ArticleItem\n          }\n        }\n      }\n    }\n  }\n  fragment ArticleItem on Article {\n    author: authorV2 {\n      name\n    }\n    contentHtml\n    excerpt\n    handle\n    id\n    image {\n      id\n      altText\n      url\n      width\n      height\n    }\n    publishedAt\n    title\n  }\n': {
     return: BlogArticlesQuery;
     variables: BlogArticlesQueryVariables;
+  };
+  '#graphql\n  fragment ChristmasCollection on Collection {\n    handle\n    image {\n      id\n      url\n      altText\n      width\n      height\n    }\n  }\n  query ChristmasLanding($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    engagement_rings: collection(handle: "engagement-rings") {\n      ...ChristmasCollection\n    }\n    top_engagement_rings: products(first: 40, query: "tag:\'Top showing rings\'") {\n      nodes {\n        ...ProductItem\n      }\n    }\n    rings: collection(handle: "rings") {\n      ...ChristmasCollection\n    }\n    top_rings: products(first: 40, query: "tag:\'top showing gold rings\'") {\n      nodes {\n        ...ProductItem\n      }\n    }\n    chains: collection(handle: "chains") {\n      ...ChristmasCollection\n    }\n    top_chains: products(first: 40, query: "tag:\'chain top showing\'") {\n      nodes {\n        ...ProductItem\n      }\n    }\n    pendants: collection(handle: "pendants") {\n      ...ChristmasCollection\n    }\n    top_pendants: products(first: 40, query: "tag:\'top showing pendant\'") {\n      nodes {\n        ...ProductItem\n      }\n    }\n    earrings: collection(handle: "earrings") {\n      ...ChristmasCollection\n    }\n    top_earrings: products(first: 40, query: "tag:\'top showing earring\'") {\n      nodes {\n        ...ProductItem\n      }\n    }\n    bracelets: collection(handle: "bracelets") {\n      ...ChristmasCollection\n    }\n    top_bracelets: products(first: 40, query: "tag:\'top showing bracelet\'") {\n      nodes {\n        ...ProductItem\n      }\n    }\n    diamond: collection(handle: "diamond") {\n      ...ChristmasCollection\n    }\n    top_diamond: products(first: 40, query: "tag:\'top showing diamond\'") {\n      nodes {\n        ...ProductItem\n      }\n    }\n  }\n  #graphql\n  fragment MoneyProductItem on MoneyV2 {\n    amount\n    currencyCode\n  }\n  fragment ProductItem on Product {\n    id\n    handle\n    title\n    # New Arrival badge — see cardBadges() in ProductItem.tsx.\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # Only used to resolve each product card\'s collection-nested link path\n    # (productCanonicalPath). Without them that falls back to the flat\n    # /products/<handle>, which serves the product too.\n    productType\n    category {\n      name\n    }\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    # Hover video — see CardVideo in ProductItem.tsx. Aliased so it can\'t\n    # clash with the media(first: 25) some card queries select alongside this\n    # fragment. Store videos sit third in the gallery, so five covers them.\n    # ExternalVideo is the YouTube embed most products use.\n    cardVideo: media(first: 5) {\n      nodes {\n        # Metal tag (t4optionN_M), matched to the card photo.\n        alt\n        ... on Video {\n          sources {\n            url\n            mimeType\n            height\n          }\n        }\n        ... on ExternalVideo {\n          embedUrl\n          host\n        }\n      }\n    }\n    # Card badges. Tags drive Karat/Diamond and best-sellers\n    # membership drives Best Seller. See cardBadges() in\n    # ProductItem.tsx for why only those, and only from here.\n    tags\n    collections(first: 15) {\n      nodes {\n        id\n        handle\n      }\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n      # The one real identifier in the ItemList\'s Product nodes — what an\n      # agent or a feed matches this piece by when the title is ambiguous.\n      # See collectionItemListJsonLd.\n      sku\n      # Card badges: a Sale badge must come from a real\n      # compare-at price, never from a tag someone typed.\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n    }\n    priceRange {\n      minVariantPrice {\n        ...MoneyProductItem\n      }\n      maxVariantPrice {\n        ...MoneyProductItem\n      }\n    }\n  }\n\n': {
+    return: ChristmasLandingQuery;
+    variables: ChristmasLandingQueryVariables;
   };
   '#graphql\n  fragment MenuHandles on Menu {\n    items {\n      url\n    }\n  }\n  query CategoryMenus($country: CountryCode, $language: LanguageCode)\n    @inContext(country: $country, language: $language) {\n    chainsGroup1: menu(handle: "chains-copy-copy-1") { ...MenuHandles }\n    chainsGroup2: menu(handle: "chains-copy-copy") { ...MenuHandles }\n    chainsGroup3: menu(handle: "chains-copy") { ...MenuHandles }\n    braceletsMenu: menu(handle: "bracelets-1") { ...MenuHandles }\n    earringsMenu: menu(handle: "earrings") { ...MenuHandles }\n    pendantsMenu: menu(handle: "pendants") { ...MenuHandles }\n    chainWithPendantMenu: menu(handle: "chain-with-pendant") { ...MenuHandles }\n    diamondMenu: menu(handle: "diamond") { ...MenuHandles }\n    engagementRingsMenu: menu(handle: "engagement-rings") { ...MenuHandles }\n    ringsMenu: menu(handle: "rings") { ...MenuHandles }\n  }\n': {
     return: CategoryMenusQuery;

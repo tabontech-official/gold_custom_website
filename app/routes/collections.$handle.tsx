@@ -3,6 +3,7 @@ import {
   Link,
   redirect,
   useLoaderData,
+  useLocation,
   useNavigate,
   useNavigation,
   useRouteLoaderData,
@@ -330,13 +331,14 @@ export async function loader(args: Route.LoaderArgs) {
  * rows of it, and asks for that many.
  */
 /**
- * Loads the next batch when it scrolls into view (engagement rings), instead of
- * a Load More button. Same `?show=N` link as the button, so it behaves the same.
+ * Loads the next batch when it scrolls into view (engagement rings). It is a
+ * real `?show=N` Load More link, server-rendered, so crawlers and no-JS
+ * visitors can still reach every product; shoppers rarely see it because it
+ * fires 600px before it reaches the screen.
  */
-// ponytail: no JS means no more than the first batch; add a noscript link if that matters.
 function AutoLoadSentinel({href}: {href: string}) {
   const navigate = useNavigate();
-  const ref = useRef<HTMLDivElement | null>(null);
+  const ref = useRef<HTMLAnchorElement | null>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -351,7 +353,17 @@ function AutoLoadSentinel({href}: {href: string}) {
     observer.observe(el);
     return () => observer.disconnect();
   }, [href, navigate]);
-  return <div ref={ref} aria-hidden="true" />;
+  return (
+    <Link
+      ref={ref}
+      className="load-more-btn"
+      to={href}
+      replace
+      preventScrollReset
+    >
+      Load More
+    </Link>
+  );
 }
 
 function ProductGrid({
@@ -972,11 +984,30 @@ function loadDeferredData({context}: Route.LoaderArgs) {
   return {};
 }
 
+/**
+ * True while a filter, sort or view change on this collection is loading:
+ * same page, new query string. "Load more" (only `show` changes) is left out;
+ * it has its own skeleton rows.
+ */
+function useIsFiltering() {
+  const navigation = useNavigation();
+  const location = useLocation();
+  if (navigation.state !== 'loading') return false;
+  if (navigation.location.pathname !== location.pathname) return false;
+  const withoutShow = (search: string) => {
+    const params = new URLSearchParams(search);
+    params.delete('show');
+    return params.toString();
+  };
+  return withoutShow(navigation.location.search) !== withoutShow(location.search);
+}
+
 export default function Collection() {
   const {collection, faqs, facets, facetCounts, facetTotal} =
     useLoaderData<typeof loader>();
   const [searchParams] = useSearchParams();
   const isListView = searchParams.get('view') === 'list';
+  const isUpdating = useIsFiltering();
   const activeFacetFilters = getFacetFiltersFromParam(searchParams);
   const selectedMetals = activeFacetFilters
     .filter((filter) => filter.key === 'metal')
@@ -1070,8 +1101,16 @@ export default function Collection() {
             }
           />
           <div
-            className={`collection-main${isListView ? ' is-list-view' : ''}`}
+            className={`collection-main${isListView ? ' is-list-view' : ''}${
+              isUpdating ? ' is-updating' : ''
+            }`}
+            aria-busy={isUpdating || undefined}
           >
+            {isUpdating && (
+              <div className="route-progress" role="presentation">
+                <div className="route-progress-bar" />
+              </div>
+            )}
             {/* The grid sat directly under the collection's h1 with nothing
                 between, so the product cards' h3 would jump a level. It also
                 names the region: an agent looking for the products on a
@@ -1175,7 +1214,11 @@ export default function Collection() {
                         )}
                       </span>
                       {hasNextPage && autoLoad ? (
-                        !isLoading && <AutoLoadSentinel href={nextHref} />
+                        isLoading ? (
+                          <span className="load-more-btn">Loading…</span>
+                        ) : (
+                          <AutoLoadSentinel href={nextHref} />
+                        )
                       ) : hasNextPage ? (
                         <LoadMoreLink className="load-more-btn">
                           {isLoading ? 'Loading…' : 'Load More'}

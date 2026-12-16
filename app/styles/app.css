@@ -1,3 +1,5 @@
+/* CHRISTMAS 2026 — TEMPORARY: remove this line + app/styles/christmas.css to revert. */
+@import './christmas.css';
 /* Almarai, self-hosted (latin subset only — the storefront is English).
    Was two render-blocking round trips to fonts.googleapis.com +
    fonts.gstatic.com; now it ships from the same CDN as this stylesheet. */
@@ -4820,6 +4822,68 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
   text-decoration: underline;
 }
 
+/* About + Gold Custom Team pages reuse the policy document layout. Their
+   titles are sentences, not one-word headings, so the hero type steps down. */
+.about-document .policy-hero h1 {
+  font-size: clamp(2.25rem, 5.2vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  max-width: 22ch;
+}
+
+/* Author box at the foot of every blog post. */
+.article-author-box {
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  background: #f7f4ed;
+  border: 1px solid rgba(160, 126, 55, 0.22);
+  border-left: 3px solid var(--color-gold-dark);
+  border-radius: 8px;
+}
+
+.article-author-box-kicker {
+  margin: 0 0 0.4rem;
+  color: var(--color-gold-dark);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.article-author-box-name {
+  margin: 0 0 0.6rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.article-author-box-name a {
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.article-author-box-name a:hover {
+  text-decoration: underline;
+}
+
+.article-author-box-bio {
+  margin: 0 0 1rem;
+  color: var(--color-ink-soft);
+  line-height: 1.65;
+}
+
+.article-author-box-more {
+  color: var(--color-gold-dark);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.article-author-box-more:hover {
+  text-decoration: underline;
+}
+
 /* Campaign panel below the hero. Right half is reserved for campaign artwork. */
 .hero + .black-friday-feature {
   border-top: 8px solid #fff;
@@ -5140,6 +5204,20 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
   position: relative;
 }
 
+/* The first desktop slide is a real image so its completion can gate carousel
+   initialization. It occupies the same cover box as the background images
+   used after activation; intrinsic dimensions prevent a zero-size image box
+   without participating in layout. */
+.hero-slide-image {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+}
+
 @media (min-width: 48em) {
   .hero-slide {
     padding: 7rem 0 7.5rem;
@@ -5204,7 +5282,7 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
   padding: 0 var(--section-pad);
   text-align: left;
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 /* `text_position: right` in Shopify moves the words to the banner's other
@@ -5229,7 +5307,7 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
   content: '';
   inset: 0;
   position: absolute;
-  z-index: 0;
+  z-index: 1;
 }
 
 .hero-slide[data-position='right']::before {
@@ -5430,6 +5508,10 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
   .hero-slide {
     background-position: center;
     padding: 0;
+  }
+
+  .hero-slide-image {
+    object-position: center;
   }
 
   /* Mobile slider dots: lower on the image and 36% smaller than desktop. */
@@ -7214,6 +7296,23 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
 
 .collection-main {
   min-width: 0;
+}
+
+/* Filter / sort / view change in flight: the current grid dims and stops
+   taking clicks, and the thin top progress bar runs (same one as page
+   changes). The short delay keeps fast responses from flickering. */
+.collection-main .products-grid {
+  transition: opacity 0.25s ease;
+}
+.collection-main.is-updating .products-grid {
+  opacity: 0.4;
+  pointer-events: none;
+  transition-delay: 0.12s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .collection-main .products-grid {
+    transition: none;
+  }
 }
 
 /* Desktop: permanent left rail again, sticky under the header, scrolling
@@ -15813,15 +15912,75 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
 }
 
 @media (width < 48em) {
+  /* Phone homepage spacing, all in one place: 32px above and below a section,
+     a 16-20px side gutter, 20px from heading to content, 14px between cards. */
   .home {
+    --section-pad: clamp(1rem, 5vw, 1.25rem);
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
   }
 
-  /* Let the homepage set the gap once, including around shared sections. */
   .home > .home-section {
-    padding-block: 0;
+    padding-block: 2rem;
+  }
+
+  /* The block after each of these supplies the space between them. */
+  .home > :is(.social-follow, .new-arrivals) {
+    padding-bottom: 0;
+  }
+
+  /* No heading of its own, so the journal's bottom padding is enough. */
+  .home > .google-reviews-section {
+    padding-top: 0;
+  }
+
+  .home .homepage-faq-section .section-inner {
+    padding-inline: var(--section-pad);
+  }
+
+  .home .editorial-title {
+    margin-top: 0;
+    font-size: clamp(1.9rem, 8vw, 2.5rem);
+    line-height: 1.1;
+  }
+
+  .home .editorial-heading {
+    margin-bottom: 1.25rem;
+    padding-bottom: 0;
+  }
+
+  /* 20px to the front card, less the empty space the carousel stage already
+     leaves above it (stage height minus active card height, halved). */
+  .home .shop-by-category .editorial-heading {
+    margin-bottom: calc(
+      1.25rem - (clamp(245px, 65vw, 320px) - clamp(190px, 58vw, 250px)) / 2
+    );
+  }
+
+  .home :is(.dragscroll-track, .slider-track) {
+    gap: 0.875rem;
+  }
+
+  /* Product panels: lighter side padding inside the page gutter, and no second
+     bottom padding under the rail's own. */
+  .home .split-showcase {
+    padding: 4rem 1rem 0.25rem;
+  }
+
+  .home .split-showcase .tab-switch {
+    left: 1rem;
+  }
+
+  .home .split-viewall {
+    right: 1rem;
+  }
+
+  /* From here Reputon centres its 48px arrows on the feed's edges: 24px keeps
+     them on screen. */
+  @media (width >= 40em) {
+    .home .tiktok-feed-section {
+      --section-pad: 1.5rem;
+    }
   }
 
   .home > .market-bar {
@@ -15851,6 +16010,9 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
 
 .social-follow-item {
   position: relative;
+  /* Even top and bottom: the global `li` margin is bottom-only, which pushed
+     the icons above the middle of the bar. */
+  margin-block: 0.25rem;
   /* Not `stretch`: a stretched item would grow taller than its 48px link and
      leave the glyph sitting above the bar's true centre. */
   display: flex;
@@ -17753,6 +17915,31 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
   font-family: var(--font-classic) !important;
 }
 
+/* The PDP reviews card is only half the page wide, and the widget's button
+   (its own 21px inner padding plus a min width) spilled out of the card's
+   right edge. Let it shrink, and if the row still can't fit, drop the button
+   under the rating instead of overflowing. */
+.product-google-reviews [class*='HeaderContainer__Inner'] {
+  flex-wrap: wrap !important;
+  row-gap: 10px !important;
+}
+.product-google-reviews [class*='HeaderWriteReviewButton__Component'],
+.product-google-reviews [class*='HeaderWriteReviewButton__WriteReviewButton'] {
+  min-inline-size: 0 !important;
+  max-inline-size: 100%;
+}
+/* Phones keep their own tighter padding (the max-width: 40em block). */
+@media (min-width: 40.01em) {
+  .product-google-reviews [class*='HeaderWriteReviewButton__WriteReviewButton'] {
+    padding: 0.375rem 1.125rem !important;
+  }
+  .product-google-reviews
+    [class*='HeaderWriteReviewButton__']
+    [class*='ButtonBase__Overlay'] {
+    padding: 0 !important;
+  }
+}
+
 /* --- Card 2: details --- */
 /* The intro comes after the panels here (introLast), so it is spaced from
    above, and the panels start the card without a rule over them. */
@@ -17824,6 +18011,14 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
 .product-buy-column .share-inline-btn {
   background: #fff;
   border: 1px solid var(--pdp-line);
+}
+
+/* The white background above outranks the generic gold hover (same
+   specificity, later in the file), leaving a white icon on white. */
+.product-buy-column .share-inline-btn:hover,
+.product-buy-column .share-inline-btn:active {
+  background: var(--color-gold);
+  border-color: var(--color-gold);
 }
 
 @media (min-width: 48em) {

@@ -430,36 +430,23 @@ export function pageSeo(
     ...seo
   } = config;
 
-  // No brand suffix on titles, anywhere.
-  //
-  // This used to append `| Gold Custom` to any title that did not already end
-  // in it. On products that pushed the tag straight past what Google renders —
-  // measured on the live storefront:
-  //
-  //   10K Gold The Last Supper Sculptural Two Fingers Ring | Gold Custom   67
-  //   10K Gold The World Is Yours Globe Signet Ring 5.9g | Gold Custom     64
-  //   10K/14K Solid Gold Sweet 15 Crown Ring with Gems | Gold Custom       62
-  //
-  // Google truncates around 60 characters, so the brand was not just wasting
-  // the budget, it was spending the part of the title that got cut — and the
-  // words it displaced are the ones a shopper actually searches on (karat,
-  // material, style). Product names here are long by nature; they need the
-  // whole width.
-  //
-  // Stripping is done rather than only dropping the template, because the
-  // title can ARRIVE with the brand already on it: `product.seo.title` and
-  // `collection.seo.title` come from the Shopify admin, where the merchant
-  // frequently types the suffix by hand. Changing the template alone would fix
-  // the generated titles and leave those untouched.
-  //
-  // The stripped value has to be spread back over `seo` below — `getSeoMeta`
-  // reads `seo.title`, so computing it into a local and forgetting to pass it
-  // silently does nothing at all.
-  const titleTemplate = seo.titleTemplate ?? '%s';
+  // Normalize a Shopify-authored suffix before the shared template is applied.
+  // The stripped value must be spread back over `seo` below because
+  // `getSeoMeta` reads `seo.title` directly.
   const title =
     typeof seo.title === 'string' && !preserveBrandSuffix
       ? stripBrandSuffix(seo.title)
       : seo.title;
+  // React Router replaces parent meta when a child exports its own metadata,
+  // so apply the sitewide brand at this shared route helper. Shopify SEO fields
+  // that already end in the brand are stripped above and receive one normalized
+  // suffix. Titles containing the brand elsewhere receive no duplicate. An
+  // explicit route template still wins (the branded homepage uses `%s`).
+  const alreadyBranded =
+    typeof title === 'string' &&
+    new RegExp(`\\b${SITE.name.replace(/\s+/g, '\\s+')}\\b`, 'i').test(title);
+  const titleTemplate =
+    seo.titleTemplate ?? (alreadyBranded ? '%s' : `%s | ${SITE.name}`);
 
   // Order: a measured image wins, then the route's own media, then the brand
   // logo. There is deliberately NO size check on `media` any more — one used to

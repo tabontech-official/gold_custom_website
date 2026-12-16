@@ -1,0 +1,422 @@
+/* CHRISTMAS 2026 — TEMPORARY. Revert: delete this file, the @import line at the
+   top of app.css, and public/snowman-xmas.png + public/santa-cap-xmas.png. */
+
+/* Buttons + footer wordmark. */
+:is(
+    .btn-primary,
+    .product-atc,
+    .cart-btn--dark,
+    .fbt-add,
+    .showroom-btn,
+    .mega-menu-shop-button,
+    .footer-wordmark
+  ) {
+  position: relative;
+}
+
+/* Santa-cap sticker tilted 45deg on the top-right corner. */
+:is(
+    .btn-primary,
+    .product-atc,
+    .cart-btn--dark,
+    .fbt-add,
+    .showroom-btn,
+    .mega-menu-shop-button,
+    .footer-wordmark
+  )::after {
+  content: '';
+  position: absolute;
+  /* top: -12px; */
+  right: -10px;
+  width: 34px;
+  height: 28px;
+  background: url('/santa-cap-xmas.png') center / contain no-repeat;
+  /* transform: rotate(45deg); */
+  pointer-events: none;
+}
+
+/* Footer "Gold Custom" wordmark: big Santa cap. The wordmark clips overflow,
+   so it sits inside the top-right corner. */
+/* `.footer` prefix: app.css loads after this file and sets overflow: hidden. */
+.footer .footer-wordmark {
+  width: fit-content; /* box hugs the text, so right edge = the final "m" */
+  overflow: visible; /* let the snowman's hat rise above the box */
+}
+
+.footer-wordmark::after {
+  top: -42px;
+  right: calc(var(--section-pad) - 85px);
+  /* transform: rotate(90deg); */
+  width: clamp(80px, 11vw, 190px);
+  height: clamp(65px, 9vw, 155px);
+}
+
+/* Mobile: wordmark is much smaller, so sit lower and right on top of the "m". */
+@media (max-width: 47.99em) {
+  .footer-wordmark::after {
+    top: -26px;
+    right: calc(var(--section-pad) - 14px);
+    width: 64px;
+    height: 52px;
+  }
+}
+
+@media (min-width: 48em) {
+  :is(
+      .btn-primary,
+      .product-atc,
+      .cart-btn--dark,
+      .fbt-add,
+      .showroom-btn,
+      .mega-menu-shop-button
+    )::after {
+    top: -18px;
+    right: -14px;
+    width: 48px;
+    height: 39px;
+  }
+}
+
+/* Custom-jewelry hero: cap on the "Call" button, not on "Start your design". */
+body [aria-labelledby='custom-title'] .showroom-btn--gold::after {
+  content: none;
+}
+
+/* "Add both to bag" + sticky "Add to bag" + empty-cart "Continue shopping": cap sits a bit higher. */
+body :is(.fbt-add, .sticky-atc-btn, .cart-empty-actions .cart-btn--dark)::after {
+  top: -20px;
+}
+@media (min-width: 48em) {
+  body :is(.fbt-add, .sticky-atc-btn, .cart-empty-actions .cart-btn--dark)::after {
+    top: -26px;
+  }
+}
+
+/* Falling snowflakes over every page: champagne gold (#C6A45E) six-armed flakes with a deep gold halo, some
+   lighter, some darker, two depths (small/fast, big/slow) with a gentle sway.
+   Moved with transform only (compositor). Clicks pass through.
+   To go back to white: halo #8A6A2B -> #8FA3BF; inside <g id='s'> #C6A45E -> #fff; then the
+   <use href='#s'> strokes in order, small tile: FFFFFF F4F8FF E8F0FA FFFFFF F4F8FF,
+   big tile: E8F0FA FFFFFF DDE7F3. */
+html::before,
+html::after {
+  content: '';
+  position: fixed;
+  left: -40px;
+  right: -40px;
+  pointer-events: none;
+  z-index: 2147483000;
+}
+
+html::before {
+  top: -160px;
+  height: calc(100vh + 160px);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cdefs%3E%3Cpath id='a' d='M0 0V-10M0-6.5l-2.6-2.6M0-6.5l2.6-2.6M0-3.5l-2-2M0-3.5l2-2'/%3E%3Cg id='f'%3E%3Cuse href='%23a' transform='rotate%280%29'/%3E%3Cuse href='%23a' transform='rotate%2860%29'/%3E%3Cuse href='%23a' transform='rotate%28120%29'/%3E%3Cuse href='%23a' transform='rotate%28180%29'/%3E%3Cuse href='%23a' transform='rotate%28240%29'/%3E%3Cuse href='%23a' transform='rotate%28300%29'/%3E%3C/g%3E%3Cg id='s'%3E%3Cuse href='%23f' stroke='%238A6A2B' stroke-opacity='.45' stroke-width='3'/%3E%3Cuse href='%23f' stroke-width='1.2'/%3E%3Cpath d='M-5 0H5M0-5V5' stroke='%23C6A45E' stroke-width='.9'/%3E%3Cpath d='M-2.6-2.6 2.6 2.6M2.6-2.6-2.6 2.6' stroke='%23C6A45E' stroke-width='.6'/%3E%3Ccircle r='1.6' fill='%23C6A45E' stroke='%238A6A2B' stroke-opacity='.55' stroke-width='.8'/%3E%3C/g%3E%3C/defs%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cuse href='%23s' stroke='%23C6A45E' opacity='0.9' transform='translate%2840 50%29 scale%280.35%29'/%3E%3Cuse href='%23s' stroke='%23C6A45E' opacity='0.95' transform='translate%28190 30%29 scale%280.25%29'/%3E%3Cuse href='%23s' stroke='%23C6A45E' opacity='0.85' transform='translate%28260 170%29 scale%280.4%29'/%3E%3Cuse href='%23s' stroke='%23C6A45E' opacity='0.8' transform='translate%28110 230%29 scale%280.3%29'/%3E%3Cuse href='%23s' stroke='%23C6A45E' opacity='0.9' transform='translate%28230 290%29 scale%280.225%29'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 160px repeat;
+  animation:
+    xmas-snow-small 8s linear infinite,
+    xmas-shimmer 1.8s ease-in-out infinite alternate;
+}
+
+html::after {
+  top: -260px;
+  height: calc(100vh + 260px);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cdefs%3E%3Cpath id='a' d='M0 0V-10M0-6.5l-2.6-2.6M0-6.5l2.6-2.6M0-3.5l-2-2M0-3.5l2-2'/%3E%3Cg id='f'%3E%3Cuse href='%23a' transform='rotate%280%29'/%3E%3Cuse href='%23a' transform='rotate%2860%29'/%3E%3Cuse href='%23a' transform='rotate%28120%29'/%3E%3Cuse href='%23a' transform='rotate%28180%29'/%3E%3Cuse href='%23a' transform='rotate%28240%29'/%3E%3Cuse href='%23a' transform='rotate%28300%29'/%3E%3C/g%3E%3Cg id='s'%3E%3Cuse href='%23f' stroke='%238A6A2B' stroke-opacity='.45' stroke-width='3'/%3E%3Cuse href='%23f' stroke-width='1.2'/%3E%3Cpath d='M-5 0H5M0-5V5' stroke='%23C6A45E' stroke-width='.9'/%3E%3Cpath d='M-2.6-2.6 2.6 2.6M2.6-2.6-2.6 2.6' stroke='%23C6A45E' stroke-width='.6'/%3E%3Ccircle r='1.6' fill='%23C6A45E' stroke='%238A6A2B' stroke-opacity='.55' stroke-width='.8'/%3E%3C/g%3E%3C/defs%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cuse href='%23s' stroke='%23C6A45E' opacity='0.9' transform='translate%2890 120%29 scale%280.75%29'/%3E%3Cuse href='%23s' stroke='%23C6A45E' opacity='0.95' transform='translate%28380 260%29 scale%280.6%29'/%3E%3Cuse href='%23s' stroke='%23C6A45E' opacity='0.8' transform='translate%28220 440%29 scale%280.9%29'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 260px 260px repeat;
+  animation:
+    xmas-snow-big 15s linear infinite,
+    xmas-shimmer 2.6s ease-in-out -1.3s infinite alternate;
+}
+
+/* Twinkle: opacity only, so still compositor-cheap. */
+@keyframes xmas-shimmer {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* Each layer falls exactly one tile height and ends at x=0: seamless loop. */
+@keyframes xmas-snow-small {
+  50% {
+    transform: translate3d(14px, 80px, 0);
+  }
+  to {
+    transform: translate3d(0, 160px, 0);
+  }
+}
+
+@keyframes xmas-snow-big {
+  50% {
+    transform: translate3d(-22px, 130px, 0);
+  }
+  to {
+    transform: translate3d(0, 260px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html::before,
+  html::after {
+    display: none;
+  }
+}
+
+/* Homepage Christmas split section (app/components/ChristmasFeature.tsx).
+   Layout comes from app.css's .black-friday-feature rules; only the gold title
+   colour and the longer "Christmas" title are changed here. Two classes beat app.css. */
+.christmas-feature .black-friday-feature-title span:first-child {
+  color: #d4b56a;
+}
+
+/* "CHRISTMAS" is 9 letters (vs "FRIDAY"): tighter spacing so it fits phones. */
+@media (max-width: 48em) {
+  .christmas-feature .black-friday-feature-title {
+    font-size: clamp(2rem, 9vw, 2.8rem);
+    letter-spacing: 0.16em;
+    text-indent: 0.16em;
+  }
+}
+
+/* Split layout: the 3:2 banner fills the photo half. Only its sides are trimmed,
+   mostly the empty red on the left, which centres the gift boxes. */
+@media (min-width: 48.001em) {
+  .christmas-feature .black-friday-feature-media img {
+    object-position: 85% center;
+  }
+}
+
+/* Phones only (up to 767px): product-first hero. Banner, label, heading,
+   subtitle, one button, countdown. .christmas-hero-mobile marks the phone-only
+   pieces in ChristmasFeature.tsx; the desktop wording is hidden here instead. */
+.christmas-hero-mobile {
+  display: none;
+}
+
+@media (max-width: 47.99em) {
+  .christmas-feature.black-friday-feature {
+    padding: 0;
+  }
+  /* The photo keeps its own 1:1 shape (app.css), so nothing is cropped. */
+  .christmas-feature .black-friday-feature-media {
+    order: -1;
+  }
+  .christmas-feature .black-friday-feature-copy {
+    padding: 1.5rem 1.25rem 1.75rem;
+  }
+  .christmas-feature :is(.black-friday-feature-title > span:not(.christmas-hero-mobile), .black-friday-feature-subtitle, .black-friday-feature-actions) {
+    display: none;
+  }
+  .christmas-feature .black-friday-feature-brand {
+    margin-bottom: 0.75rem;
+    color: #c6a45e;
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    line-height: 1.2;
+  }
+  .christmas-feature .black-friday-feature-title {
+    font-size: clamp(1.8rem, 8.4vw, 2.8rem);
+    letter-spacing: normal;
+    text-indent: 0;
+    text-transform: none;
+    text-wrap: balance;
+  }
+  .christmas-feature .christmas-hero-mobile {
+    display: block;
+  }
+  .christmas-feature p.christmas-hero-mobile {
+    margin: 0.75rem 0 1.25rem;
+    font-size: 1rem;
+  }
+  .christmas-feature a.christmas-hero-mobile {
+    width: 100%;
+    max-width: 20rem;
+    padding: 0.9rem 1rem;
+    background: #c6a45e;
+    color: #050505;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.3;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .christmas-feature a.christmas-hero-mobile:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+  .christmas-feature .christmas-countdown {
+    margin-top: 1.5rem;
+  }
+  .christmas-feature .christmas-countdown-title {
+    color: #c6a45e;
+    font-size: 0.95rem;
+    line-height: 1.2;
+  }
+}
+
+/* Top strip (clearance bar, or campaign bar when one runs) in the banner's
+   red (sampled from public/desktop.png) instead of burgundy-purple. */
+body :is(.clearance-bar, .campaign-announcement) {
+  /* Tree ends of public/Elegant Crimson Holiday Landscape.png, cut to
+     xmas-bar-left/right.webp (inner edge faded), over the image's own red.
+     The trees are sized to the bar's height (--xmas-bar-h) and the text is
+     padded by the trees' width (~1.48x the height), so on any screen the
+     text stays between the trees instead of running over them. */
+  --xmas-bar-h: 2.5rem;
+  min-height: var(--xmas-bar-h);
+  padding-inline: calc(var(--xmas-bar-h) * 1.48 + 0.5rem);
+  background:
+    url('/xmas-bar-left.webp') left bottom / auto var(--xmas-bar-h) no-repeat,
+    url('/xmas-bar-right.webp') right bottom / auto var(--xmas-bar-h) no-repeat,
+    linear-gradient(180deg, #6d010a, #670108 50%, #580106);
+}
+
+/* The campaign bar pads its inner box, not itself. */
+body .campaign-announcement {
+  padding-inline: 0;
+}
+body .campaign-announcement-inner {
+  padding-inline: calc(var(--xmas-bar-h) * 1.48 + 0.5rem);
+}
+
+@media (max-width: 47.99em) {
+  body :is(.clearance-bar, .campaign-announcement) {
+    --xmas-bar-h: 2.25rem;
+  }
+  /* One line on phones: the trees taper at their outer edge, so the text may
+     sit a little closer than their full width; anything still too long on a
+     very narrow phone ends in an ellipsis instead of wrapping. */
+  body .clearance-bar {
+    padding-inline: calc(var(--xmas-bar-h) * 1.2);
+    letter-spacing: 0.03em;
+  }
+  body .clearance-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body .clearance-bar-cta {
+    display: none;
+  }
+  body .clearance-bar-text {
+    justify-self: center;
+    text-align: center;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Sale countdown: plain text under the buttons in the left (black) column. */
+.christmas-countdown {
+  margin-top: clamp(1.25rem, 2.5vw, 2.25rem);
+  color: #fff;
+  text-align: center;
+}
+
+.christmas-countdown-title {
+  margin: 0 0 0.35rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1rem, 1.9vw, 1.6rem);
+  color: #e8c98f;
+}
+
+.christmas-countdown-units {
+  display: flex;
+  justify-content: center;
+  gap: clamp(1.2rem, 3vw, 2.6rem);
+}
+
+.christmas-countdown-unit {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 2.6em;
+}
+
+.christmas-countdown-num {
+  font-size: clamp(1.5rem, 3.2vw, 2.8rem);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.christmas-countdown-label {
+  margin-top: 0.2rem;
+  font-size: clamp(0.55rem, 0.8vw, 0.7rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.christmas-countdown-sep {
+  position: absolute;
+  left: calc(clamp(1.2rem, 3vw, 2.6rem) / -2);
+  top: 0.35em;
+  transform: translateX(-50%);
+  font-size: clamp(1rem, 2vw, 1.6rem);
+  opacity: 0.8;
+}
+
+/* Hover on every text button: deep emerald with soft hills + pine trees.
+   The scene lives in ::before and fades in (::after is the Santa cap), so the
+   change is a smooth iOS-style ease rather than an instant swap. */
+body :is(.btn, .btn-primary, .cart-btn, .fbt-add, .showroom-btn, .load-more-btn, .pendant-modal-btn.is-primary, .black-friday-feature-actions a, .mega-menu-shop-button, .bf-btn, .bf-card-cta) {
+  position: relative;
+  isolation: isolate; /* keeps ::before behind the label, above the button bg */
+  transition:
+    color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body :is(.btn, .btn-primary, .cart-btn, .fbt-add, .showroom-btn, .load-more-btn, .pendant-modal-btn.is-primary, .black-friday-feature-actions a, .mega-menu-shop-button, .bf-btn, .bf-card-cta)::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 60'%3E%3Cg fill='%2303261b'%3E%3Cpath d='M46 4 56 22H51L59 36H53L62 52H30L39 36H33L41 22H36Z'/%3E%3Crect x='44' y='52' width='4' height='8'/%3E%3Cpath d='M20 20 27 32H24L30 42H26L32 54H8L14 42H10L16 32H13Z' fill-opacity='.85'/%3E%3Crect x='18.5' y='54' width='3' height='6' fill-opacity='.85'/%3E%3C/g%3E%3C/svg%3E") right 6% bottom / auto 96% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 60'%3E%3Cg fill='%2303261b' transform='translate(64 0) scale(-1 1)'%3E%3Cpath d='M46 4 56 22H51L59 36H53L62 52H30L39 36H33L41 22H36Z'/%3E%3Crect x='44' y='52' width='4' height='8'/%3E%3Cpath d='M20 20 27 32H24L30 42H26L32 54H8L14 42H10L16 32H13Z' fill-opacity='.85'/%3E%3Crect x='18.5' y='54' width='3' height='6' fill-opacity='.85'/%3E%3C/g%3E%3C/svg%3E") left 6% bottom / auto 96% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V28Q20 16 40 25T80 23T120 27T160 20T200 26V40Z' fill='%230a5a42' fill-opacity='.55'/%3E%3Cpath d='M0 40V33Q30 26 60 32T120 31T200 33V40Z' fill='%2308482f' fill-opacity='.6'/%3E%3C/svg%3E") left bottom / 100% 45% no-repeat,
+    linear-gradient(180deg, #22a077, #137353);
+  opacity: 0;
+  transform: scale(0.97);
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+body :is(.btn, .btn-primary, .cart-btn, .fbt-add, .showroom-btn, .load-more-btn, .pendant-modal-btn.is-primary, .black-friday-feature-actions a, .mega-menu-shop-button, .bf-btn, .bf-card-cta):is(:hover, :focus-visible):not(:disabled) {
+  border-color: #0f5f46;
+  color: #fff;
+}
+
+body :is(.btn, .btn-primary, .cart-btn, .fbt-add, .showroom-btn, .load-more-btn, .pendant-modal-btn.is-primary, .black-friday-feature-actions a, .mega-menu-shop-button, .bf-btn, .bf-card-cta):is(:hover, :focus-visible):not(:disabled)::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body :is(.btn, .btn-primary, .cart-btn, .fbt-add, .showroom-btn, .load-more-btn, .pendant-modal-btn.is-primary, .black-friday-feature-actions a, .mega-menu-shop-button, .bf-btn, .bf-card-cta)::before {
+    transition: none;
+  }
+}
+
+/* Discounted product cards (savings shown): Christmas look. Red hairline +
+   soft red glow on the card, emerald "Special Offer" ribbon with gold edges. */
+body .product-item.is-on-sale {
+  border-color: rgba(122, 15, 18, 0.35);
+  box-shadow:
+    0 0 0 1px rgba(122, 15, 18, 0.12),
+    0 6px 18px rgba(122, 15, 18, 0.12);
+}
+
+body .product-item.is-on-sale .product-sale-ribbon > span,
+body .pgg-stage > .product-sale-ribbon > span {
+  background: linear-gradient(180deg, #22a077, #137353);
+  border-block: 1px solid #d4b56a;
+}

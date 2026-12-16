@@ -38,7 +38,12 @@ import {
 } from '~/lib/productSpecs';
 import {ProductPrice} from '~/components/ProductPrice';
 import {promotionPricing} from '~/lib/promotionPricing';
-import {ProductGallery, type GalleryMedia} from '~/components/ProductGallery';
+import {savingsFor} from '~/lib/discount';
+import {
+  GALLERY_FEATURE_SIZES,
+  ProductGallery,
+  type GalleryMedia,
+} from '~/components/ProductGallery';
 import {ProductForm, type PendantPhoto} from '~/components/ProductForm';
 import {StickyAddToCart} from '~/components/StickyAddToCart';
 import {HorizontalCarousel} from '~/components/HorizontalCarousel';
@@ -159,11 +164,8 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
 
 /**
  * `sizes` on the gallery's featured photo — GalleryTile in ProductGallery.tsx.
- * Copied because that component does not export it. The two must change
- * together, or the preload below fetches a resize the <img> never uses.
+ * The shared exported value keeps this preload matched to the rendered image.
  */
-const GALLERY_FEATURE_SIZES = '(min-width: 48em) 52vw, 100vw';
-
 /**
  * Preload for the photo the gallery leads with — the product page's LCP.
  *
@@ -690,6 +692,11 @@ export default function Product() {
     getAdjacentAndFirstAvailableVariants(product),
   );
   const campaignPricing = promotionPricing(product, selectedVariant, root?.promotionalCampaign);
+  // A Shopify compare-at markdown (no campaign): same "% OFF" + "Special
+  // Offer" badges the product card shows.
+  const markdown = campaignPricing?.promotional
+    ? null
+    : savingsFor(campaignPricing?.price.amount, campaignPricing?.compareAtPrice?.amount);
   const displayedProductPrice =
     selectedVariant?.price && campaignPricing
       ? {...selectedVariant.price, amount: campaignPricing.price.amount}
@@ -982,8 +989,9 @@ export default function Product() {
             Frequently Bought Together h2; CSS puts it back on the left. */}
         <div className="product-gallery-column">
           <ProductGallery
-            campaignPercent={campaignPricing?.promotional ? Math.round(root.promotionalCampaign.discount) : undefined}
+            campaignPercent={campaignPricing?.promotional ? Math.round(root.promotionalCampaign.discount) : markdown?.percent}
             campaignRibbon={campaignPricing?.promotional ? root.promotionalCampaign.badge : null}
+            specialOffer={Boolean(markdown)}
             media={mediaItems}
             selectedImageUrl={galleryLeadImage(
               mediaItems,

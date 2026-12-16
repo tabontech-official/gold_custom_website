@@ -118,6 +118,15 @@ export function Footer({footer: footerPromise, header}: FooterProps) {
                   <h2>Customers</h2>
                   <ul>
                     <li>
+                      <Link to="/blogs">Blog</Link>
+                    </li>
+                    <li>
+                      <Link to="/pages/about">About Us</Link>
+                    </li>
+                    <li>
+                      <Link to="/contact">Contact Us</Link>
+                    </li>
+                    <li>
                       <Link to="/policies/refund-policy">
                         Return & Refund Policy
                       </Link>
@@ -134,12 +143,6 @@ export function Footer({footer: footerPromise, header}: FooterProps) {
                       <Link to="/pages/data-sharing-opt-out">
                         Customer Privacy
                       </Link>
-                    </li>
-                    <li>
-                      <Link to="/blogs">Blog</Link>
-                    </li>
-                    <li>
-                      <Link to="/contact">Contact Us</Link>
                     </li>
                   </ul>
                 </div>

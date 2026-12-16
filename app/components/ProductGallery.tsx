@@ -22,6 +22,9 @@ export type GalleryMedia = {
   embedUrl?: string | null;
 };
 
+/** Must also be used by the route's lead-image preload. */
+export const GALLERY_FEATURE_SIZES = '(min-width: 48em) 52vw, 90vw';
+
 /**
  * Product media as a bounded editorial grid. The layout adapts to the media
  * count: 1 = one large square, 2 = two vertical rectangles, 3 = one tall
@@ -35,12 +38,15 @@ export function ProductGallery({
   title = 'Product',
   campaignPercent,
   campaignRibbon,
+  specialOffer = false,
 }: {
   media: GalleryMedia[];
   selectedImageUrl?: string | null;
   title?: string;
   campaignPercent?: number;
   campaignRibbon?: string | null;
+  /** Compare-at markdown: the card's two-line "Special Offer" ribbon. */
+  specialOffer?: boolean;
 }) {
   // The selected variant's image leads the grid.
   const items = useMemo<GalleryMedia[]>(() => {
@@ -62,6 +68,9 @@ export function ProductGallery({
     return list;
   }, [media, selectedImageUrl, title]);
   const [activeKey, setActiveKey] = useState<string | null>(null);
+  const [visitedImageKeys, setVisitedImageKeys] = useState<Set<string>>(
+    () => new Set(),
+  );
 
   useEffect(() => {
     setActiveKey(null);
@@ -69,10 +78,44 @@ export function ProductGallery({
 
   const activeItem = items.find((item) => item.key === activeKey) ?? items[0];
   const activeKeyForRender = activeItem?.key ?? '';
+
+  // Keep already-viewed photos mounted for the existing crossfade/zoom
+  // behavior, but do not put every off-screen full-size image in the initial
+  // DOM. Browsers may fetch opacity-hidden `loading="lazy"` images because the
+  // whole stack is geometrically inside the viewport.
+  useEffect(() => {
+    if (activeItem?.kind !== 'image') return;
+    setVisitedImageKeys((current) => {
+      if (current.has(activeItem.key)) return current;
+      const next = new Set(current);
+      next.add(activeItem.key);
+      return next;
+    });
+  }, [activeItem?.key, activeItem?.kind]);
   const activeIndex = Math.max(
     0,
     items.findIndex((item) => item.key === activeKeyForRender),
   );
+
+  // Fetch the next photo ahead of time, so stepping to it crossfades instead of
+  // showing an empty stage while it downloads. Only after the load event, so it
+  // never competes with the lead photo.
+  const nextItem = items[(activeIndex + 1) % items.length];
+  const nextImageKey = nextItem?.kind === 'image' ? nextItem.key : null;
+  useEffect(() => {
+    if (!nextImageKey) return;
+    const warm = () =>
+      setVisitedImageKeys((current) =>
+        current.has(nextImageKey) ? current : new Set(current).add(nextImageKey),
+      );
+    if (document.readyState === 'complete') {
+      warm();
+      return;
+    }
+    window.addEventListener('load', warm, {once: true});
+    return () => window.removeEventListener('load', warm);
+  }, [nextImageKey]);
+
   // Wraps at both ends: with the thumbnail rail hidden on mobile these arrows
   // are the only way through the set, and a dead-ended arrow reads as broken.
   const step = (delta: number) =>
@@ -202,13 +245,21 @@ export function ProductGallery({
             <span><strong>{campaignRibbon}</strong></span>
           </div>
         )}
+        {!campaignRibbon && specialOffer && (
+          <div className="product-sale-ribbon">
+            <span>
+              <strong>Special</strong>
+              <span>Offer</span>
+            </span>
+          </div>
+        )}
         {/* Damped to ~40% of the finger: the photo tracks the gesture enough to
             feel physical, but never slides so far that the empty stage behind
             it shows.
 
-            Every image is mounted at once and stacked, with only the active
-            one at opacity 1 — swapping is then a pure crossfade between two
-            already-decoded layers. Remounting a single tile per change (what
+            Viewed photos and the next one are mounted and stacked, with only
+            the active one at opacity 1 — swapping is then a pure crossfade
+            between two already-decoded layers. Remounting a single tile per change (what
             `key` used to do) tears the old photo out before the new one has
             painted, which is the blink. Videos and embeds still mount only
             while active: preloading a stack of them is not worth a fade. */}
@@ -219,7 +270,9 @@ export function ProductGallery({
           }
         >
           {items.map((m) =>
-            m.kind === 'image' || m.key === activeKeyForRender ? (
+            (m.kind === 'image' &&
+              (m.key === activeKeyForRender || visitedImageKeys.has(m.key))) ||
+            m.key === activeKeyForRender ? (
               <GalleryTile
                 key={m.key}
                 media={m}
@@ -298,7 +351,8 @@ function autoplayEmbed(embedUrl: string) {
 function GalleryThumb({media: m, title}: {media: GalleryMedia; title: string}) {
   const thumbUrl = m.kind === 'image' ? m.image?.url : m.thumbUrl;
 
-  // 8rem rail, so 400w covers a DPR-3 phone.
+  // The desktop rail is 3.5rem wide, so 200w still covers high-density
+  // displays without requesting a near-stage-size thumbnail.
   //
   // `lazy`, and that word is doing the most work on this page: the rail is
   // `display: none` below 48em, and a lazy image inside a hidden subtree never
@@ -310,8 +364,10 @@ function GalleryThumb({media: m, title}: {media: GalleryMedia; title: string}) {
     <span className="pgg-tile">
       {thumbUrl ? (
         <img
-          src={cdnWidth(thumbUrl, 400)}
+          src={cdnWidth(thumbUrl, 200)}
           alt={m.alt || title}
+          width={200}
+          height={200}
           loading="lazy"
           decoding="async"
         />
@@ -413,7 +469,7 @@ function GalleryTile({
           height: m.image.height ?? 1200,
         }}
         alt={m.image.altText || m.alt || title}
-          sizes={featured ? '(min-width: 48em) 52vw, 100vw' : '96px'}
+          sizes={featured ? GALLERY_FEATURE_SIZES : '96px'}
           loader={cdnLoader}
           /**
            * Only the visible photo is eager. Every image in the set is mounted

@@ -2,7 +2,7 @@ import {Await, useLoaderData, Link, useRouteLoaderData} from 'react-router';
 import {isCampaignValid} from '~/lib/promotionalCampaign';
 import type {Route} from './+types/_index';
 import {backCachedLoad} from '~/lib/backCache';
-import {Suspense, useEffect, useRef, useState} from 'react';
+import {Suspense, useCallback, useEffect, useRef, useState} from 'react';
 import type {
   RecommendedProductsQuery,
   RecommendedProductFragment,
@@ -10,6 +10,7 @@ import type {
 } from 'storefrontapi.generated';
 import {ProductItem} from '~/components/ProductItem';
 import {MarketBar} from '~/components/MarketBar';
+import {ChristmasFeature} from '~/components/ChristmasFeature'; // CHRISTMAS 2026 — TEMPORARY
 import {CoverflowCarousel} from '~/components/CoverflowCarousel';
 import {DragScroller} from '~/components/DragScroller';
 import {cdnWidth} from '~/lib/cdnImage';
@@ -44,6 +45,15 @@ import {policySeoDescription, type SitePolicies} from '~/lib/sitePolicies';
 /** One-switch seasonal takeover: restores the Shopify hero when set false. */
 const BLACK_FRIDAY_HOMEPAGE = false;
 
+/** CHRISTMAS 2026 — TEMPORARY. Non-null = <ChristmasFeature /> replaces the hero
+ *  (this entry only feeds the LCP image preload). Set to null, or delete it,
+ *  its uses below, the ChristmasFeature import and public/christmas-{desktop,mobile}.jpg,
+ *  to bring back the Shopify hero. */
+const CHRISTMAS_HERO: HeroContent | null = {
+  slides: [{image: '/christmas-desktop-banner2.jpg', text: null, position: 'left'}],
+  mobileSlides: [{image: '/christmas-mobile-banner.jpg', text: null, position: 'left'}],
+};
+
 export const meta: Route.MetaFunction = ({data, matches}) => {
   const origin = siteOrigin(rootDataFrom(matches));
   const policies = (rootDataFrom(matches) as any)?.sitePolicies as
@@ -62,7 +72,7 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
       jsonLd: data?.faqs?.length ? [buildFaqJsonLd(data.faqs)] : undefined,
     }),
     ...(BLACK_FRIDAY_HOMEPAGE ? [] : heroPreloadTags(
-      (() => {
+      CHRISTMAS_HERO ?? (() => {
         const campaign = (rootDataFrom(matches) as any)?.promotionalCampaign;
         if (!isCampaignValid(campaign) || !campaign?.desktopHero) return data?.hero ?? null;
         return {
@@ -386,7 +396,11 @@ export default function Homepage() {
     : null;
   return (
     <div className="home">
-      {!BLACK_FRIDAY_HOMEPAGE && <Hero content={campaignHero ?? data.hero} />}
+      {CHRISTMAS_HERO ? (
+        <ChristmasFeature />
+      ) : (
+        !BLACK_FRIDAY_HOMEPAGE && <Hero content={campaignHero ?? data.hero} />
+      )}
       <MarketBar rates={data.goldRates} />
       <ShopByCategory categories={data.categories} />
       {/* Phones and tablets only — the left rail covers 64em and up. */}
@@ -587,16 +601,55 @@ function HeroCaption({slide}: {slide: HeroSlide}) {
   );
 }
 
+// Keep the server response and first paint to the one image the visitor can
+// actually see. The second animation frame guarantees that image has had a
+// chance to paint before the carousel track, off-screen slides and loop clones
+// are mounted.
+function useDeferredCarousel() {
+  const [ready, setReady] = useState(false);
+  const frame = useRef<number | null>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
+
+  const activate = useCallback(() => {
+    if (ready || frame.current !== null) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = requestAnimationFrame(() => setReady(true));
+    });
+  }, [ready]);
+
+  // A head-preloaded image can finish before React hydrates and attaches its
+  // load listener. In that case `complete` is the reliable activation signal.
+  useEffect(() => {
+    if (imageRef.current?.complete) activate();
+  }, [activate]);
+
+  useEffect(
+    () => () => {
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+    },
+    [],
+  );
+
+  return {ready, activate, imageRef};
+}
+
 function Hero({content}: {content: HeroContent | null}) {
   const slides = content?.slides ?? [];
   const mobileSlides = content?.mobileSlides ?? [];
   const count = slides.length;
   const sectionRef = useRef<HTMLElement>(null);
-  const {active, goReal, offset, animate} = useSwipeSlider(count, sectionRef);
+  const desktopCarousel = useDeferredCarousel();
+  const {active, goReal, offset, animate} = useSwipeSlider(
+    desktopCarousel.ready ? count : 1,
+    sectionRef,
+  );
 
   // Clone the last slide before + first slide after for a seamless loop.
-  const loopSlides =
-    count > 1 ? [slides[count - 1], ...slides, slides[0]] : slides;
+  const loopSlides = desktopCarousel.ready
+    ? count > 1
+      ? [slides[count - 1], ...slides, slides[0]]
+      : slides
+    : slides.slice(0, 1);
 
   return (
     <>
@@ -624,7 +677,7 @@ function Hero({content}: {content: HeroContent | null}) {
           <div
             className="hero-track"
             style={{
-              transform: `translate3d(${count > 1 ? offset : 0}%, 0, 0)`,
+              transform: `translate3d(${desktopCarousel.ready && count > 1 ? offset : 0}%, 0, 0)`,
               transition: animate
                 ? 'transform 750ms cubic-bezier(0.22, 1, 0.36, 1)'
                 : 'none',
@@ -638,14 +691,34 @@ function Hero({content}: {content: HeroContent | null}) {
                 data-position={slide.position}
                 /* Desktop LCP. A CSS background can't take a srcSet, so cap it
                    at a sane full-bleed width instead of shipping the original. */
-                style={{backgroundImage: `url(${cdnWidth(slide.image, 2000)})`}}
+                style={
+                  desktopCarousel.ready
+                    ? {backgroundImage: `url(${cdnWidth(slide.image, 2000)})`}
+                    : undefined
+                }
               >
+                {!desktopCarousel.ready && (
+                  <img
+                    ref={desktopCarousel.imageRef}
+                    className="hero-slide-image"
+                    src={cdnWidth(slide.image, 2000)}
+                    alt=""
+                    width={2000}
+                    height={1125}
+                    loading="eager"
+                    decoding="async"
+                    {...{fetchpriority: 'high'}}
+                    onLoad={desktopCarousel.activate}
+                    onError={desktopCarousel.activate}
+                    draggable={false}
+                  />
+                )}
                 <HeroCaption slide={slide} />
               </div>
             ))}
           </div>
         )}
-        {count > 1 && (
+        {desktopCarousel.ready && count > 1 && (
           <div className="hero-dots" role="tablist" aria-label="Hero slides">
             {slides.map((_, index) => (
               <button
@@ -677,21 +750,28 @@ function Hero({content}: {content: HeroContent | null}) {
 function MobileHeroSlider({slides}: {slides: HeroSlide[]}) {
   const count = slides.length;
   const rootRef = useRef<HTMLDivElement>(null);
-  const {active, goReal, offset, animate} = useSwipeSlider(count, rootRef);
+  const carousel = useDeferredCarousel();
+  const {active, goReal, offset, animate} = useSwipeSlider(
+    carousel.ready ? count : 1,
+    rootRef,
+  );
 
   // Clone last before + first after for a seamless loop.
-  const loopSlides =
-    count > 1 ? [slides[count - 1], ...slides, slides[0]] : slides;
+  const loopSlides = carousel.ready
+    ? count > 1
+      ? [slides[count - 1], ...slides, slides[0]]
+      : slides
+    : slides.slice(0, 1);
   // The clone at index 0 sits off-screen to the left, so the first slide the
   // visitor actually sees is index 1 once the loop exists.
-  const firstVisibleIndex = count > 1 ? 1 : 0;
+  const firstVisibleIndex = carousel.ready && count > 1 ? 1 : 0;
 
   return (
     <div className="hero-mobile-slider" ref={rootRef}>
       <div
         className="hero-mobile-track"
         style={{
-          transform: `translate3d(${count > 1 ? offset : 0}%, 0, 0)`,
+          transform: `translate3d(${carousel.ready && count > 1 ? offset : 0}%, 0, 0)`,
           transition: animate
             ? 'transform 750ms cubic-bezier(0.22, 1, 0.36, 1)'
             : 'none',
@@ -701,6 +781,11 @@ function MobileHeroSlider({slides}: {slides: HeroSlide[]}) {
         {loopSlides.map((slide, index) => (
           <div key={index} className="hero-mobile-slide">
             <img
+              ref={
+                !carousel.ready && index === firstVisibleIndex
+                  ? carousel.imageRef
+                  : undefined
+              }
               className="hero-mobile-image"
               /**
                * This is the mobile LCP element. It used to render the
@@ -712,6 +797,8 @@ function MobileHeroSlider({slides}: {slides: HeroSlide[]}) {
               srcSet={`${cdnWidth(slide.image, 480)} 480w, ${cdnWidth(slide.image, 800)} 800w, ${cdnWidth(slide.image, 1200)} 1200w`}
               sizes="100vw"
               alt=""
+              width={1400}
+              height={2000}
               decoding="async"
               draggable={false}
               /**
@@ -725,12 +812,22 @@ function MobileHeroSlider({slides}: {slides: HeroSlide[]}) {
               {...(index === firstVisibleIndex
                 ? {fetchpriority: 'high'}
                 : null)}
+              onLoad={
+                !carousel.ready && index === firstVisibleIndex
+                  ? carousel.activate
+                  : undefined
+              }
+              onError={
+                !carousel.ready && index === firstVisibleIndex
+                  ? carousel.activate
+                  : undefined
+              }
             />
             <HeroCaption slide={slide} />
           </div>
         ))}
       </div>
-      {count > 1 && (
+      {carousel.ready && count > 1 && (
         <div className="hero-dots" role="tablist" aria-label="Hero slides">
           {slides.map((_, index) => (
             <button

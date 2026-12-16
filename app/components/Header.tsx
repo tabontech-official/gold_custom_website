@@ -151,11 +151,13 @@ function ClearanceBar() {
     <NavLink
       className="clearance-bar"
       prefetch="intent"
-      to="/collections/engagement-rings"
+      // CHRISTMAS 2026 — TEMPORARY. Restore: to="/collections/engagement-rings",
+      // tag "Clearance sale", text "Engagement rings <strong>up to 50% off</strong>".
+      to="/christmas"
     >
-      <span className="clearance-bar-tag">Clearance sale</span>
+      <span className="clearance-bar-tag">Christmas sale</span>
       <span className="clearance-bar-text">
-        Engagement rings <strong>up to 50% off</strong>
+        Christmas gifts <strong>up to 50% off</strong>
       </span>
       <span className="clearance-bar-cta">Shop now &rarr;</span>
     </NavLink>

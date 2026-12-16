@@ -1,24 +1,31 @@
 import type {ReactNode} from 'react';
 import {Link} from 'react-router';
-import {Breadcrumb} from '~/components/Breadcrumb';
+import {Breadcrumb, type Crumb} from '~/components/Breadcrumb';
 
 export function PolicyDocument({
   title,
   children,
+  kicker = 'Gold Custom · Legal',
+  crumbs,
+  className,
 }: {
   title: string;
   children: ReactNode;
+  kicker?: string;
+  /** Defaults to Home / {title}. */
+  crumbs?: Crumb[];
+  className?: string;
 }) {
   return (
-    <main className="policy-page policy-document">
+    <main
+      className={`policy-page policy-document${className ? ` ${className}` : ''}`}
+    >
       <div className="section-inner policy-breadcrumb">
-        <Breadcrumb
-          items={[{label: 'Home', to: '/'}, {label: title}]}
-        />
+        <Breadcrumb items={crumbs ?? [{label: 'Home', to: '/'}, {label: title}]} />
       </div>
       <section className="policy-hero">
         <div className="section-inner">
-          <p className="policy-kicker">Gold Custom · Legal</p>
+          <p className="policy-kicker">{kicker}</p>
           <h1>{title}</h1>
         </div>
       </section>
