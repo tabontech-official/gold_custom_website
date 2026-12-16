@@ -8,7 +8,7 @@ import {Link, useLoaderData} from 'react-router';
 import {Image} from '@shopify/hydrogen';
 import type {Route} from './+types/christmas';
 import {ProductItem} from '~/components/ProductItem';
-import {SaleCountdown} from '~/components/ChristmasFeature';
+import {CHRISTMAS_BANNERS, SaleCountdown} from '~/components/ChristmasFeature';
 import {CacheCatalog} from '~/lib/cache';
 import {productIndexPath} from '~/lib/categories';
 import {cdnLoader} from '~/lib/cdnImage';
@@ -98,9 +98,15 @@ export default function ChristmasPage() {
       <section className="bf-hero" aria-labelledby="bf-hero-title">
         <div className="bf-hero-media">
           <picture>
-            <source media="(min-width: 48.001em)" srcSet="/christmas-desktop.jpg" />
+            <source
+              media={CHRISTMAS_BANNERS.desktop.media}
+              srcSet={CHRISTMAS_BANNERS.desktop.srcSet}
+              sizes={CHRISTMAS_BANNERS.desktop.sizes}
+            />
             <img
-              src="/christmas-mobile.jpg"
+              src={CHRISTMAS_BANNERS.mobile.src}
+              srcSet={CHRISTMAS_BANNERS.mobile.srcSet}
+              sizes={CHRISTMAS_BANNERS.mobile.sizes}
               alt="Gold Custom Christmas jewelry gifts"
               width={1254}
               height={1254}

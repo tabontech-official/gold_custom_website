@@ -276,6 +276,10 @@
     left: 35%;
     aspect-ratio: auto;
   }
+  /* The jewelry sits right of centre in the banner; trim the empty left. */
+  .bf-hero-media img {
+    object-position: 85% center;
+  }
   .bf-hero-media::after {
     background:
       linear-gradient(

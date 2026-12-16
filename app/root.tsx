@@ -47,6 +47,17 @@ import {SITE_POLICIES_QUERY, parseSitePolicies, policySeoDescription} from '~/li
 export type RootLoader = typeof loader;
 
 /**
+ * The stylesheet Layout inlines. The server has the real string; the browser
+ * reads the same text back from the tag the server sent, so the CSS isn't
+ * downloaded again inside the root JS chunk (about half of that file). Read once
+ * at module load, before hydration, so if React ever rebuilds the document it
+ * still has the full stylesheet to put back.
+ */
+const inlineCss = import.meta.env.SSR
+  ? appStylesInline
+  : (document.getElementById('app-css')?.innerHTML ?? '');
+
+/**
  * Sitewide SEO defaults. Child routes call `getSeoMeta` with their own config,
  * which overrides these per-key — so this supplies the title template,
  * og:site_name and the Organization/WebSite graph on every page without each
@@ -349,15 +360,10 @@ export function Layout({children}: {children?: React.ReactNode}) {
           with real numbers rather than re-derive them:
 
             document      19.7 KB -> ~45 KB brotli
-            root JS chunk  8.2 KB -> 33.4 KB brotli
             CSS request    25 KB + ~1,600 ms of connection -> gone
 
-          The JS growth is the same CSS a second time: `Layout` is universal, so
-          the string ships in the client bundle as well to keep hydration
-          matching. It is a string literal, not code — no parse or execute cost,
-          just bytes on an async chunk that lands after first paint. Net +25 KB
-          transfer for roughly -1.2 s of FCP, which is the right way round for a
-          storefront whose mobile traffic mostly arrives cold from search.
+          The CSS is not shipped a second time in the root JS chunk: the browser
+          reads it back out of this tag. See `inlineCss` above.
 
           The alternative — splitting app.css per route — was measured too and
           is the worse deal: only ~36% of the sheet is exclusive to a single
@@ -372,7 +378,10 @@ export function Layout({children}: {children?: React.ReactNode}) {
         {import.meta.env.DEV ? (
           <link rel="stylesheet" href={appStyles} />
         ) : (
-          <style dangerouslySetInnerHTML={{__html: appStylesInline}} />
+          <style
+            id="app-css"
+            dangerouslySetInnerHTML={{__html: inlineCss}}
+          />
         )}
         {/*
           Organization + WebSite must appear on every page, but a child route's

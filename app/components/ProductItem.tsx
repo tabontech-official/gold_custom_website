@@ -199,6 +199,15 @@ export function ProductItem({
               className="product-image"
               loading={loading ?? 'lazy'}
               sizes={sizes}
+              /* 200-1300px in 100px steps. Hydrogen's default steps by 200, so
+                 a phone needing 455px was sent 600px — and it runs to 3000px,
+                 which no card comes near. */
+              srcSetOptions={{
+                intervals: 12,
+                startingWidth: 200,
+                incrementSize: 100,
+                placeholderWidth: 100,
+              }}
             />
           )}
           {video && <CardVideo video={video} active={previewing} />}

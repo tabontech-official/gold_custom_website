@@ -340,8 +340,11 @@ export function CoverflowCarousel({items}: {items: CoverflowItem[]}) {
               {item.image ? (
                 <img
                   src={cdnWidth(item.image, 700)}
-                  srcSet={`${cdnWidth(item.image, 420)} 420w, ${cdnWidth(item.image, 700)} 700w, ${cdnWidth(item.image, 1000)} 1000w`}
-                  sizes="(max-width: 48em) 350px, 500px"
+                  srcSet={`${cdnWidth(item.image, 420)} 420w, ${cdnWidth(item.image, 560)} 560w, ${cdnWidth(item.image, 700)} 700w, ${cdnWidth(item.image, 1000)} 1000w`}
+                  /* Card height x the photos' 5:4, since height sets the crop:
+                     the active card is 58vw (max 250px) tall on phones and up
+                     to 436px on desktop. */
+                  sizes="(max-width: 48em) min(73vw, 313px), 545px"
                   alt={item.title}
                   /* Off the main thread, so a decode can't land mid-drag. */
                   decoding="async"

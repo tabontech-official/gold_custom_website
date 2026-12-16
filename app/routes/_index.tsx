@@ -10,7 +10,7 @@ import type {
 } from 'storefrontapi.generated';
 import {ProductItem} from '~/components/ProductItem';
 import {MarketBar} from '~/components/MarketBar';
-import {ChristmasFeature} from '~/components/ChristmasFeature'; // CHRISTMAS 2026 — TEMPORARY
+import {CHRISTMAS_BANNERS, ChristmasFeature} from '~/components/ChristmasFeature'; // CHRISTMAS 2026 — TEMPORARY
 import {CoverflowCarousel} from '~/components/CoverflowCarousel';
 import {DragScroller} from '~/components/DragScroller';
 import {cdnWidth} from '~/lib/cdnImage';
@@ -45,14 +45,24 @@ import {policySeoDescription, type SitePolicies} from '~/lib/sitePolicies';
 /** One-switch seasonal takeover: restores the Shopify hero when set false. */
 const BLACK_FRIDAY_HOMEPAGE = false;
 
-/** CHRISTMAS 2026 — TEMPORARY. Non-null = <ChristmasFeature /> replaces the hero
- *  (this entry only feeds the LCP image preload). Set to null, or delete it,
- *  its uses below, the ChristmasFeature import and public/christmas-{desktop,mobile}.jpg,
- *  to bring back the Shopify hero. */
-const CHRISTMAS_HERO: HeroContent | null = {
-  slides: [{image: '/christmas-desktop-banner2.jpg', text: null, position: 'left'}],
-  mobileSlides: [{image: '/christmas-mobile-banner.jpg', text: null, position: 'left'}],
-};
+/** CHRISTMAS 2026 — TEMPORARY. true = <ChristmasFeature /> replaces the hero.
+ *  Set to false, or delete it, its uses below, the ChristmasFeature import and
+ *  public/christmas-{desktop,mobile}*, to bring back the Shopify hero. */
+const CHRISTMAS_HERO = true;
+
+/** Same srcset/sizes/media as the <picture>, or the banner downloads twice. */
+const christmasPreloadTags = () =>
+  Object.values(CHRISTMAS_BANNERS).map(({media, src, srcSet, sizes}) => ({
+    tagName: 'link',
+    rel: 'preload',
+    as: 'image',
+    type: 'image/webp',
+    href: src,
+    imageSrcSet: srcSet,
+    imageSizes: sizes,
+    media,
+    fetchpriority: 'high',
+  }));
 
 const campaignWithHero = (campaigns?: PromotionalCampaign[]) =>
   campaigns?.find((c) => isCampaignValid(c) && (c.desktopHero || c.mobileHero));
@@ -74,8 +84,8 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
       url: origin,
       jsonLd: data?.faqs?.length ? [buildFaqJsonLd(data.faqs)] : undefined,
     }),
-    ...(BLACK_FRIDAY_HOMEPAGE ? [] : heroPreloadTags(
-      CHRISTMAS_HERO ?? (() => {
+    ...(BLACK_FRIDAY_HOMEPAGE ? [] : CHRISTMAS_HERO ? christmasPreloadTags() : heroPreloadTags(
+      (() => {
         const campaign = campaignWithHero((rootDataFrom(matches) as any)?.promotionalCampaigns);
         if (!campaign?.desktopHero) return data?.hero ?? null;
         return {
@@ -1804,6 +1814,12 @@ function JournalCard({article}: {article: JournalArticle}) {
         {article.image && (
           <img
             src={cdnWidth(article.image.url, 800)}
+            srcSet={[480, 680, 800]
+              .map((w) => `${cdnWidth(article.image!.url, w)} ${w}w`)
+              .join(', ')}
+            // Wider than the card (78vw, max 340px): a 16:9 photo filling a
+            // 3:2 box is drawn 1.185x the box's width and cropped.
+            sizes="(min-width: 436px) 403px, 93vw"
             alt={article.image.altText || decodeHtmlEntities(article.title)}
             // Always lazy: the Journal sits near the bottom of the homepage, so
             // "the first three" were never on screen at load — they were just

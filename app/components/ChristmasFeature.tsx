@@ -42,6 +42,32 @@ export function SaleCountdown() {
 }
 
 /**
+ * The banner's resized copies. /public files can't be resized on the fly, so
+ * each width is its own file, exported from the .png of the same name.
+ * Also used by /christmas, and by the preloads in _index.tsx: if those
+ * disagree, the browser downloads the banner twice.
+ *
+ * Desktop `sizes`: the banner is cropped by its height, so it is drawn wider
+ * than its half of the page (858px on a 1350px screen).
+ */
+export const CHRISTMAS_BANNERS = {
+  mobile: {
+    media: '(max-width: 48em)',
+    src: '/christmas-mobile-banner-750.webp',
+    srcSet:
+      '/christmas-mobile-banner-750.webp 750w, /christmas-mobile-banner-1254.webp 1254w',
+    sizes: '100vw',
+  },
+  desktop: {
+    media: '(min-width: 48.001em)',
+    src: '/christmas-desktop-banner2-1536.webp',
+    srcSet:
+      '/christmas-desktop-banner2-900.webp 900w, /christmas-desktop-banner2-1200.webp 1200w, /christmas-desktop-banner2-1536.webp 1536w',
+    sizes: '64vw',
+  },
+};
+
+/**
  * CHRISTMAS 2026 — TEMPORARY homepage takeover (replaces the hero).
  * Reuses the Black Friday split layout CSS (.black-friday-feature*) still in
  * app.css; the green/gold Christmas colours live in app/styles/christmas.css.
@@ -80,17 +106,18 @@ export function ChristmasFeature() {
         <SaleCountdown />
       </div>
       <div className="black-friday-feature-media">
-        {/* Same files as the preloads in _index.tsx. Previous banners, kept for
-            rollback: /christmas-desktop.jpg and /christmas-mobile.jpg. */}
         <picture>
           <source
-            media="(min-width: 48.001em)"
-            srcSet="/christmas-desktop-banner2.jpg"
+            media={CHRISTMAS_BANNERS.desktop.media}
+            srcSet={CHRISTMAS_BANNERS.desktop.srcSet}
+            sizes={CHRISTMAS_BANNERS.desktop.sizes}
             width={1536}
             height={1024}
           />
           <img
-            src="/christmas-mobile-banner.jpg"
+            src={CHRISTMAS_BANNERS.mobile.src}
+            srcSet={CHRISTMAS_BANNERS.mobile.srcSet}
+            sizes={CHRISTMAS_BANNERS.mobile.sizes}
             alt="Gold Custom Christmas jewellery"
             width={1254}
             height={1254}

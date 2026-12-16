@@ -192,7 +192,7 @@ export function Header({
   const logoSrc =
     shop.brand?.logo?.image?.url ??
     'https://cdn.shopify.com/s/files/1/0806/9568/9464/files/gold-custom-logo.png?v=1795073155';
-  const logoUrl = (scale: number) => cdnWidth(logoSrc, 360 * scale);
+  const logoUrl = (width: number) => cdnWidth(logoSrc, width);
 
   return (
     <>
@@ -239,11 +239,15 @@ export function Header({
              * 360px covers the widest this renders at 1x (the desktop width
              * clamp's 22.4rem ceiling — width and height are deliberately
              * decoupled in CSS now, so this tracks the WIDTH clamp, not the
-             * source's own ratio), with 2x/3x for dense screens. The CDN
-             * returns these as AVIF/WebP at a fraction of the source's size.
+             * source's own ratio); phones get 14.85rem (238px). The larger
+             * widths are for dense screens. The CDN returns these as AVIF/WebP
+             * at a fraction of the source's size.
              */
-            src={logoUrl(1)}
-            srcSet={`${logoUrl(1)} 1x, ${logoUrl(2)} 2x, ${logoUrl(3)} 3x`}
+            src={logoUrl(360)}
+            srcSet={[360, 480, 720, 1080]
+              .map((w) => `${logoUrl(w)} ${w}w`)
+              .join(', ')}
+            sizes="(max-width: 48em) 238px, 360px"
             /**
              * The file's own dimensions: CSS sets the height and `width:
              * auto`, so what these are for is the aspect ratio the browser
