@@ -691,7 +691,7 @@ export default function Product() {
     product.selectedOrFirstAvailableVariant,
     getAdjacentAndFirstAvailableVariants(product),
   );
-  const campaignPricing = promotionPricing(product, selectedVariant, root?.promotionalCampaign);
+  const campaignPricing = promotionPricing(product, selectedVariant, root?.promotionalCampaigns);
   // A Shopify compare-at markdown (no campaign): same "% OFF" + "Special
   // Offer" badges the product card shows.
   const markdown = campaignPricing?.promotional
@@ -989,8 +989,8 @@ export default function Product() {
             Frequently Bought Together h2; CSS puts it back on the left. */}
         <div className="product-gallery-column">
           <ProductGallery
-            campaignPercent={campaignPricing?.promotional ? Math.round(root.promotionalCampaign.discount) : markdown?.percent}
-            campaignRibbon={campaignPricing?.promotional ? root.promotionalCampaign.badge : null}
+            campaignPercent={campaignPricing?.campaign ? Math.round(campaignPricing.campaign.discount) : markdown?.percent}
+            campaignRibbon={campaignPricing?.campaign?.badge ?? null}
             specialOffer={Boolean(markdown)}
             media={mediaItems}
             selectedImageUrl={galleryLeadImage(

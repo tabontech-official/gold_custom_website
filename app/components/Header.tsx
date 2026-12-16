@@ -171,7 +171,10 @@ export function Header({
   publicStoreDomain,
 }: HeaderProps) {
   const {shop} = header;
-  const campaign = useRouteLoaderData<RootLoader>('root')?.promotionalCampaign;
+  // Only a campaign with "Announcement bar text" filled in gets a bar.
+  const campaign = useRouteLoaderData<RootLoader>('root')?.promotionalCampaigns?.find(
+    ({announcement}) => announcement,
+  );
   const topSentinelRef = useRef<HTMLDivElement>(null);
   useScrolledPastAnnouncement(topSentinelRef);
   const menuBarRef = useRef<HTMLElement>(null);

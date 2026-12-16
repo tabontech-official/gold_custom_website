@@ -14,16 +14,16 @@ export function ProductPrice({
   compareAtPrice?: MoneyV2 | null;
   product?: Parameters<typeof promotionPricing>[0];
 }) {
-  const campaign = useRouteLoaderData<RootLoader>('root')?.promotionalCampaign;
+  const campaigns = useRouteLoaderData<RootLoader>('root')?.promotionalCampaigns;
   const pricing =
     product && price
-      ? promotionPricing(product, {price, compareAtPrice}, campaign)
+      ? promotionPricing(product, {price, compareAtPrice}, campaigns)
       : null;
   const displayedPrice = (pricing?.price as MoneyV2 | undefined) ?? price;
   const displayedComparison =
     (pricing?.compareAtPrice as MoneyV2 | null | undefined) ?? compareAtPrice;
-  const savings = pricing?.promotional && campaign
-    ? {percent: Math.round(campaign.discount), amount: Math.round((Number(displayedComparison?.amount) - Number(displayedPrice?.amount)) * 100) / 100}
+  const savings = pricing?.campaign
+    ? {percent: Math.round(pricing.campaign.discount), amount: Math.round((Number(displayedComparison?.amount) - Number(displayedPrice?.amount)) * 100) / 100}
     : displayedPrice && displayedComparison
       ? savingsFor(displayedPrice.amount, displayedComparison.amount)
       : null;

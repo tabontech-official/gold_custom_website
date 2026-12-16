@@ -1,7 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {Link, useRouteLoaderData} from 'react-router';
 import type {RootLoader} from '~/root';
-import {isProductCampaignEligible} from '~/lib/promotionalCampaign';
 import {Image, Money, useAnalytics} from '@shopify/hydrogen';
 import {cdnLoader} from '~/lib/cdnImage';
 import {analyticsProduct} from '~/lib/analytics';
@@ -74,11 +73,10 @@ export function ProductItem({
   const image = cardImageForVariant(product, filterVariant);
   const badges = cardBadges(product);
   const root = useRouteLoaderData<RootLoader>('root');
-  const campaign = root?.promotionalCampaign;
-  const selectedPrice = filterVariant?.price?.amount ?? product.selectedOrFirstAvailableVariant?.price?.amount ?? product.priceRange?.minVariantPrice?.amount;
-  const campaignEligible = isProductCampaignEligible(product, selectedPrice, campaign);
-  const pricing = promotionPricing(product, filterVariant, campaign);
-  const savings = pricing?.promotional && campaign
+  const pricing = promotionPricing(product, filterVariant, root?.promotionalCampaigns);
+  const campaign = pricing?.campaign;
+  const campaignEligible = Boolean(campaign);
+  const savings = pricing && campaign
     ? {percent: Math.round(campaign.discount), amount: Math.round((Number(pricing.compareAtPrice?.amount) - Number(pricing.price.amount)) * 100) / 100}
     : savingsFor(pricing?.price.amount, pricing?.compareAtPrice?.amount);
   const video = cardVideoSource(product, image);

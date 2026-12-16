@@ -248,7 +248,7 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
     // Add other queries here, so that they are loaded in parallel
   ]);
 
-  return {header, sitePolicies: parseSitePolicies(policiesResponse), promotionalCampaign: parsePromotionalCampaigns(campaignsResponse)};
+  return {header, sitePolicies: parseSitePolicies(policiesResponse), promotionalCampaigns: parsePromotionalCampaigns(campaignsResponse)};
 }
 
 /**
@@ -283,14 +283,15 @@ export function Layout({children}: {children?: React.ReactNode}) {
   const nonce = useNonce();
   const rootData = useRouteLoaderData<RootLoader>('root');
   const revalidator = useRevalidator();
+  // The soonest campaign to finish; the refetch then schedules the next one.
+  const campaignEnd = rootData?.promotionalCampaigns?.map(({end}) => end).sort((a, b) => Date.parse(a) - Date.parse(b))[0];
   useEffect(() => {
-    const end = rootData?.promotionalCampaign?.end;
-    if (!end) return;
-    const delay = Date.parse(end) - Date.now();
+    if (!campaignEnd) return;
+    const delay = Date.parse(campaignEnd) - Date.now();
     if (delay <= 0) return;
     const timeout = window.setTimeout(() => revalidator.revalidate(), Math.min(delay + 1000, 2_147_483_647));
     return () => window.clearTimeout(timeout);
-  }, [rootData?.promotionalCampaign?.end, revalidator.revalidate]);
+  }, [campaignEnd, revalidator.revalidate]);
   const origin = siteOrigin(rootData);
   // Undefined on the error shell, where the root loader never resolved. No
   // tags there is the right outcome — an error page is not a pageview.

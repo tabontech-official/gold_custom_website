@@ -41,7 +41,9 @@ export function isCampaignValid(campaign: PromotionalCampaign | null | undefined
   return Number.isFinite(start) && Number.isFinite(end) && now >= start && now <= end;
 }
 
-export function parsePromotionalCampaigns(data: {metaobjects?: {nodes?: Entry[]}} | null, now = Date.now()): PromotionalCampaign | null {
+/** Every campaign running now: several can be live at once (15% chains, 10% the rest). */
+export function parsePromotionalCampaigns(data: {metaobjects?: {nodes?: Entry[]}} | null, now = Date.now()): PromotionalCampaign[] {
+  const campaigns: PromotionalCampaign[] = [];
   for (const entry of data?.metaobjects?.nodes ?? []) {
     const fields = new Map(entry.fields.map((field) => [field.key, field]));
     const value = (key: string) => fields.get(key)?.value ?? '';
@@ -60,11 +62,18 @@ export function parsePromotionalCampaigns(data: {metaobjects?: {nodes?: Entry[]}
       badge: value('badge_ribbon_text') || null,
       desktopHero: image('hero'),
       mobileHero: image('mobile_hero_section'),
-      announcement: value('announcement') || null,
+      announcement: value('announcement').trim() || null,
     };
-    if (isCampaignValid(campaign, now) && campaign.discount > 0 && campaign.discount < 100 && Number.isFinite(campaign.minimumPrice)) return campaign;
+    if (isCampaignValid(campaign, now) && campaign.discount > 0 && campaign.discount < 100 && Number.isFinite(campaign.minimumPrice)) campaigns.push(campaign);
   }
-  return null;
+  return campaigns;
+}
+
+/** The campaign that prices this product: the biggest discount it qualifies for. */
+export function campaignForProduct(product: Parameters<typeof isProductCampaignEligible>[0], price: number | string | null | undefined, campaigns: PromotionalCampaign[] | null | undefined) {
+  return (campaigns ?? [])
+    .filter((campaign) => isProductCampaignEligible(product, price, campaign))
+    .reduce<PromotionalCampaign | null>((best, campaign) => (best && best.discount >= campaign.discount ? best : campaign), null);
 }
 
 export function isProductCampaignEligible(product: {id?: string | null; collections?: {nodes?: {id?: string | null}[]} | null}, price: number | string | null | undefined, campaign: PromotionalCampaign | null | undefined, now = Date.now()) {

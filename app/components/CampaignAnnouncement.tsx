@@ -9,8 +9,8 @@ export function CampaignAnnouncement({campaign}: {campaign: PromotionalCampaign 
     const interval = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(interval);
   }, [campaign?.id]);
-  if (!isCampaignValid(campaign, now ?? undefined)) return null;
-  const remaining = Math.max(0, Date.parse(campaign!.end) - (now ?? Date.parse(campaign!.start)));
+  if (!campaign?.announcement || !isCampaignValid(campaign, now ?? undefined)) return null;
+  const remaining = Math.max(0, Date.parse(campaign.end) - (now ?? Date.parse(campaign.start)));
   const days = Math.floor(remaining / 86_400_000);
   const hours = Math.floor((remaining / 3_600_000) % 24);
   const minutes = Math.floor((remaining / 60_000) % 60);
@@ -25,7 +25,7 @@ export function CampaignAnnouncement({campaign}: {campaign: PromotionalCampaign 
     <div className="campaign-announcement" aria-label="Current promotion">
       <div className="campaign-announcement-inner">
         <span className="campaign-announcement-eyebrow">Limited-time event</span>
-        <span className="campaign-announcement-text">{campaign!.announcement || 'Exclusive savings for a limited time'}</span>
+        <span className="campaign-announcement-text">{campaign.announcement}</span>
         {now !== null && <div className="campaign-announcement-countdown" role="timer" aria-label={`Offer ends in ${days} days, ${hours} hours, ${minutes} minutes, ${seconds} seconds`}>
           <span className="campaign-announcement-ends">Ends in</span>
           {units.map(({value, label}) => (

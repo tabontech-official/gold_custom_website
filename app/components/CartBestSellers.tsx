@@ -20,7 +20,7 @@ export function CartBestSellers({
 }) {
   const {type, close} = useAside();
   const {publish} = useAnalytics();
-  const campaign = useRouteLoaderData<RootLoader>('root')?.promotionalCampaign;
+  const campaigns = useRouteLoaderData<RootLoader>('root')?.promotionalCampaigns;
   const [products, setProducts] = useState<any[] | null>(null);
   const needed = empty && !products && (layout === 'page' || type === 'cart');
 
@@ -54,7 +54,7 @@ export function CartBestSellers({
       ) : (
         <div className="cart-rows">
           {products.map((product) => {
-            const price = promotionPricing(product, null, campaign)?.price;
+            const price = promotionPricing(product, null, campaigns)?.price;
             return (
               <div className="cart-row" key={product.id}>
                 {product.featuredImage && (

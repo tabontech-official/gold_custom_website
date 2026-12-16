@@ -1,5 +1,5 @@
 import {Await, useLoaderData, Link, useRouteLoaderData} from 'react-router';
-import {isCampaignValid} from '~/lib/promotionalCampaign';
+import {isCampaignValid, type PromotionalCampaign} from '~/lib/promotionalCampaign';
 import type {Route} from './+types/_index';
 import {backCachedLoad} from '~/lib/backCache';
 import {Suspense, useCallback, useEffect, useRef, useState} from 'react';
@@ -54,6 +54,9 @@ const CHRISTMAS_HERO: HeroContent | null = {
   mobileSlides: [{image: '/christmas-mobile-banner.jpg', text: null, position: 'left'}],
 };
 
+const campaignWithHero = (campaigns?: PromotionalCampaign[]) =>
+  campaigns?.find((c) => isCampaignValid(c) && (c.desktopHero || c.mobileHero));
+
 export const meta: Route.MetaFunction = ({data, matches}) => {
   const origin = siteOrigin(rootDataFrom(matches));
   const policies = (rootDataFrom(matches) as any)?.sitePolicies as
@@ -73,8 +76,8 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
     }),
     ...(BLACK_FRIDAY_HOMEPAGE ? [] : heroPreloadTags(
       CHRISTMAS_HERO ?? (() => {
-        const campaign = (rootDataFrom(matches) as any)?.promotionalCampaign;
-        if (!isCampaignValid(campaign) || !campaign?.desktopHero) return data?.hero ?? null;
+        const campaign = campaignWithHero((rootDataFrom(matches) as any)?.promotionalCampaigns);
+        if (!campaign?.desktopHero) return data?.hero ?? null;
         return {
           slides: [{image: campaign.desktopHero, text: null, position: 'left'}],
           mobileSlides: campaign.mobileHero
@@ -385,8 +388,8 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 export default function Homepage() {
   const data = useLoaderData<typeof loader>();
   const root = useRouteLoaderData<any>('root');
-  const campaign = root?.promotionalCampaign;
-  const campaignHero = isCampaignValid(campaign) && (campaign.desktopHero || campaign.mobileHero)
+  const campaign = campaignWithHero(root?.promotionalCampaigns);
+  const campaignHero = campaign
     ? {
         slides: [{image: campaign.desktopHero ?? data.hero?.slides?.[0]?.image ?? campaign.mobileHero!, text: null, position: 'left' as const}],
         mobileSlides: campaign.mobileHero
