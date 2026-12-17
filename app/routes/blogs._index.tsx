@@ -214,7 +214,7 @@ const BLOG_ARTICLES_QUERY = `#graphql
           description
         }
         # ponytail: all posts at once; past 250 this needs paging again.
-        articles(first: 250) {
+        articles(first: 250, sortKey: PUBLISHED_AT, reverse: true) {
           nodes {
             ...ArticleItem
           }
