@@ -26,7 +26,7 @@
   )::after {
   content: '';
   position: absolute;
-  /* top: -12px; */
+  top: -12px;
   right: -10px;
   width: 34px;
   height: 28px;
@@ -77,8 +77,8 @@
   }
 }
 
-/* Custom-jewelry hero: cap on the "Call" button, not on "Start your design". */
-body [aria-labelledby='custom-title'] .showroom-btn--gold::after {
+/* Two buttons together (showroom, custom jewelry): only the last one wears a cap. */
+body .showroom-btn:has(~ .showroom-btn)::after {
   content: none;
 }
 
