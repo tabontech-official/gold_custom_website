@@ -21,7 +21,7 @@ const inCollections = (...handles: string[]) => ({
 assert.equal(searchIndexQuery('  '), '');
 assert.equal(
   searchIndexQuery('0.5ct Rings) OR *'),
-  '(title:0.5ct* OR product_type:0.5ct*) AND (title:ring* OR product_type:ring*) AND (title:or* OR product_type:or*)',
+  '(title:0.5* OR product_type:0.5*) AND (title:ring* OR product_type:ring*) AND (title:or* OR product_type:or*)',
 );
 assert.equal(searchIndexQuery('tag:"Crown Pendant"'), '(tag:"Crown Pendant")');
 

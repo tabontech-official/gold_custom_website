@@ -26,6 +26,7 @@ import {groupProducts} from './productGroups.ts';
 import {
   isFieldQualifiedTerm,
   namedPieces,
+  plainText,
   productsMatchingTerm,
   singular,
 } from './search.ts';
@@ -60,12 +61,17 @@ export type SearchIndexProduct = Omit<FacetSource, 'options'> & {
 /**
  * `products(query:)` for a search term: every word starting a word of the title
  * or product type, the rule productsMatchingTerm then applies exactly. Only
- * letters, digits and inner dots ("0.5ct") get through, so nothing a shopper
+ * letters, digits and inner dots ("0.5") get through, so nothing a shopper
  * types can be read as query syntax. '' when there is nothing to search for.
  */
 export function searchIndexQuery(term: string): string {
   if (isFieldQualifiedTerm(term)) return `(${term.trim()})`;
-  const words = term.toLowerCase().match(/[a-z0-9]+(?:\.[a-z0-9]+)*/g) ?? [];
+  const words =
+    plainText(term)
+      // Shopify reads "2.40CT" as one word, which "ct*" does not start. The
+      // unit is left for productsMatchingTerm to check.
+      .replace(/(\d\.\d+)\s*(?:ct|mm)\b/g, '$1')
+      .match(/[a-z0-9]+(?:\.[a-z0-9]+)*/g) ?? [];
   return words
     .map(singular)
     .map((word) => `(title:${word}* OR product_type:${word}*)`)

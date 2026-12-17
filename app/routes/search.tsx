@@ -72,7 +72,7 @@ export default function SearchPage() {
   const data = useLoaderData<typeof loader>();
   const [searchParams] = useSearchParams();
   if (data.type === 'predictive') return null;
-  const {term, result, error, facets, matched} = data;
+  const {term, result, error, facets, matched, filtered} = data;
 
   const hasResults = Boolean(term) && Boolean(result?.total);
   const isListView = searchParams.get('view') === 'list';
@@ -82,7 +82,7 @@ export default function SearchPage() {
   const browsedTag = tagFromSearchTerm(term);
 
   const results = !hasResults ? (
-    <SearchResults.Empty filtered={matched !== undefined} />
+    <SearchResults.Empty filtered={filtered} />
   ) : (
     <SearchResults result={result} term={term}>
       {({pages, products, term}) => (
@@ -259,6 +259,8 @@ export const SEARCH_QUERY = `#graphql
     $term: String!
     $partialTerm: String!
     $skuTerm: String!
+    $titleQuery: String!
+    $hasDecimal: Boolean!
     $sortKey: SearchSortKeys
     $reverse: Boolean
   ) @inContext(country: $country, language: $language) {
@@ -321,6 +323,14 @@ export const SEARCH_QUERY = `#graphql
         ...on Product {
           ...SearchProduct
         }
+      }
+    }
+    # Only for a decimal ("2.4"): search ranks the 2.4x titles among 1,000 loose
+    # hits, past the 250 fetched. This returns every one.
+    byTitle: products(first: $first, query: $titleQuery)
+      @include(if: $hasDecimal) {
+      nodes {
+        ...SearchProduct
       }
     }
   }
@@ -424,24 +434,6 @@ async function loadSearchIndex(
 }
 
 /**
- * Applies the shopper's chosen sort AFTER relevance filtering, never before —
- * the Shopify query itself always runs in RELEVANCE order (see regularSearch).
- * "Most relevant" is already in that order, so this only has work to do for
- * the two price options.
- */
-function sortSearchProducts<
-  T extends {priceRange: {minVariantPrice: {amount: string}}},
->(nodes: T[], sort: {sortKey: string; reverse: boolean}): T[] {
-  if (sort.sortKey !== 'PRICE') return nodes;
-  const sorted = [...nodes].sort(
-    (a, b) =>
-      Number(a.priceRange.minVariantPrice.amount) -
-      Number(b.priceRange.minVariantPrice.amount),
-  );
-  return sort.reverse ? sorted.reverse() : sorted;
-}
-
-/**
  * Regular search fetcher
  */
 async function regularSearch({
@@ -475,22 +467,23 @@ async function regularSearch({
   // the true matches — it would sort the 250 cheapest products that match ANY
   // word, most of which productsMatchingTerm below then throws out. Fetching
   // by relevance keeps the true matches in the batch; price ordering is applied
-  // after filtering, see sortSearchProducts.
+  // over the whole index, see filterSearch.
   //
-  // No pagination: 250 is the Storefront API's own ceiling on `first`, fetched
-  // once, filtered, shown in full — no "Load more". There used to be a cursor
+  // The first view is this one fetch, at the API's ceiling of 250 a search,
+  // filtered and shown in full. Load More then reads from the index, which holds
+  // every match — never from this query's own pages. There used to be a cursor
   // walk here (pageBy: 48 + Hydrogen's <Pagination>), but Shopify's `pageInfo`
   // describes the RAW, unfiltered connection: it has no idea productsMatchingTerm
   // is about to throw most of a page away, so `hasNextPage` could point at a
   // page with zero real matches after filtering — the shopper had results,
-  // clicked Load more, and the grid went blank. A single generous fetch has no
-  // "next page" to be wrong about: everything that matches is on screen already.
+  // clicked Load more, and the grid went blank.
   const {
     errors,
     pages,
     products,
     partial,
     bySku,
+    byTitle,
   }: {errors?: Array<{message: string}>} & RegularSearchQuery =
     await storefront.query(SEARCH_QUERY, {
       cache: CacheCatalog(),
@@ -499,6 +492,7 @@ async function regularSearch({
         term,
         partialTerm: withTrailingWildcard(term),
         skuTerm: `${skuQuery(term)}*`,
+        ...decimalTitleQuery(term),
         sortKey: 'RELEVANCE',
         reverse: false,
       },
@@ -524,7 +518,10 @@ async function regularSearch({
   const seenExact = new Set(products.nodes.map((product) => product.id));
   const wordMatched = productsMatchingTerm(term, [
     ...products.nodes,
-    ...(partial?.nodes ?? []).filter((product) => !seenExact.has(product.id)),
+    ...uniqueById([
+      ...(partial?.nodes ?? []),
+      ...(byTitle?.nodes ?? []),
+    ]).filter((product) => !seenExact.has(product.id)),
   ]);
 
   // In relevance order.
@@ -544,18 +541,30 @@ async function regularSearch({
         sort.sortKey !== 'PRICE' ? null : sort.reverse ? 'desc' : 'asc',
     });
 
+  /** Every card, in order. A SKU is in no title, so its hits are added here. */
+  const allIds = (products: SearchIndexProduct[]) => {
+    const {ids} = narrow(products);
+    return isFiltered ? ids : [...new Set([...seenViaSku, ...ids])];
+  };
+
   // Grouped last, so each group's card is its first product in the order the
-  // shopper actually sees — including a price sort.
-  let nodes = isFiltered ? [] : groupProducts(sortSearchProducts(matches, sort));
-  let matched: number | undefined;
-  if (isFiltered) {
-    const {ids} = narrow(await index);
-    const show = Number(url.searchParams.get('show'));
+  // shopper actually sees.
+  let nodes = groupProducts(matches);
+  let matched: number | Promise<number>;
+  const show = Number(url.searchParams.get('show'));
+  // Filters, a price sort and Load More are only right over every match.
+  if (isFiltered || sort.sortKey === 'PRICE' || show > 0) {
+    const ids = allIds(await index);
     nodes = (await loadCards(
       storefront,
       ids.slice(0, show > 0 ? show : SEARCH_BATCH),
     )) as unknown as typeof nodes;
     matched = ids.length;
+  } else {
+    const shown = nodes.length;
+    matched = index
+      .then((products) => allIds(products).length)
+      .catch(() => shown);
   }
 
   const filtered = {
@@ -578,6 +587,7 @@ async function regularSearch({
     term,
     error,
     result: {total, items: filtered},
+    filtered: isFiltered,
     matched,
     facets: index
       .then((products) => narrow(products).groups)
@@ -665,6 +675,16 @@ function withTrailingWildcard(term: string) {
   return [...words.slice(0, -1), `${words[words.length - 1]}*`].join(' ');
 }
 
+/** Variables for the `byTitle` pass, which runs only for a decimal like "2.4". */
+const decimalTitleQuery = (term: string) => ({
+  titleQuery: searchIndexQuery(term),
+  hasDecimal: /\d\.\d/.test(term) && !isFieldQualifiedTerm(term),
+});
+
+const uniqueById = <T extends {id: string}>(products: T[]): T[] => [
+  ...new Map(products.map((product) => [product.id, product])).values(),
+];
+
 /**
  * SKU is not one of the fields Shopify's plain free-text search matches — it
  * only reaches title, product type, vendor and tags. variants.sku: is the
@@ -695,6 +715,8 @@ const QUICK_SEARCH_QUERY = `#graphql
     $term: String!
     $partialTerm: String!
     $skuTerm: String!
+    $titleQuery: String!
+    $hasDecimal: Boolean!
     $productCount: Int!
   ) @inContext(country: $country, language: $language) {
     products: search(
@@ -741,6 +763,14 @@ const QUICK_SEARCH_QUERY = `#graphql
         }
       }
     }
+    # Only for a decimal ("2.4"): search ranks the 2.4x titles among 1,000 loose
+    # hits, past the 250 fetched. This returns every one.
+    byTitle: products(first: $productCount, query: $titleQuery)
+      @include(if: $hasDecimal) {
+      nodes {
+        ...PredictiveProduct
+      }
+    }
     predictiveSearch(
       limit: 10,
       limitScope: EACH,
@@ -777,6 +807,7 @@ async function predictiveSearch({
     products,
     partial,
     bySku,
+    byTitle,
     predictiveSearch: suggestions,
     errors,
   } = await storefront.query(QUICK_SEARCH_QUERY, {
@@ -785,6 +816,7 @@ async function predictiveSearch({
       term,
       partialTerm: withTrailingWildcard(term),
       skuTerm: `${skuQuery(term)}*`,
+      ...decimalTitleQuery(term),
       productCount: FALLBACK_SEARCH_POOL,
     },
   });
@@ -804,7 +836,10 @@ async function predictiveSearch({
   const seen = new Set(products.nodes.map((product) => product.id));
   const pool = [
     ...products.nodes,
-    ...(partial?.nodes ?? []).filter((product) => !seen.has(product.id)),
+    ...uniqueById([
+      ...(partial?.nodes ?? []),
+      ...(byTitle?.nodes ?? []),
+    ]).filter((product) => !seen.has(product.id)),
   ];
   // SKU hits are already exact — same reasoning as regularSearch — so they
   // skip productsMatchingTerm and go in first.

@@ -1,4 +1,5 @@
-import {Link, useSearchParams} from 'react-router';
+import {Suspense} from 'react';
+import {Await, Link, useSearchParams} from 'react-router';
 import {urlWithTrackingParams, type RegularSearchReturn} from '~/lib/search';
 import {ProductItem} from '~/components/ProductItem';
 import {getFacetFiltersFromParam} from '~/lib/collectionFilter';
@@ -63,7 +64,7 @@ function SearchResultsPages({term, pages}: PartialSearchResult<'pages'>) {
 function SearchResultsProducts({
   products,
   matched,
-}: PartialSearchResult<'products'> & {matched?: number}) {
+}: PartialSearchResult<'products'> & Pick<RegularSearchReturn, 'matched'>) {
   const [searchParams] = useSearchParams();
 
   if (!products?.nodes.length) {
@@ -79,8 +80,23 @@ function SearchResultsProducts({
   const moreParams = new URLSearchParams(searchParams);
   moreParams.set('show', String(shown + SEARCH_BATCH));
 
-  // `matched` is set only under a filter. Unfiltered, the loader fetches its
-  // whole result in one request, so there is nothing more to load.
+  const loadMore = (total: number) => (
+    <div className="load-more-bar">
+      <span className="load-more-count">
+        {`${shown} of ${Math.max(total, shown)} pieces shown`}
+      </span>
+      {total > shown && (
+        <Link
+          className="load-more-btn"
+          preventScrollReset
+          to={`?${moreParams.toString()}`}
+        >
+          Load More
+        </Link>
+      )}
+    </div>
+  );
+
   return (
     <div className="search-result-section">
       <div className="products-grid">
@@ -94,21 +110,14 @@ function SearchResultsProducts({
           />
         ))}
       </div>
-      {matched !== undefined && (
-        <div className="load-more-bar">
-          <span className="load-more-count">
-            {`${shown} of ${matched} pieces shown`}
-          </span>
-          {matched > shown && (
-            <Link
-              className="load-more-btn"
-              preventScrollReset
-              to={`?${moreParams.toString()}`}
-            >
-              Load More
-            </Link>
-          )}
-        </div>
+      {typeof matched === 'number' ? (
+        loadMore(matched)
+      ) : (
+        <Suspense fallback={null}>
+          <Await resolve={matched} errorElement={null}>
+            {loadMore}
+          </Await>
+        </Suspense>
       )}
     </div>
   );

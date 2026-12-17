@@ -28,8 +28,13 @@ export type RegularSearchReturn = ResultWithItems<
 > & {
   /** Sidebar groups, streamed in after the grid — see lib/searchFacets. */
   facets: Promise<FacetGroup[]>;
-  /** Cards the active filters match in all; unset when nothing is filtered. */
-  matched?: number;
+  /** Whether a filter is on, for the wording of an empty page. */
+  filtered: boolean;
+  /**
+   * Cards matching in all. Streamed in after the first view, which doesn't wait
+   * for the full list ("gold" is 3,300 products).
+   */
+  matched: number | Promise<number>;
 };
 export type PredictiveSearchReturn = ResultWithItems<
   'predictive',
@@ -91,9 +96,22 @@ export function urlWithTrackingParams({
   return `${baseUrl}?${search}`;
 }
 
-/** Words of a string, lowercased, punctuation dropped. */
+/** One spelling for "Men's" / "mens" and for "4 MM" / "4mm". */
+export const plainText = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/(\d)\s+mm\b/g, '$1mm');
+
+const DECIMAL = /\d+\.\d+/;
+
+/**
+ * Words of a string, lowercased, punctuation dropped. A decimal stays whole and
+ * apart from its unit, so "2.48ct" and "2.48 CT" both read as "2.48", "ct".
+ * Split at the dot, "2.4" became "2" and "4", and the search came back empty.
+ */
 const searchWords = (value: string) =>
-  value.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+  plainText(value).match(/\d+\.\d+|[a-z0-9]+/g) ?? [];
 
 /**
  * Crude singular form, so "earrings" and "earring" unify.
@@ -113,7 +131,13 @@ export const singular = (word: string) => {
   return word;
 };
 
-const normalizeWords = (value: string) => searchWords(value).map(singular);
+/** A product's words, plus the whole part of a decimal: "2 ct" finds 2.48 CT. */
+const productWords = (value: string) =>
+  new Set(
+    searchWords(value).flatMap((word) =>
+      DECIMAL.test(word) ? [word, word.split('.')[0]] : [singular(word)],
+    ),
+  );
 
 /**
  * Does `word` appear in `haystack`, allowing the last word of a search to be a
@@ -128,8 +152,12 @@ const normalizeWords = (value: string) => searchWords(value).map(singular);
 const wordInHaystack = (word: string, haystack: Set<string>, partial: boolean) =>
   haystack.has(word) ||
   (partial &&
-    word.length >= 2 &&
-    [...haystack].some((candidate) => candidate.startsWith(word)));
+    [...haystack].some((candidate) =>
+      word.length >= 2
+        ? candidate.startsWith(word)
+        : // A lone digit reaches its unit ("4" → "4mm"), not "48".
+          /^\d[a-z]/.test(candidate) && candidate[0] === word,
+    ));
 
 /**
  * A field-qualified Shopify query — `tag:"Crown Pendant"` from the sidebar's
@@ -204,15 +232,18 @@ export function productsMatchingTerm<
   // Already exact — see isFieldQualifiedTerm. Nothing to narrow.
   if (isFieldQualifiedTerm(term ?? '')) return products;
 
-  const termWords = normalizeWords(term ?? '');
+  const termWords = searchWords(term ?? '').map(singular);
   if (!termWords.length) return products;
 
   return products.filter((product) => {
-    const words = new Set(
-      normalizeWords(`${product.title} ${trustedType(product)}`),
-    );
+    const words = productWords(`${product.title} ${trustedType(product)}`);
+    // A decimal is a prefix wherever it stands: "2.4 ct ring" means 2.40–2.49.
     return termWords.every((word, index) =>
-      wordInHaystack(word, words, index === termWords.length - 1),
+      wordInHaystack(
+        word,
+        words,
+        index === termWords.length - 1 || DECIMAL.test(word),
+      ),
     );
   });
 }
