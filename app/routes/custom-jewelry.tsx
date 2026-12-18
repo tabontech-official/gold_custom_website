@@ -54,17 +54,37 @@ const STEPS = [
 
 /**
  * Laid out like /showroom: black hero panel with the photo beside it, a fact
- * strip, three steps, and the closing band. "Start your design" opens the
- * Jeweler Studio design tool fullscreen over the page.
+ * strip, three steps, and the closing band. "Start your design" swaps those
+ * for the Jeweler Studio design tool, inline under the site header, with a
+ * back button to return.
  */
 export default function CustomJewelry() {
   const [started, setStarted] = useState(false);
-  const start = () => setStarted(true);
+  const toggle = (on: boolean) => {
+    setStarted(on);
+    window.scrollTo({top: 0});
+  };
+  const start = () => toggle(true);
+
+  if (started) {
+    return (
+      <main className="svc-page custom-studio">
+        <div className="section-inner">
+          <button
+            type="button"
+            className="custom-studio-back"
+            onClick={() => toggle(false)}
+          >
+            <span aria-hidden="true">‹</span> Back
+          </button>
+          <JewelerStudio />
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="svc-page">
-      {started && <JewelerStudio />}
-
       <section className="showroom-hero" aria-labelledby="custom-title">
         <div className="showroom-hero-grid">
           <div className="showroom-hero-copy">

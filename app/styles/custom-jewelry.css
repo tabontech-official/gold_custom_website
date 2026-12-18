@@ -16,6 +16,38 @@
   width: 100%;
 }
 
+/* Design tool, inline under the site header once "Start your design" is
+   clicked. */
+.custom-studio {
+  padding: 1.5rem 0 3rem;
+}
+
+.custom-studio-back {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 500;
+  margin-bottom: 1rem;
+  padding: 0.5rem 0;
+  text-decoration: none;
+}
+
+.custom-studio-back span {
+  font-size: 1.4em;
+  line-height: 1;
+  margin-right: 0.25rem;
+}
+
+.custom-studio-back:hover {
+  opacity: 0.7;
+}
+
+.custom-studio-box {
+  min-height: 60vh;
+}
+
 @media (max-width: 60em) {
   .custom-hero-media {
     aspect-ratio: 4 / 3;
