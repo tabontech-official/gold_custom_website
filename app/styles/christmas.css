@@ -224,6 +224,13 @@ body :is(.pgg-stage, .contact-card, .home-journal-card) {
   }
 }
 
+/* No snow on the footer's Services and Customers pages: repairs, custom jewelry,
+   showroom, blog + articles, about, contact, policies, customer privacy. */
+html:has(:is(.svc-page, .blog, .article, .policy-page, .contact-page))::before,
+html:has(:is(.svc-page, .blog, .article, .policy-page, .contact-page))::after {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html::before,
   html::after,

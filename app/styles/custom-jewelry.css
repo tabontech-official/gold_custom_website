@@ -54,3 +54,103 @@
     min-height: 0;
   }
 }
+
+/* Text links inside the copy sections: black, underlined, no colour change. */
+.custom-copy a {
+  color: #000;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.custom-copy a:hover {
+  opacity: 0.65;
+}
+
+.custom-copy a.svc-cta {
+  text-decoration: none;
+}
+
+.custom-copy a.svc-cta:hover {
+  opacity: 1;
+}
+
+/* The quote checklist: numbered rows between hairlines, like .svc-specs. */
+.custom-checklist {
+  border-top: 1px solid var(--svc-rule);
+  counter-reset: step;
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+}
+
+.custom-checklist li {
+  border-bottom: 1px solid var(--svc-rule);
+  color: var(--svc-muted);
+  counter-increment: step;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  padding: 0.9rem 0 0.9rem 3rem;
+  position: relative;
+}
+
+.custom-checklist li::before {
+  color: #000;
+  content: counter(step, decimal-leading-zero);
+  font-size: 0.72rem;
+  font-weight: 700;
+  left: 0;
+  letter-spacing: 0.12em;
+  position: absolute;
+  top: calc(0.9rem + 0.2em);
+}
+
+/* One width for every section: the hero's. .svc-process and .svc-band pad
+   their outside AND their .section-inner, which made them narrower than the
+   rest; drop the outer side padding so all content edges line up. */
+.custom-page .svc-process,
+.custom-page .svc-band {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.custom-page .svc-faq {
+  max-width: none;
+}
+
+/* Fixed column counts, so cards never wrap 3 + 1 or 2 + 1. */
+.custom-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.custom-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Heading column / content column, same 5:7 split as the hero. */
+.custom-page .svc-split {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+@media (max-width: 60em) {
+  .custom-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .custom-page .svc-split {
+    gap: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 48em) {
+  .custom-grid-3,
+  .custom-grid-4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .custom-page .svc-actions .svc-cta {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+}
