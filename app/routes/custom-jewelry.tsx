@@ -146,7 +146,7 @@ export default function CustomJewelry() {
   }
 
   return (
-    <main className="svc-page custom-page">
+    <main className="svc-page svc-aligned">
       <section className="showroom-hero" aria-labelledby="custom-title">
         <div className="showroom-hero-grid">
           <div className="showroom-hero-copy">
@@ -270,7 +270,7 @@ export default function CustomJewelry() {
               <dd>
                 Real 10K or 14K gold in yellow, white or rose. 10K is harder
                 and costs less; 14K has more gold and a richer color. Read{' '}
-                <Link to="/blogs/news/blogs-news-10k-vs-14k-vs-18k-gold">
+                <Link to="/blogs/blogs-news-10k-vs-14k-vs-18k-gold">
                   10K vs 14K vs 18K gold
                 </Link>
                 .

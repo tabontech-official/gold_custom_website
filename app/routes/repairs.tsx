@@ -46,7 +46,10 @@ export const meta: Route.MetaFunction = ({matches}) => {
         },
       } as any,
       buildFaqJsonLd(
-        FAQS.map(({q, a}) => ({question: q, answer: a})),
+        FAQS.filter((faq) => !faq.noSchema).map(({q, a}) => ({
+          question: q,
+          answer: a,
+        })),
       ),
     ],
   });
@@ -64,43 +67,80 @@ const HERO_IMAGE = {
   altText: 'Gold jewelry repair at the Gold Custom bench in Los Angeles',
 };
 
+type Linked = {text: string; to: string};
+
+/** Renders `text` with each `links[].text` phrase turned into a link. */
+function WithLinks({text, links = []}: {text: string; links?: Linked[]}) {
+  const parts: React.ReactNode[] = [];
+  let rest = text;
+  for (const link of links) {
+    const at = rest.indexOf(link.text);
+    if (at < 0) continue;
+    parts.push(
+      rest.slice(0, at),
+      <Link key={link.to + link.text} to={link.to}>
+        {link.text}
+      </Link>,
+    );
+    rest = rest.slice(at + link.text.length);
+  }
+  parts.push(rest);
+  return <>{parts}</>;
+}
+
 /**
  * Services only: no turnaround times and no prices. Every repair is quoted
  * after inspection, and a promise we cannot keep is worse than none. The page
- * and its Service markup both read this list.
+ * and its Service markup both read this list (the markup takes the plain
+ * text; `links` only marks phrases to link on the page).
  */
-const SERVICES = [
+const SERVICES: {title: string; body: string; links?: Linked[]}[] = [
   {
     title: 'Ring repair & resizing',
-    body: 'Ring sizing, prong retipping, band replacement and wedding set soldering.',
+    body: "We size rings up or down, retip worn prongs, replace thin or cracked bands and solder wedding sets together so they sit straight. Bring the ring in and we'll measure your finger at the counter, or tell us the size you need when you mail it in (our ring size guide shows how to measure at home). We work on 10K, 14K and 18K gold, including rings bought somewhere else. Need a new ring instead? See our gold rings.",
+    links: [
+      {text: 'ring size guide', to: '/blogs/how-to-find-your-ring-size-at-home'},
+      {text: 'gold rings', to: '/collections/rings'},
+    ],
   },
   {
     title: 'Gold chain repair',
-    body: 'Broken chains, Cuban links, clasps, lengthening and laser welding.',
+    body: "Broken chain, a link that came apart or a clasp that won't close? We repair Cuban, Franco, rope and other link chains, replace clasps, lengthen chains and laser-weld breaks so the repair is hard to spot. Bring the pieces in, even if a link is missing. Looking for a new chain? Browse gold chains.",
+    links: [{text: 'gold chains', to: '/collections/chains'}],
   },
   {
     title: 'Bracelet repair',
-    body: 'Tennis bracelets, bangles, broken links, clasps and resizing.',
+    body: "A tennis bracelet with a loose stone, a bangle that's bent, or a link bracelet with a broken link or clasp? We fix all of them, replace clasps and resize bracelets so they fit your wrist. Bring the bracelet in or mail it with a note of the fit you want. Shopping for a new one? See our gold bracelets and tennis bracelets.",
+    links: [
+      {text: 'gold bracelets', to: '/collections/bracelets'},
+      {text: 'tennis bracelets', to: '/collections/tennis-bracelets'},
+    ],
   },
   {
     title: 'Diamond & stone setting',
-    body: 'Loose stones tightened, lost stones replaced, pavé and bezel repair.',
+    body: 'We tighten loose stones, replace lost ones and repair pavé and bezel settings. Every piece is photographed and its stones are plotted when you drop it off, and stones never leave our shop. Want a new diamond piece instead? See our diamond jewelry.',
+    links: [{text: 'diamond jewelry', to: '/collections/diamond'}],
   },
   {
     title: 'Earring & pendant repair',
-    body: 'Posts, backs, hoop hinges, pendant bails and nameplates.',
+    body: "We replace earring posts and backs, fix hoop hinges that won't close, and repair or replace pendant bails so the pendant hangs right on your chain. Nameplates with a broken letter or loose link can be fixed too. Browse our gold earrings and gold pendants.",
+    links: [
+      {text: 'gold earrings', to: '/collections/earrings'},
+      {text: 'gold pendants', to: '/collections/pendants'},
+    ],
   },
   {
     title: 'Polishing & engraving',
-    body: 'Cleaning, polishing, dent removal, rhodium plating and engraving.',
+    body: 'We clean and polish gold to bring back its shine, remove dents and scratches, and re-plate white gold with rhodium so it looks bright again. We also engrave names, dates and short messages on rings, pendants and bracelets, a simple way to make a gift personal.',
   },
   {
     title: 'Restoration & redesign',
-    body: 'Antique and heirloom restoration, or old gold made into a new piece.',
+    body: "Have an antique or a family piece that's worn or damaged? We restore heirlooms with care, or turn old gold you no longer wear into something new, such as a pendant or a ring. Tell us your idea and see our custom gold jewelry service.",
+    links: [{text: 'custom gold jewelry', to: '/custom-jewelry'}],
   },
   {
     title: 'Watch & pearl services',
-    body: 'Watch batteries, band sizing, crystals and pearl restringing.',
+    body: 'We replace watch batteries, size watch bands and replace scratched or cracked crystals. We also restring pearl necklaces and bracelets so they hang evenly and stay secure.',
   },
 ];
 
@@ -119,7 +159,7 @@ const STEPS = [
   },
 ];
 
-const FAQS = [
+const FAQS: {q: string; a: string; links?: Linked[]; noSchema?: boolean}[] = [
   {
     q: 'Where can I get jewelry repaired near me in Los Angeles?',
     a: 'At Gold Custom, 550 S Hill St #660, in the Downtown LA Jewelry District. No appointment needed.',
@@ -140,22 +180,45 @@ const FAQS = [
     q: 'Is the repair guaranteed?',
     a: 'Yes. Workmanship is warrantied for six months in normal wear.',
   },
+  /* Shown on the page only, not in the FAQPage markup. */
+  {
+    q: 'How long does a jewelry repair take?',
+    a: 'It depends on the repair and how much work the piece needs. We look at it first and give you the timing with your free estimate, before any work starts.',
+    noSchema: true,
+  },
+  {
+    q: 'Can you fix a broken Cuban link chain?',
+    a: 'Yes. We repair broken Cuban link chains and clasps and can laser-weld the break. Bring every piece you have. Our Cuban link chains guide has care tips to keep it from happening again.',
+    links: [{text: 'Cuban link chains guide', to: '/blogs/cuban-link-chains-guide'}],
+    noSchema: true,
+  },
+  {
+    q: 'Can I mail my jewelry for repair?',
+    a: "Yes. Ship it insured to our showroom at 550 S Hill St #660, Los Angeles, CA 90013 with your name, phone number and what you'd like fixed. We'll send a quote before any work starts, and we ship it back insured, free on repairs over $250.",
+    noSchema: true,
+  },
+  {
+    q: 'Do you clean and polish jewelry?',
+    a: 'Yes. We clean, polish and remove dents, and can re-plate white gold with rhodium. Want something new made from an old piece? See custom gold jewelry.',
+    links: [{text: 'custom gold jewelry', to: '/custom-jewelry'}],
+    noSchema: true,
+  },
 ];
 
 export default function Repairs() {
   const root = useRouteLoaderData<any>('root');
   const policies = root?.sitePolicies as SitePolicies | undefined;
   return (
-    <main className="svc-page">
+    <main className="svc-page svc-aligned">
       <section className="showroom-hero" aria-labelledby="repairs-title">
         <div className="showroom-hero-grid">
           <div className="showroom-hero-copy">
             <h1 id="repairs-title" className="showroom-title">
-              Jewelry{' '}
+              Jewelry Repair{' '}
               <br />
-              repair in{' '}
+              in Downtown{' '}
               <br />
-              Los Angeles.
+              Los Angeles
             </h1>
             <p className="showroom-lede">
               Ring resizing, gold chain repair, stone setting, polishing and
@@ -197,16 +260,18 @@ export default function Repairs() {
         </ul>
       </section>
 
-      <section className="section-inner svc-section">
+      <section className="section-inner svc-section custom-copy">
         <div className="svc-section-head">
           <p className="svc-kicker">What we repair</p>
           <h2>Our jewelry repair services.</h2>
         </div>
-        <div className="svc-grid svc-grid--four">
+        <div className="svc-grid repair-services">
           {SERVICES.map((service) => (
             <article className="svc-card" key={service.title}>
               <h3>{service.title}</h3>
-              <p>{service.body}</p>
+              <p>
+                <WithLinks text={service.body} links={service.links} />
+              </p>
             </article>
           ))}
         </div>
@@ -218,7 +283,7 @@ export default function Repairs() {
             <p className="svc-kicker">Three steps, no surprises</p>
             <h2>How our jewelry repair works.</h2>
           </div>
-          <div className="svc-grid">
+          <div className="svc-grid custom-grid-3">
             {STEPS.map((step) => (
               <article className="svc-card" key={step.title}>
                 <h3>{step.title}</h3>
@@ -229,7 +294,7 @@ export default function Repairs() {
         </div>
       </section>
 
-      <section className="section-inner svc-section">
+      <section className="section-inner svc-section custom-copy">
         <div className="svc-section-head">
           <p className="svc-kicker">Questions</p>
           <h2>Jewelry repair questions, answered.</h2>
@@ -238,7 +303,9 @@ export default function Repairs() {
           {FAQS.map((faq) => (
             <details className="svc-faq-item" key={faq.q}>
               <summary>{faq.q}</summary>
-              <p>{faq.a}</p>
+              <p>
+                <WithLinks text={faq.a} links={faq.links} />
+              </p>
             </details>
           ))}
         </div>

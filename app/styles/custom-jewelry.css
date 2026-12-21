@@ -108,13 +108,13 @@
 /* One width for every section: the hero's. .svc-process and .svc-band pad
    their outside AND their .section-inner, which made them narrower than the
    rest; drop the outer side padding so all content edges line up. */
-.custom-page .svc-process,
-.custom-page .svc-band {
+.svc-aligned .svc-process,
+.svc-aligned .svc-band {
   padding-left: 0;
   padding-right: 0;
 }
 
-.custom-page .svc-faq {
+.svc-aligned .svc-faq {
   max-width: none;
 }
 
@@ -128,7 +128,7 @@
 }
 
 /* Heading column / content column, same 5:7 split as the hero. */
-.custom-page .svc-split {
+.svc-aligned .svc-split {
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
 }
 
@@ -137,7 +137,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .custom-page .svc-split {
+  .svc-aligned .svc-split {
     gap: 0;
     grid-template-columns: minmax(0, 1fr);
   }
@@ -149,8 +149,19 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .custom-page .svc-actions .svc-cta {
+  .svc-aligned .svc-actions .svc-cta {
     flex: 1 1 100%;
     text-align: center;
+  }
+}
+
+/* /repairs services: a paragraph each, so two even columns, one on phones. */
+.repair-services {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 48em) {
+  .repair-services {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

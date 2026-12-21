@@ -11267,30 +11267,73 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
 
 /* Tables (karat comparisons, price charts) read as data, so they switch to
    the sans and lining figures. */
+/* Many tables were pasted from Word or other editors and carry inline
+   widths, heights, borders, backgrounds and font sizes; the !important rules
+   override those so every table renders the same. */
 .article-body table {
-  display: block;
-  overflow-x: auto;
-  width: 100%;
+  border: 0 !important;
   border-collapse: collapse;
-  margin: 2.25rem 0;
+  display: table;
   font-family: var(--font-body);
   font-size: 0.92rem;
-  line-height: 1.5;
   font-variant-numeric: lining-nums tabular-nums;
+  height: auto !important;
   hyphens: manual;
+  line-height: 1.5;
+  margin: 2.25rem 0;
+  table-layout: auto;
+  width: 100% !important;
+}
+
+.article-body :is(tr, col, thead, tbody) {
+  background: none !important;
+  height: auto !important;
+  width: auto !important;
 }
 
 .article-body th,
 .article-body td {
-  border-bottom: 1px solid var(--color-border);
-  padding: 0.7rem 1rem 0.7rem 0;
+  background: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  color: inherit !important;
+  height: auto !important;
+  padding: 0.75rem 1rem 0.75rem 0 !important;
   text-align: left;
   vertical-align: top;
+  width: auto !important;
 }
 
-.article-body th {
-  border-bottom: 1px solid var(--color-ink);
+/* Pasted cells wrap their text in <p>/<span> with their own size, colour and
+   margins (white text on a dark header that is removed above). */
+.article-body :is(th, td) * {
+  background: none !important;
+  color: inherit !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  margin: 0 !important;
+}
+
+/* Header row: real <th>/<thead>, or the first row of a table that has none. */
+.article-body th,
+.article-body thead > tr:first-child > *,
+.article-body table:not(:has(thead)) > tbody:first-of-type > tr:first-child > * {
+  border-bottom: 1px solid var(--color-ink) !important;
   font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  /* Wide tables scroll sideways on phones instead of squeezing. */
+  .article-body table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .article-body th,
+  .article-body td {
+    min-width: 6.5rem;
+  }
 }
 
 @media (max-width: 640px) {
