@@ -1806,7 +1806,6 @@ function JournalCard({article}: {article: JournalArticle}) {
         day: 'numeric',
       }).format(new Date(article.publishedAt))
     : null;
-  const excerpt = article.excerpt?.trim();
 
   return (
     <article className="blog-card home-journal-card">
@@ -1837,7 +1836,6 @@ function JournalCard({article}: {article: JournalArticle}) {
             {decodeHtmlEntities(article.title)}
           </Link>
         </h3>
-        {excerpt && <p className="blog-card-excerpt">{excerpt}</p>}
         <Link className="blog-card-more" to={to} prefetch="intent">
           Read More &rarr;
         </Link>
