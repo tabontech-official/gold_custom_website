@@ -263,7 +263,7 @@ export default function Showroom() {
             <p className="svc-kicker">What to expect</p>
             <h2>No pressure, no velvet rope.</h2>
           </div>
-          <div className="svc-grid">
+          <div className="svc-grid custom-grid-4">
             {EXPECT.map((item) => (
               <article className="svc-card" key={item.title}>
                 <h3>{item.title}</h3>
