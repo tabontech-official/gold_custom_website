@@ -93,6 +93,7 @@ import {policySeoDescription, type SitePolicies} from '~/lib/sitePolicies';
 import {buildVideoJsonLd} from '~/lib/videoSchema';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {DescriptionAccordions} from '~/components/DescriptionAccordions';
+import {boxToggle} from '~/components/FaqAccordion';
 import {
   MERCHANT_RETURN_POLICY,
   SITE,
@@ -1183,7 +1184,7 @@ function ProductFaqSection({faqs}: {faqs: Faq[]}) {
         </h2>
         <div className="pdp-faq-list">
           {faqs.map((faq) => (
-            <details className="pdp-faq" key={faq.question}>
+            <details className="pdp-faq" key={faq.question} {...boxToggle}>
               <summary>{faq.question}</summary>
               {faq.answerHtml ? (
                 <p dangerouslySetInnerHTML={{__html: faq.answerHtml}} />

@@ -7,6 +7,7 @@ import {absoluteUrl, pageSeo, rootDataFrom, siteOrigin} from '~/lib/seo';
 import {buildFaqJsonLd} from '~/lib/faqs';
 import type {SitePolicies} from '~/lib/sitePolicies';
 import customJewelryStyles from '~/styles/custom-jewelry.css?url';
+import {boxToggle} from '~/components/FaqAccordion';
 
 /* Same hero as /showroom and /custom-jewelry: Anton for the headline only,
    and the latter's photo slot. */
@@ -301,7 +302,7 @@ export default function Repairs() {
         </div>
         <div className="svc-faq">
           {FAQS.map((faq) => (
-            <details className="svc-faq-item" key={faq.q}>
+            <details className="svc-faq-item" key={faq.q} {...boxToggle}>
               <summary>{faq.q}</summary>
               <p>
                 <WithLinks text={faq.a} links={faq.links} />

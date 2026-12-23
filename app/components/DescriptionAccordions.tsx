@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {localizeLinks, splitDescriptionByHeading} from '~/lib/description';
+import {boxToggle} from '~/components/FaqAccordion';
 
 /**
  * Shopify description HTML as a visible intro plus one collapsable panel per
@@ -42,7 +43,11 @@ export function DescriptionAccordions({
           duplicate surfaces as React's own dev warning rather than silently
           mis-reconciling, which an index key would hide. */}
       {sections.map((section) => (
-        <details className="product-details" key={section.heading}>
+        <details
+          className="product-details"
+          key={section.heading}
+          {...boxToggle}
+        >
           {/* innerHTML, not a text child: the heading still carries its source
               entities and React would escape the `&` in `Design &amp; Features`
               a second time. Tags are stripped in the splitter, and the body

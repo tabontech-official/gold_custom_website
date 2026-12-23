@@ -11902,6 +11902,32 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
     box-shadow 180ms ease;
 }
 
+/* Whole box is clickable (FaqAccordion), and it opens and closes with a height
+   animation where ::details-content and interpolate-size are supported
+   (Chromium); other browsers keep the instant native toggle. */
+:is(.homepage-faq-item, .product-details, .pdp-faq, .svc-faq-item) {
+  cursor: pointer;
+  interpolate-size: allow-keywords;
+}
+
+:is(.homepage-faq-item, .product-details, .pdp-faq, .svc-faq-item)::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size 200ms ease-out,
+    content-visibility 200ms allow-discrete;
+}
+
+:is(.homepage-faq-item, .product-details, .pdp-faq, .svc-faq-item)[open]::details-content {
+  block-size: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.homepage-faq-item, .product-details, .pdp-faq, .svc-faq-item)::details-content {
+    transition: none;
+  }
+}
+
 .homepage-faq-item[open],
 .collection-about .product-details[open] {
   background: #fff;
@@ -11944,7 +11970,6 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
   color: var(--color-ink-soft);
   line-height: 1.7;
   margin: 0;
-  max-width: 42rem;
   padding: 0 2rem 1.3rem 0;
 }
 
@@ -11994,7 +12019,6 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
 .homepage-faq-item .homepage-faq-answer {
   color: var(--color-ink-soft);
   line-height: 1.7;
-  max-width: 42rem;
   padding: 0 2rem 1.3rem 0;
 }
 

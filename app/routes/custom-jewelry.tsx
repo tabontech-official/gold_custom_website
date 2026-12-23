@@ -9,6 +9,7 @@ import {PHONE, absoluteUrl, pageSeo, rootDataFrom, siteOrigin} from '~/lib/seo';
 import {buildFaqJsonLd} from '~/lib/faqs';
 import {RING_SIZE_GUIDE_URL} from '~/lib/ringSizes';
 import customJewelryStyles from '~/styles/custom-jewelry.css?url';
+import {boxToggle} from '~/components/FaqAccordion';
 
 /* Same chrome as /showroom: Anton for the hero headline only, plus the one
    rule this page adds (a photo in the slot the showroom gives its tour). */
@@ -362,7 +363,7 @@ export default function CustomJewelry() {
         </div>
         <div className="svc-faq">
           {FAQS.map((faq) => (
-            <details className="svc-faq-item" key={faq.q}>
+            <details className="svc-faq-item" key={faq.q} {...boxToggle}>
               <summary>{faq.q}</summary>
               <FaqAnswer {...faq} />
             </details>
