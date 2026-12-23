@@ -1,8 +1,8 @@
 export type Faq = {
   question: string;
   answer: string;
-  /** Set only by FAQs lifted out of description HTML, where the answer keeps
-   *  its links and paragraphs. Metaobject FAQs are plain text and omit it. */
+  /** Set by FAQs lifted out of description HTML, and by metaobject FAQs whose
+   *  answer contains an <a> link, so the link renders. Otherwise omitted. */
   answerHtml?: string;
 };
 
@@ -79,10 +79,16 @@ export function parseFaqs(response: any, sectionHandle?: string): Faq[] {
         if (!Array.isArray(entries)) continue;
 
         const faqs = entries
-          .map((faq: any) => ({
-            question: String(faq?.question ?? faq?.q ?? faq?.title ?? '').trim(),
-            answer: String(faq?.answer ?? faq?.a ?? faq?.content ?? '').trim(),
-          }))
+          .map((faq: any) => {
+            const answer = String(faq?.answer ?? faq?.a ?? faq?.content ?? '').trim();
+            return {
+              question: String(faq?.question ?? faq?.q ?? faq?.title ?? '').trim(),
+              // Admin-authored: an answer with a link renders as HTML; the
+              // plain text (tags stripped) still feeds the FAQ schema.
+              answer: answer.replace(/<[^>]+>/g, ''),
+              answerHtml: /<a\s/i.test(answer) ? answer : undefined,
+            };
+          })
           .filter((faq: Faq) => faq.question && faq.answer);
         if (faqs.length) {
           if (sectionHandle) return faqs;
