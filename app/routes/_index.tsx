@@ -6,7 +6,6 @@ import {Suspense, useCallback, useEffect, useRef, useState} from 'react';
 import type {
   RecommendedProductsQuery,
   RecommendedProductFragment,
-  NewArrivalsByGenderQuery,
 } from 'storefrontapi.generated';
 import {ProductItem} from '~/components/ProductItem';
 import {MarketBar} from '~/components/MarketBar';
@@ -260,7 +259,14 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
     // anyone had edited most recently. Saving an unrelated collection silently
     // re-pointed the homepage rail, and the order inside it was never anything
     // the store had chosen.
-    featuredCollection,
+    // Rotates: a random 24 of the first 48 on every load (see rotatingPick),
+    // ordered so no two pieces of the same kind sit side by side.
+    featuredCollection: featuredCollection && {
+      ...featuredCollection,
+      products: {
+        nodes: mixedKinds(rotatingPick(featuredCollection.products.nodes)),
+      },
+    },
     categories: [
       categoryResponse.rings,
       categoryResponse.chains,
@@ -358,8 +364,11 @@ function parseHeroContent(response: any): HeroContent | null {
 function loadDeferredData({context}: Route.LoaderArgs) {
   // All four were on the 24h default. The three product rails carry prices, so
   // they take the catalog tier; the journal rail is authored content.
+  // New Arrivals rotate: a fresh random pick from the newest pool on every
+  // page load, chosen here so only the shown cards reach the browser.
   const recommendedProducts = context.storefront
     .query(RECOMMENDED_PRODUCTS_QUERY, {cache: CacheCatalog()})
+    .then(balancedNewArrivals)
     .catch((error: Error) => {
       // Log query errors, but don't throw them so the page can still render
       console.error(error);
@@ -368,6 +377,18 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 
   const bestSellingProducts = context.storefront
     .query(BEST_SELLING_PRODUCTS_QUERY, {cache: CacheCatalog()})
+    // Shuffled on every load; the collection is smaller than the rail, so
+    // this rotates the order rather than the pieces.
+    .then((response) =>
+      response?.collection
+        ? {
+            collection: {
+              ...response.collection,
+              products: {nodes: rotatingPick(response.collection.products.nodes)},
+            },
+          }
+        : response,
+    )
     .catch((error: Error) => {
       console.error(error);
       return null;
@@ -375,6 +396,10 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 
   const genderNewArrivals = context.storefront
     .query(NEW_ARRIVALS_BY_GENDER_QUERY, {cache: CacheCatalog()})
+    .then((response) => ({
+      women: rotatingPick(response?.womens?.products?.nodes),
+      men: rotatingPick(response?.mens?.products?.nodes),
+    }))
     .catch((error: Error) => {
       console.error(error);
       return null;
@@ -1073,8 +1098,8 @@ function RecommendedProducts({
   products,
   genderNewArrivals,
 }: {
-  products: Promise<RecommendedProductsQuery | null>;
-  genderNewArrivals: Promise<NewArrivalsByGenderQuery | null>;
+  products: Promise<RecommendedProductFragment[] | null>;
+  genderNewArrivals: Promise<Record<'women' | 'men', any[]> | null>;
 }) {
   const [tab, setTab] = useState<'all' | 'women' | 'men'>('all');
   const viewAllHref =
@@ -1120,7 +1145,7 @@ function RecommendedProducts({
                 {(response) => (
                   <ProductRail
                     key="all"
-                    products={balancedNewArrivals(response)}
+                    products={response ?? []}
                     ariaLabel="new arrivals"
                     emptyMessage="New arrivals are loading or unavailable right now."
                   />
@@ -1133,11 +1158,7 @@ function RecommendedProducts({
                 {(response) => (
                   <ProductRail
                     key={tab}
-                    products={
-                      (tab === 'women'
-                        ? response?.womens?.products?.nodes
-                        : response?.mens?.products?.nodes) ?? []
-                    }
+                    products={response?.[tab] ?? []}
                     ariaLabel={`${tab} new arrivals`}
                     emptyMessage="New arrivals are loading or unavailable right now."
                   />
@@ -1201,13 +1222,15 @@ const FEATURED_COLLECTION_QUERY = `#graphql
     # instead would break the rail the day someone switches "All" to sort by
     # best-selling or price, because MANUAL returns nothing then.
     #
-    # 24, not 12: the rail reveals RAIL_BATCH (8) at a time as you scroll, so
-    # 12 ran dry after a single reveal.
-    products(first: 24) {
+    # 48: the loader shows a random 24 of them on each load (rotation), and
+    # the rail reveals RAIL_BATCH (8) at a time as you scroll.
+    products(first: 48) {
       nodes {
         id
         title
         handle
+        # Kind of piece, so the rail never puts two alike side by side.
+        productType
         # Products sharing a group name render as one card — see groupProducts.
         groupName: metafield(namespace: "custom", key: "group_name") {
           value
@@ -1473,42 +1496,42 @@ const RECOMMENDED_PRODUCTS_QUERY = `#graphql
   query RecommendedProducts ($country: CountryCode, $language: LanguageCode)
     @inContext(country: $country, language: $language) {
     bracelets: collection(handle: "bracelets") {
-      products(first: 8, sortKey: CREATED, reverse: true) {
+      products(first: 24, sortKey: CREATED, reverse: true) {
         nodes {
           ...RecommendedProduct
         }
       }
     }
     chains: collection(handle: "chains") {
-      products(first: 8, sortKey: CREATED, reverse: true) {
+      products(first: 24, sortKey: CREATED, reverse: true) {
         nodes {
           ...RecommendedProduct
         }
       }
     }
     necklaces: collection(handle: "necklaces") {
-      products(first: 8, sortKey: CREATED, reverse: true) {
+      products(first: 24, sortKey: CREATED, reverse: true) {
         nodes {
           ...RecommendedProduct
         }
       }
     }
     earrings: collection(handle: "earrings") {
-      products(first: 8, sortKey: CREATED, reverse: true) {
+      products(first: 24, sortKey: CREATED, reverse: true) {
         nodes {
           ...RecommendedProduct
         }
       }
     }
     pendants: collection(handle: "pendants") {
-      products(first: 8, sortKey: CREATED, reverse: true) {
+      products(first: 24, sortKey: CREATED, reverse: true) {
         nodes {
           ...RecommendedProduct
         }
       }
     }
     rings: collection(handle: "rings") {
-      products(first: 8, sortKey: CREATED, reverse: true) {
+      products(first: 24, sortKey: CREATED, reverse: true) {
         nodes {
           ...RecommendedProduct
         }
@@ -1538,6 +1561,8 @@ const RECOMMENDED_PRODUCTS_QUERY = `#graphql
 function balancedNewArrivals(
   response: RecommendedProductsQuery | null | undefined,
 ): RecommendedProductFragment[] {
+  // Each department's newest 24, shuffled, so every load shows a different
+  // few from each (rotation; see the loader).
   const lanes = [
     response?.bracelets?.products.nodes,
     response?.chains?.products.nodes,
@@ -1545,7 +1570,7 @@ function balancedNewArrivals(
     response?.earrings?.products.nodes,
     response?.pendants?.products.nodes,
     response?.rings?.products.nodes,
-  ].map((nodes) => nodes ?? []);
+  ].map((nodes) => shuffled(nodes ?? []));
 
   const seen = new Set<string>();
   const merged: RecommendedProductFragment[] = [];
@@ -1558,6 +1583,65 @@ function balancedNewArrivals(
     }
   }
   return groupProducts(merged).slice(0, 24);
+}
+
+/** Fisher-Yates shuffle into a new array. */
+function shuffled<T>(items: readonly T[]): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/** A random, grouped 24 of `nodes`: the rotating homepage rails. */
+function rotatingPick<T extends Parameters<typeof groupProducts>[0][number]>(
+  nodes: T[] | null | undefined,
+): T[] {
+  return groupProducts(shuffled(nodes ?? [])).slice(0, 24);
+}
+
+/** Broad kind of piece from its product type ("Multi-Stone Rings" -> ring). */
+// Earring before ring: "Hoop Earrings" contains "ring".
+const PIECE_KINDS: [string, string][] = [
+  ['earring', 'earring'],
+  ['ring', 'ring'],
+  ['pendant', 'pendant'],
+  ['charm', 'pendant'],
+  ['bracelet', 'bracelet'],
+  ['bangle', 'bracelet'],
+  ['chain', 'chain'],
+  ['necklace', 'chain'],
+];
+
+function pieceKind(productType?: string | null) {
+  const type = (productType ?? '').toLowerCase();
+  return PIECE_KINDS.find(([word]) => type.includes(word))?.[1] ?? type;
+}
+
+/**
+ * Reorders so neighbours differ in kind where possible: each step takes the
+ * kind with the most pieces left that is not the previous card's kind, so a
+ * pendant-heavy pick is spread out instead of bunching at the end.
+ */
+function mixedKinds<T extends {productType?: string | null}>(items: T[]): T[] {
+  const byKind = new Map<string, T[]>();
+  for (const item of items) {
+    const kind = pieceKind(item.productType);
+    byKind.set(kind, [...(byKind.get(kind) ?? []), item]);
+  }
+  const out: T[] = [];
+  let previous = '';
+  while (out.length < items.length) {
+    const [kind, queue] = [...byKind]
+      .filter(([k, q]) => q.length && k !== previous)
+      .sort((a, b) => b[1].length - a[1].length)[0] ??
+      [...byKind].find(([, q]) => q.length)!;
+    out.push(queue.shift()!);
+    previous = kind;
+  }
+  return out;
 }
 
 // ponytail: 24 fetched up front; the rail reveals them in batches as you
@@ -1723,14 +1807,14 @@ const NEW_ARRIVALS_BY_GENDER_QUERY = `#graphql
   query NewArrivalsByGender($country: CountryCode, $language: LanguageCode)
     @inContext(country: $country, language: $language) {
     womens: collection(handle: "womens") {
-      products(first: 24, sortKey: CREATED, reverse: true) {
+      products(first: 48, sortKey: CREATED, reverse: true) {
         nodes {
           ...GenderArrivalProduct
         }
       }
     }
     mens: collection(handle: "mens") {
-      products(first: 24, sortKey: CREATED, reverse: true) {
+      products(first: 48, sortKey: CREATED, reverse: true) {
         nodes {
           ...GenderArrivalProduct
         }
