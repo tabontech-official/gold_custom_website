@@ -39,3 +39,8 @@ export function CampaignAnnouncement({campaign}: {campaign: PromotionalCampaign 
     </div>
   );
 }
+<div>
+  <p>
+    there were some homepage container issues and 
+  </p>
+</div>

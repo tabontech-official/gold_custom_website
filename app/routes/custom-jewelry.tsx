@@ -25,7 +25,6 @@ export const links: Route.LinksFunction = () => [
 export const meta: Route.MetaFunction = ({matches}) =>
   pageSeo({
     title: 'Custom Gold Jewelry in Los Angeles | 10K & 14K',
-    titleTemplate: '%s',
     description:
       'Design custom gold jewelry with our Los Angeles Jewelry District team: pendants, rings, chains and name pieces in real 10K or 14K gold. Free quote.',
     url: absoluteUrl(siteOrigin(rootDataFrom(matches)), '/custom-jewelry'),
