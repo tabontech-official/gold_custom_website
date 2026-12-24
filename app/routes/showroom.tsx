@@ -2,6 +2,7 @@ import {useRef} from 'react';
 import {Link} from 'react-router';
 import type {Route} from './+types/showroom';
 import {AppointmentModal} from '~/components/AppointmentModal';
+import {boxToggle} from '~/components/FaqAccordion';
 import {PHONE, SITE, absoluteUrl, pageSeo, rootDataFrom, siteOrigin} from '~/lib/seo';
 
 /* Condensed display face for the hero headline only. */
@@ -15,7 +16,7 @@ export const links: Route.LinksFunction = () => [
 
 export const meta: Route.MetaFunction = ({matches}) =>
   pageSeo({
-    title: 'Jewelry Showroom in Downtown LA Jewelry District | Gold Custom',
+    title: 'Gold Jewelry Store in the LA Jewelry District | Gold Custom',
     preserveBrandSuffix: true,
     description: `Visit the ${SITE.name} showroom at 550 S Hill St #660 in the Los Angeles Jewelry District. Try on chains, rings and custom pieces, or book a private appointment.`,
     url: absoluteUrl(siteOrigin(rootDataFrom(matches)), '/showroom'),
@@ -24,6 +25,9 @@ export const meta: Route.MetaFunction = ({matches}) =>
 const DIRECTIONS_URL = 'https://maps.app.goo.gl/252CwsjSZfhSae4B6';
 const TOUR_URL =
   'https://www.google.com/maps/embed?pb=!4v1795779170360!6m8!1m7!1sCAoSHENJQUJJaEJYbzNpQ0Nsdld5NTVEUTYzeTdHRUM.!2m2!1d34.04772768137797!2d-118.2526079191636!3f140!4f4.212907604223233!5f0.7820865974627469';
+
+// Add only verified Google reviews here, with their original text and date.
+const GOOGLE_REVIEWS: {name: string; rating: number; date: string; text: string}[] = [];
 
 const INSTAGRAM_URL = 'https://www.instagram.com/goldcustom_la';
 
@@ -100,12 +104,9 @@ export default function Showroom() {
         <div className="showroom-hero-grid">
           <div className="showroom-hero-copy">
             <h1 id="showroom-title" className="showroom-title">
-              Real gold.
-              <br />
-              In person.
-              <br />
-              Downtown LA.
+              Gold Jewelry Store in the LA Jewelry District
             </h1>
+            <p className="showroom-subtitle">Real gold. In person. Downtown LA.</p>
             <p className="showroom-lede">
               Walk the showroom from here, then come try it on. Six floors above
               Hill Street, walk in during business hours or book the room to
@@ -210,6 +211,22 @@ export default function Showroom() {
         </div>
       </section>
 
+      <section className="section-inner svc-section" aria-labelledby="showroom-chains-title">
+        <div className="svc-section-head">
+          <h2 id="showroom-chains-title">Gold chains in the LA Jewelry District</h2>
+        </div>
+        <p className="svc-body">
+          Most people come in for a chain. Try Cuban, Franco, rope, Monaco and Chino
+          link chains on before you buy, from thin everyday widths to heavy statement
+          links, in 10K and 14K gold. Feel the weight, check the clasp and the karat
+          stamp under a loupe, and pick the length in the mirror. Browse{' '}
+          <Link to="/collections/chains">gold chains</Link>,{' '}
+          <Link to="/collections/cuban-chains">Cuban link chains</Link>,{' '}
+          <Link to="/collections/franco-chains">Franco chains</Link> and{' '}
+          <Link to="/collections/rope-chains">rope chains</Link> online, then come see them on.
+        </p>
+      </section>
+
       <section
         className="section-inner svc-section showroom-jeweler"
         aria-labelledby="jeweler-title"
@@ -294,6 +311,23 @@ export default function Showroom() {
         </div>
       </section>
 
+      {GOOGLE_REVIEWS.length >= 3 && (
+        <section className="section-inner svc-section" aria-labelledby="showroom-reviews-title">
+          <div className="svc-section-head"><h2 id="showroom-reviews-title">What customers say</h2></div>
+          <div className="svc-grid custom-grid-4">
+            {GOOGLE_REVIEWS.slice(0, 6).map((review, index) => (
+              <article className="svc-card" key={`${review.name}-${review.date}-${index}`}>
+                <h3>{review.name}</h3>
+                <p aria-label={`${review.rating} out of 5 stars`}>{'?'.repeat(review.rating)}</p>
+                <p>{review.date}</p>
+                <p>{review.text}</p>
+              </article>
+            ))}
+          </div>
+          <p className="svc-body"><a href={DIRECTIONS_URL} target="_blank" rel="noreferrer">Read all reviews on Google</a></p>
+        </section>
+      )}
+
       <section className="svc-band">
         <div className="section-inner">
           <h2>Come see it on.</h2>
@@ -310,6 +344,18 @@ export default function Showroom() {
               Contact the concierge
             </Link>
           </div>
+        </div>
+      </section>
+      <section className="section-inner svc-section" aria-labelledby="showroom-faq-title">
+        <div className="svc-section-head"><h2 id="showroom-faq-title">Showroom FAQs</h2></div>
+        <div className="svc-faq">
+          <details className="svc-faq-item" {...boxToggle}><summary>Where exactly is the showroom?</summary><p>Inside the jewelry building at 6th and Hill: 550 S Hill St #660, Los Angeles, CA 90013. Take the elevators to the sixth floor and turn right.</p></details>
+          <details className="svc-faq-item" {...boxToggle}><summary>Where do I park?</summary><p>There&apos;s metered street parking and several pay lots within a block. Pershing Square Metro station is a four-minute walk.</p></details>
+          <details className="svc-faq-item" {...boxToggle}><summary>Do I need an appointment?</summary><p>No. Walk-ins are welcome Monday to Saturday, 12 to 5. You can also book a private appointment, outside those hours too, and we&apos;ll have the pieces you want ready out of the case.</p></details>
+          <details className="svc-faq-item" {...boxToggle}><summary>Can I get a ring or bracelet sized while I wait?</summary><p>We size rings and bracelets in the showroom, and sizing is free within 60 days for pieces bought here.</p></details>
+          <details className="svc-faq-item" {...boxToggle}><summary>Can I order a custom piece at the showroom?</summary><p>Yes. Bring a photo or your idea and we&apos;ll talk through options and give you a quote. See <Link to="/custom-jewelry">custom gold jewelry</Link>.</p></details>
+          <details className="svc-faq-item" {...boxToggle}><summary>Do you repair jewelry?</summary><p>Yes. See our <Link to="/repairs">repair services</Link>.</p></details>
+          <details className="svc-faq-item" {...boxToggle}><summary>Is the jewelry real gold?</summary><p>Yes. Every piece is real 10K or 14K gold, never plated, with the karat stamped on it.</p></details>
         </div>
       </section>
     </main>

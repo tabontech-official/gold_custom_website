@@ -1264,6 +1264,12 @@ export default function Collection() {
         </section>
       )}
 
+      {collection.handle === 'chains' && !descriptionRest.includes('/collections/franco-chains') && (
+        <div className="section-inner collection-about">
+          <p>Explore our <Link to="/collections/franco-chains">Franco chains</Link>.</p>
+        </div>
+      )}
+
       <FaqAccordion faqs={faqs.length ? faqs : descriptionFaqs} />
 
       <Analytics.CollectionView

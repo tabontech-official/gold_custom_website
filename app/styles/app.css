@@ -15184,6 +15184,13 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
   text-transform: uppercase;
 }
 
+.showroom-subtitle {
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 1.5rem 0 0;
+}
+
 .showroom-lede {
   color: rgba(255, 255, 255, 0.78);
   font-size: clamp(0.98rem, 1.3vw, 1.08rem);
