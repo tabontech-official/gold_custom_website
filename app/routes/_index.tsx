@@ -41,6 +41,7 @@ import {policySeoDescription, type SitePolicies} from '~/lib/sitePolicies';
 
 /** One-switch seasonal takeover: restores the Shopify hero when set false. */
 const BLACK_FRIDAY_HOMEPAGE = false;
+const VIDEO_HERO = true;
 
 export const meta: Route.MetaFunction = ({data, matches}) => {
   const origin = siteOrigin(rootDataFrom(matches));
@@ -59,7 +60,7 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
       url: origin,
       jsonLd: data?.faqs?.length ? [buildFaqJsonLd(data.faqs)] : undefined,
     }),
-    ...(BLACK_FRIDAY_HOMEPAGE ? [] : heroPreloadTags(data?.hero ?? null)),
+    ...(VIDEO_HERO || BLACK_FRIDAY_HOMEPAGE ? [] : heroPreloadTags(data?.hero ?? null)),
   ];
 };
 
@@ -389,7 +390,7 @@ export default function Homepage() {
   const data = useLoaderData<typeof loader>();
   return (
     <div className="home">
-      {!BLACK_FRIDAY_HOMEPAGE && <Hero content={data.hero} />}
+      {VIDEO_HERO ? <SaleVideoHero /> : !BLACK_FRIDAY_HOMEPAGE && <Hero content={data.hero} />}
       <MarketBar rates={data.goldRates} />
       <ShopByCategory categories={data.categories} />
       {/* Phones and tablets only — the left rail covers 64em and up. */}
@@ -408,6 +409,41 @@ export default function Homepage() {
       <HomeJournal articles={data.journalArticles} />
       <GoogleReviewsSection />
     </div>
+  );
+}
+
+function SaleVideoHero() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.playbackRate = 1.5;
+    let visible = true;
+    const sync = () => {
+      if (visible && !document.hidden) void video.play().catch(() => {});
+      else video.pause();
+    };
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
+    observer.observe(video);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+    return () => { observer.disconnect(); document.removeEventListener('visibilitychange', sync); video.pause(); };
+  }, []);
+  return (
+    <section className="sale-video-hero" aria-labelledby="sale-video-title">
+      <video ref={videoRef} className="sale-video-media" autoPlay muted loop playsInline preload="metadata" aria-hidden="true">
+        <source src="https://cdn.shopify.com/videos/c/o/v/5df03aa2f26c4abbae92a60e0319df8b.mp4" type="video/mp4" />
+      </video>
+      <div className="sale-video-copy">
+        <h1 id="sale-video-title"><span>New Year</span><br /><span className="sale-video-year">Sale 2027</span></h1>
+        <p className="sale-video-live">The New Year sale is live</p>
+        <p className="sale-video-offer">Enjoy up to <strong>50% off sitewide</strong>.<br />Discover New Year savings across our entire collection.</p>
+        <div className="sale-video-actions">
+          <Link className="sale-video-cta" to="/collections/engagement-rings">Shop engagement rings</Link>
+          <Link className="sale-video-cta sale-video-cta--outline" to="/collections/chains">Shop gold chains</Link>
+        </div>
+      </div>
+    </section>
   );
 }
 
