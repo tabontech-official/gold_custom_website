@@ -143,7 +143,7 @@ function AnnouncementPromises() {
  * (`.clearance-bar` in app.css) is inert while the bar is off, and can be
  * deleted together with ClearanceBar below once the sale is gone for good.
  */
-const CLEARANCE_SALE_LIVE = true;
+const CLEARANCE_SALE_LIVE = false;
 
 /** The clearance strip. The copy and link live here, nowhere else. */
 function ClearanceBar() {

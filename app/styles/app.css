@@ -1,5 +1,3 @@
-/* CHRISTMAS 2026 — TEMPORARY: remove this line + app/styles/christmas.css to revert. */
-@import './christmas.css';
 /* Almarai, self-hosted (latin subset only — the storefront is English).
    Was two render-blocking round trips to fonts.googleapis.com +
    fonts.gstatic.com; now it ships from the same CDN as this stylesheet. */

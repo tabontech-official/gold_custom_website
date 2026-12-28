@@ -12,7 +12,6 @@ const APP_PAGES = [
   '/repairs',
   '/custom-jewelry',
   '/contact',
-  '/christmas', // CHRISTMAS 2026 — TEMPORARY, remove after the event
 ];
 
 export async function loader({

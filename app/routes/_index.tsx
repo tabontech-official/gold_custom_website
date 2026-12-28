@@ -1,5 +1,4 @@
-import {Await, useLoaderData, Link, useRouteLoaderData} from 'react-router';
-import {isCampaignValid, type PromotionalCampaign} from '~/lib/promotionalCampaign';
+import {Await, useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/_index';
 import {backCachedLoad} from '~/lib/backCache';
 import {Suspense, useCallback, useEffect, useRef, useState} from 'react';
@@ -9,7 +8,6 @@ import type {
 } from 'storefrontapi.generated';
 import {ProductItem} from '~/components/ProductItem';
 import {MarketBar} from '~/components/MarketBar';
-import {CHRISTMAS_BANNERS, ChristmasFeature} from '~/components/ChristmasFeature'; // CHRISTMAS 2026 — TEMPORARY
 import {CoverflowCarousel} from '~/components/CoverflowCarousel';
 import {DragScroller} from '~/components/DragScroller';
 import {cdnWidth} from '~/lib/cdnImage';
@@ -44,28 +42,6 @@ import {policySeoDescription, type SitePolicies} from '~/lib/sitePolicies';
 /** One-switch seasonal takeover: restores the Shopify hero when set false. */
 const BLACK_FRIDAY_HOMEPAGE = false;
 
-/** CHRISTMAS 2026 — TEMPORARY. true = <ChristmasFeature /> replaces the hero.
- *  Set to false, or delete it, its uses below, the ChristmasFeature import and
- *  public/christmas-{desktop,mobile}*, to bring back the Shopify hero. */
-const CHRISTMAS_HERO = true;
-
-/** Same srcset/sizes/media as the <picture>, or the banner downloads twice. */
-const christmasPreloadTags = () =>
-  Object.values(CHRISTMAS_BANNERS).map(({media, src, srcSet, sizes}) => ({
-    tagName: 'link',
-    rel: 'preload',
-    as: 'image',
-    type: 'image/webp',
-    href: src,
-    imageSrcSet: srcSet,
-    imageSizes: sizes,
-    media,
-    fetchpriority: 'high',
-  }));
-
-const campaignWithHero = (campaigns?: PromotionalCampaign[]) =>
-  campaigns?.find((c) => isCampaignValid(c) && (c.desktopHero || c.mobileHero));
-
 export const meta: Route.MetaFunction = ({data, matches}) => {
   const origin = siteOrigin(rootDataFrom(matches));
   const policies = (rootDataFrom(matches) as any)?.sitePolicies as
@@ -83,18 +59,7 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
       url: origin,
       jsonLd: data?.faqs?.length ? [buildFaqJsonLd(data.faqs)] : undefined,
     }),
-    ...(BLACK_FRIDAY_HOMEPAGE ? [] : CHRISTMAS_HERO ? christmasPreloadTags() : heroPreloadTags(
-      (() => {
-        const campaign = campaignWithHero((rootDataFrom(matches) as any)?.promotionalCampaigns);
-        if (!campaign?.desktopHero) return data?.hero ?? null;
-        return {
-          slides: [{image: campaign.desktopHero, text: null, position: 'left'}],
-          mobileSlides: campaign.mobileHero
-            ? [{image: campaign.mobileHero, text: null, position: 'left'}]
-            : [],
-        } as HeroContent;
-      })(),
-    )),
+    ...(BLACK_FRIDAY_HOMEPAGE ? [] : heroPreloadTags(data?.hero ?? null)),
   ];
 };
 
@@ -422,23 +387,9 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 
 export default function Homepage() {
   const data = useLoaderData<typeof loader>();
-  const root = useRouteLoaderData<any>('root');
-  const campaign = campaignWithHero(root?.promotionalCampaigns);
-  const campaignHero = campaign
-    ? {
-        slides: [{image: campaign.desktopHero ?? data.hero?.slides?.[0]?.image ?? campaign.mobileHero!, text: null, position: 'left' as const}],
-        mobileSlides: campaign.mobileHero
-          ? [{image: campaign.mobileHero, text: null, position: 'left' as const}]
-          : [],
-      }
-    : null;
   return (
     <div className="home">
-      {CHRISTMAS_HERO ? (
-        <ChristmasFeature />
-      ) : (
-        !BLACK_FRIDAY_HOMEPAGE && <Hero content={campaignHero ?? data.hero} />
-      )}
+      {!BLACK_FRIDAY_HOMEPAGE && <Hero content={data.hero} />}
       <MarketBar rates={data.goldRates} />
       <ShopByCategory categories={data.categories} />
       {/* Phones and tablets only — the left rail covers 64em and up. */}
@@ -651,7 +602,10 @@ function useDeferredCarousel() {
   const activate = useCallback(() => {
     if (ready || frame.current !== null) return;
     frame.current = requestAnimationFrame(() => {
-      frame.current = requestAnimationFrame(() => setReady(true));
+      frame.current = requestAnimationFrame(() => {
+        frame.current = null;
+        setReady(true);
+      });
     });
   }, [ready]);
 
@@ -663,7 +617,10 @@ function useDeferredCarousel() {
 
   useEffect(
     () => () => {
-      if (frame.current !== null) cancelAnimationFrame(frame.current);
+      if (frame.current !== null) {
+        cancelAnimationFrame(frame.current);
+        frame.current = null;
+      }
     },
     [],
   );

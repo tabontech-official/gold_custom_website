@@ -4,7 +4,7 @@
  * Revert: delete this file and app/styles/christmas-page.css.
  */
 import {useRef} from 'react';
-import {Link, useLoaderData} from 'react-router';
+import {Link, redirect, useLoaderData} from 'react-router';
 import {Image} from '@shopify/hydrogen';
 import type {Route} from './+types/christmas';
 import {ProductItem} from '~/components/ProductItem';
@@ -57,7 +57,11 @@ export const meta: Route.MetaFunction = ({matches}) => {
   });
 };
 
+// Keep the seasonal layout for a future campaign without serving the expired sale.
+const CHRISTMAS_CAMPAIGN_ACTIVE = false;
+
 export async function loader({context}: Route.LoaderArgs) {
+  if (!CHRISTMAS_CAMPAIGN_ACTIVE) throw redirect('/', 302);
   const data: Record<string, any> = await context.storefront.query(
     CHRISTMAS_QUERY,
     {cache: CacheCatalog()},
