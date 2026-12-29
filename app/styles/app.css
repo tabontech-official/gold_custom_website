@@ -18753,3 +18753,14 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
 .sale-video-hero a.sale-video-cta:focus {
   text-decoration: none;
 }
+
+/* Background media must never show a browser play overlay. */
+.sale-video-media { pointer-events: none; }
+.sale-video-hero[data-video-playing='false'] video.sale-video-media { opacity: 0; }
+.sale-video-hero[data-video-playing='true'] video.sale-video-media { opacity: 1; }
+.sale-video-media::-webkit-media-controls,
+.sale-video-media::-webkit-media-controls-enclosure,
+.sale-video-media::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
