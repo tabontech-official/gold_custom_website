@@ -109,7 +109,7 @@ function AnnouncementPromises() {
   const messages = [
     ...(policies ? policyClaims(policies) : TRUST_CLAIMS).map((claim) =>
       claim.icon === 'shipping'
-        ? {title: 'Free standard shipping on all orders', sub: ''}
+        ? {title: 'Free standard U.S shipping on all orders', sub: ''}
         : claim,
     ),
     {title: 'Layaway Available', sub: 'Pay over time with Partial.ly'},
