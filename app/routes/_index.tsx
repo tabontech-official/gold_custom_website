@@ -1,3 +1,4 @@
+import {attachBackgroundVideo, type BackgroundPlaybackState} from '~/lib/backgroundVideo';
 import {Await, useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/_index';
 import {backCachedLoad} from '~/lib/backCache';
@@ -416,70 +417,50 @@ export default function Homepage() {
 
 function SaleVideoHero() {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [videoPlaying, setVideoPlaying] = useState(false);
-  const [animatedFallback, setAnimatedFallback] = useState(false);
+  const [playback, setPlayback] = useState<BackgroundPlaybackState>('loading');
   const [heroVisible, setHeroVisible] = useState(true);
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    // Set DOM properties before requesting playback: Safari can reject play()
-    // if muting has only been expressed as React's initial JSX property.
     video.muted = true;
     video.defaultMuted = true;
     video.setAttribute('muted', '');
     video.setAttribute('playsinline', '');
     video.controls = false;
     video.disablePictureInPicture = true;
-    // The 1.5x timing and color adjustments are baked into these smaller files.
+    // Speed and colors are encoded into the files to avoid extra mobile work.
     video.playbackRate = 1;
+    const controller = attachBackgroundVideo(video, setPlayback);
     let visible = true;
-    let disposed = false;
-    let playPending = false;
-    const sync = () => {
-      if (disposed) return;
-      if (visible && !document.hidden) {
-        video.muted = true;
-        if (video.paused && !playPending) {
-          playPending = true;
-          void video.play().catch((error: DOMException) => {
-            if (!disposed && error.name !== 'AbortError') setAnimatedFallback(true);
-          }).finally(() => { playPending = false; });
-        }
-      } else video.pause();
-    };
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; setHeroVisible(visible); sync(); });
+    const sync = () => controller.setActive(visible && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      setHeroVisible(visible);
+      sync();
+    });
     observer.observe(video.parentElement ?? video);
-    video.addEventListener('loadedmetadata', sync);
-    video.addEventListener('canplay', sync);
     document.addEventListener('visibilitychange', sync);
     window.addEventListener('pageshow', sync);
-    document.addEventListener('touchstart', sync, {passive: true});
-    document.addEventListener('pointerdown', sync, {passive: true});
-    const fallbackTimer = window.setTimeout(() => {
-      if (!disposed && video.paused && visible && !document.hidden) setAnimatedFallback(true);
-    }, 1800);
+    document.addEventListener('touchstart', controller.retry, {passive: true});
+    document.addEventListener('pointerdown', controller.retry, {passive: true});
     sync();
     return () => {
-      clearTimeout(fallbackTimer);
-      disposed = true;
       observer.disconnect();
-      video.removeEventListener('loadedmetadata', sync);
-      video.removeEventListener('canplay', sync);
       document.removeEventListener('visibilitychange', sync);
       window.removeEventListener('pageshow', sync);
-      document.removeEventListener('touchstart', sync);
-      document.removeEventListener('pointerdown', sync);
-      video.pause();
+      document.removeEventListener('touchstart', controller.retry);
+      document.removeEventListener('pointerdown', controller.retry);
+      controller.dispose();
     };
   }, []);
   return (
-    <section className="sale-video-hero" aria-labelledby="sale-video-title" data-video-playing={videoPlaying ? 'true' : 'false'}>
+    <section className="sale-video-hero" aria-labelledby="sale-video-title" data-video-playing={playback === 'playing' ? 'true' : 'false'}>
       <img className="sale-video-media sale-video-poster" src="/new-year-fireworks-poster-v2.webp" alt="" width={768} height={432} {...{fetchpriority: 'high'}} aria-hidden="true" />
-      <video ref={videoRef} className="sale-video-media" autoPlay muted loop playsInline preload="auto" controls={false} disablePictureInPicture disableRemotePlayback tabIndex={-1} aria-hidden="true" onPlaying={() => { setVideoPlaying(true); setAnimatedFallback(false); }} onError={() => setAnimatedFallback(true)}>
+      <video ref={videoRef} className="sale-video-media" autoPlay muted loop playsInline preload="auto" controls={false} disablePictureInPicture disableRemotePlayback tabIndex={-1} aria-hidden="true">
         <source media="(max-width: 48em)" src="/new-year-fireworks-mobile-v2.mp4" type="video/mp4" />
         <source src="/new-year-fireworks-desktop-v2.mp4" type="video/mp4" />
       </video>
-      {animatedFallback && !videoPlaying && heroVisible && (
+      {playback === 'fallback' && heroVisible && (
         <img className="sale-video-media sale-video-fallback" src="/new-year-fireworks-light-v2.webp" alt="" width={384} height={216} aria-hidden="true" />
       )}
       <div className="sale-video-copy">
