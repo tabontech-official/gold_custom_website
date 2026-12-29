@@ -1,3 +1,4 @@
+import {productImageAlt} from '~/lib/productImageAlt';
 import {useEffect, useRef, useState} from 'react';
 import {Link, useRouteLoaderData} from 'react-router';
 import type {RootLoader} from '~/root';
@@ -193,7 +194,7 @@ export function ProductItem({
           {image && (
             <Image
               loader={cdnLoader}
-              alt={image.altText || product.title}
+              alt={productImageAlt(product.title, 1, image.altText)}
               aspectRatio="1/1"
               data={image}
               className="product-image"

@@ -1,3 +1,4 @@
+import {productImageAlt} from '~/lib/productImageAlt';
 import {
   Suspense,
   useEffect,
@@ -1731,6 +1732,7 @@ function RecentlyViewed({productId}: {productId: string}) {
 
 /** Normalize the Storefront `media` union into the gallery's flat item shape. */
 function normalizeMedia(nodes: any[], title: string): GalleryMedia[] {
+  let imagePosition = 0;
   return nodes
     .map((node): GalleryMedia | null => {
       const base = {
@@ -1739,9 +1741,20 @@ function normalizeMedia(nodes: any[], title: string): GalleryMedia[] {
         alt: node.alt ?? title,
       };
       switch (node.__typename) {
-        case 'MediaImage':
+        case 'MediaImage': {
           if (!node.image?.url) return null;
-          return {...base, kind: 'image', image: node.image};
+          imagePosition++;
+          const alt = productImageAlt(title, imagePosition, node.image.altText, node.alt);
+          return {
+            ...base,
+            alt,
+            kind: 'image',
+            image: {
+              ...node.image,
+              altText: alt,
+            },
+          };
+        }
         case 'Video':
           if (!node.sources?.length) return null;
           return {...base, kind: 'video', sources: node.sources};
