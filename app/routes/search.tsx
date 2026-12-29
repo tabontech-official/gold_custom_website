@@ -181,6 +181,13 @@ const SEARCH_PRODUCT_FRAGMENT = `#graphql
     __typename
     handle
     id
+    # Campaign discounts are matched by collection ID, just like collection cards.
+    collections(first: 20) {
+      nodes {
+        id
+        handle
+      }
+    }
     # Resolve each result's canonical /collections/<category>/products/<handle>
     # link. Without them the card falls back to the flat path, which 301s.
     productType

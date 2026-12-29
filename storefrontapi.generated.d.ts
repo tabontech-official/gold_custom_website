@@ -4549,6 +4549,9 @@ export type SearchProductFragment = {__typename: 'Product'} & Pick<
   | 'trackingParameters'
   | 'vendor'
 > & {
+    collections: {
+      nodes: Array<Pick<StorefrontAPI.Collection, 'id' | 'handle'>>;
+    };
     category?: StorefrontAPI.Maybe<
       Pick<StorefrontAPI.TaxonomyCategory, 'name'>
     >;
@@ -4615,6 +4618,9 @@ export type RegularSearchQuery = {
         | 'trackingParameters'
         | 'vendor'
       > & {
+          collections: {
+            nodes: Array<Pick<StorefrontAPI.Collection, 'id' | 'handle'>>;
+          };
           category?: StorefrontAPI.Maybe<
             Pick<StorefrontAPI.TaxonomyCategory, 'name'>
           >;
@@ -4666,6 +4672,9 @@ export type RegularSearchQuery = {
         | 'trackingParameters'
         | 'vendor'
       > & {
+          collections: {
+            nodes: Array<Pick<StorefrontAPI.Collection, 'id' | 'handle'>>;
+          };
           category?: StorefrontAPI.Maybe<
             Pick<StorefrontAPI.TaxonomyCategory, 'name'>
           >;
@@ -4717,6 +4726,9 @@ export type RegularSearchQuery = {
         | 'trackingParameters'
         | 'vendor'
       > & {
+          collections: {
+            nodes: Array<Pick<StorefrontAPI.Collection, 'id' | 'handle'>>;
+          };
           category?: StorefrontAPI.Maybe<
             Pick<StorefrontAPI.TaxonomyCategory, 'name'>
           >;
@@ -4768,6 +4780,9 @@ export type RegularSearchQuery = {
         | 'trackingParameters'
         | 'vendor'
       > & {
+          collections: {
+            nodes: Array<Pick<StorefrontAPI.Collection, 'id' | 'handle'>>;
+          };
           category?: StorefrontAPI.Maybe<
             Pick<StorefrontAPI.TaxonomyCategory, 'name'>
           >;
@@ -5230,7 +5245,7 @@ interface GeneratedQueryTypes {
     return: AjaxProductQuery;
     variables: AjaxProductQueryVariables;
   };
-  '#graphql\n  query RegularSearch(\n    $country: CountryCode\n    $first: Int\n    $language: LanguageCode\n    $term: String!\n    $partialTerm: String!\n    $skuTerm: String!\n    $titleQuery: String!\n    $hasDecimal: Boolean!\n    $sortKey: SearchSortKeys\n    $reverse: Boolean\n  ) @inContext(country: $country, language: $language) {\n    pages: search(\n      query: $term,\n      types: [PAGE],\n      first: $first,\n    ) {\n      nodes {\n        ...on Page {\n          ...SearchPage\n        }\n      }\n    }\n    products: search(\n      first: $first,\n      query: $term,\n      sortKey: $sortKey,\n      reverse: $reverse,\n      types: [PRODUCT],\n      unavailableProducts: LAST,\n    ) {\n      nodes {\n        ...on Product {\n          ...SearchProduct\n        }\n      }\n    }\n    # Same wildcarded, in-progress-word pass the dropdown already runs (see\n    # QUICK_SEARCH_QUERY) — without it this page and the dropdown gather\n    # candidates two different ways for the identical term, so a product the\n    # dropdown found could be ranked outside this query\'s own top $first and\n    # never make it here. Unioned into the candidate pool before filtering,\n    # same as the dropdown does.\n    partial: search(\n      query: $partialTerm,\n      first: $first,\n      types: [PRODUCT],\n      unavailableProducts: LAST,\n    ) {\n      nodes {\n        ...on Product {\n          ...SearchProduct\n        }\n      }\n    }\n    # SKU is not one of the fields Shopify\'s plain-text search matches — a\n    # shopper pasting a SKU code got the same OR-every-word noise as a title\n    # search, with the actual product often not even in it. variants.sku: is\n    # the field-qualified query that actually reaches it; see regularSearch\n    # for how these results skip the word-matching filter everything else\n    # here goes through, since a SKU hit is already exact.\n    bySku: search(\n      query: $skuTerm,\n      first: 10,\n      types: [PRODUCT],\n      unavailableProducts: LAST,\n    ) {\n      nodes {\n        ...on Product {\n          ...SearchProduct\n        }\n      }\n    }\n    # Only for a decimal ("2.4"): search ranks the 2.4x titles among 1,000 loose\n    # hits, past the 250 fetched. This returns every one.\n    byTitle: products(first: $first, query: $titleQuery)\n      @include(if: $hasDecimal) {\n      nodes {\n        ...SearchProduct\n      }\n    }\n  }\n  #graphql\n  fragment SearchProduct on Product {\n    __typename\n    handle\n    id\n    # Resolve each result\'s canonical /collections/<category>/products/<handle>\n    # link. Without them the card falls back to the flat path, which 301s.\n    productType\n    category {\n      name\n    }\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    title\n    trackingParameters\n    vendor\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    selectedOrFirstAvailableVariant(\n      selectedOptions: []\n      ignoreUnknownOptions: true\n      caseInsensitiveMatch: true\n    ) {\n      id\n      image {\n        url\n        altText\n        width\n        height\n      }\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n      selectedOptions {\n        name\n        value\n      }\n      product {\n        handle\n        title\n      }\n    }\n  }\n\n  #graphql\n  fragment SearchPage on Page {\n     __typename\n     handle\n    id\n    title\n    trackingParameters\n  }\n\n': {
+  '#graphql\n  query RegularSearch(\n    $country: CountryCode\n    $first: Int\n    $language: LanguageCode\n    $term: String!\n    $partialTerm: String!\n    $skuTerm: String!\n    $titleQuery: String!\n    $hasDecimal: Boolean!\n    $sortKey: SearchSortKeys\n    $reverse: Boolean\n  ) @inContext(country: $country, language: $language) {\n    pages: search(\n      query: $term,\n      types: [PAGE],\n      first: $first,\n    ) {\n      nodes {\n        ...on Page {\n          ...SearchPage\n        }\n      }\n    }\n    products: search(\n      first: $first,\n      query: $term,\n      sortKey: $sortKey,\n      reverse: $reverse,\n      types: [PRODUCT],\n      unavailableProducts: LAST,\n    ) {\n      nodes {\n        ...on Product {\n          ...SearchProduct\n        }\n      }\n    }\n    # Same wildcarded, in-progress-word pass the dropdown already runs (see\n    # QUICK_SEARCH_QUERY) — without it this page and the dropdown gather\n    # candidates two different ways for the identical term, so a product the\n    # dropdown found could be ranked outside this query\'s own top $first and\n    # never make it here. Unioned into the candidate pool before filtering,\n    # same as the dropdown does.\n    partial: search(\n      query: $partialTerm,\n      first: $first,\n      types: [PRODUCT],\n      unavailableProducts: LAST,\n    ) {\n      nodes {\n        ...on Product {\n          ...SearchProduct\n        }\n      }\n    }\n    # SKU is not one of the fields Shopify\'s plain-text search matches — a\n    # shopper pasting a SKU code got the same OR-every-word noise as a title\n    # search, with the actual product often not even in it. variants.sku: is\n    # the field-qualified query that actually reaches it; see regularSearch\n    # for how these results skip the word-matching filter everything else\n    # here goes through, since a SKU hit is already exact.\n    bySku: search(\n      query: $skuTerm,\n      first: 10,\n      types: [PRODUCT],\n      unavailableProducts: LAST,\n    ) {\n      nodes {\n        ...on Product {\n          ...SearchProduct\n        }\n      }\n    }\n    # Only for a decimal ("2.4"): search ranks the 2.4x titles among 1,000 loose\n    # hits, past the 250 fetched. This returns every one.\n    byTitle: products(first: $first, query: $titleQuery)\n      @include(if: $hasDecimal) {\n      nodes {\n        ...SearchProduct\n      }\n    }\n  }\n  #graphql\n  fragment SearchProduct on Product {\n    __typename\n    handle\n    id\n    # Campaign discounts are matched by collection ID, just like collection cards.\n    collections(first: 20) {\n      nodes {\n        id\n        handle\n      }\n    }\n    # Resolve each result\'s canonical /collections/<category>/products/<handle>\n    # link. Without them the card falls back to the flat path, which 301s.\n    productType\n    category {\n      name\n    }\n    publishedAt\n    # Products sharing a group name render as one card — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    title\n    trackingParameters\n    vendor\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    selectedOrFirstAvailableVariant(\n      selectedOptions: []\n      ignoreUnknownOptions: true\n      caseInsensitiveMatch: true\n    ) {\n      id\n      image {\n        url\n        altText\n        width\n        height\n      }\n      price {\n        amount\n        currencyCode\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n      selectedOptions {\n        name\n        value\n      }\n      product {\n        handle\n        title\n      }\n    }\n  }\n\n  #graphql\n  fragment SearchPage on Page {\n     __typename\n     handle\n    id\n    title\n    trackingParameters\n  }\n\n': {
     return: RegularSearchQuery;
     variables: RegularSearchQueryVariables;
   };
