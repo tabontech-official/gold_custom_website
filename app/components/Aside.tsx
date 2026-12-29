@@ -88,7 +88,7 @@ export function Aside({
       />
       <aside>
         <header>
-          <h3 id={headingId}>{heading}</h3>
+          <div className="aside-title" id={headingId}>{heading}</div>
           <button className="close reset" onClick={close} aria-label="Close">
             &times;
           </button>

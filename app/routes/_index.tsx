@@ -147,6 +147,7 @@ type HeroPosition = 'left' | 'right' | 'up';
 
 type HeroSlide = {
   image: string;
+  alt: string;
   /** Words that sit on this banner. Authored per slide in Shopify. */
   text: string | null;
   /** Where on the banner the words sit — authored per slide. */
@@ -262,6 +263,7 @@ function toHeroSlide(entry: any): HeroSlide | null {
   if (!Array.isArray(entry?.fields)) return null;
 
   let image: string | null = null;
+  let alt = '';
   let text: string | null = null;
   let position: HeroPosition = 'left';
 
@@ -270,7 +272,10 @@ function toHeroSlide(entry: any): HeroSlide | null {
       .replace(/[-_\s]+/g, '')
       .toLowerCase();
     const url = field?.reference?.image?.url;
-    if (url && !image) image = url;
+    if (url && !image) {
+      image = url;
+      alt = field.reference.image.altText?.trim() || '';
+    }
     if (key === 'imagetext' && field?.value) text = String(field.value).trim();
     // The authored dropdown. An unrecognised value falls back to `left` rather
     // than leaking the raw string into a data attribute.
@@ -284,7 +289,7 @@ function toHeroSlide(entry: any): HeroSlide | null {
     }
   }
 
-  return image ? {image, text, position} : null;
+  return image ? {image, alt: alt || 'Gold jewelry at Gold Custom LA', text, position} : null;
 }
 
 // `web_hero_section` holds image1..imageN pointing at hero_section entries.
@@ -762,7 +767,7 @@ function Hero({content}: {content: HeroContent | null}) {
                     ref={desktopCarousel.imageRef}
                     className="hero-slide-image"
                     src={cdnWidth(slide.image, 2000)}
-                    alt=""
+                    alt={slide.alt}
                     width={2000}
                     height={1125}
                     loading="eager"
@@ -856,7 +861,7 @@ function MobileHeroSlider({slides}: {slides: HeroSlide[]}) {
               src={cdnWidth(slide.image, 800)}
               srcSet={`${cdnWidth(slide.image, 480)} 480w, ${cdnWidth(slide.image, 800)} 800w, ${cdnWidth(slide.image, 1200)} 1200w`}
               sizes="100vw"
-              alt=""
+              alt={slide.alt}
               width={1400}
               height={2000}
               decoding="async"

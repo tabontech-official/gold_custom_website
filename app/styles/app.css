@@ -522,7 +522,7 @@ html:has(.overlay.expanded) {
     padding: 0 1rem 0 1.25rem;
   }
 
-  .overlay--mobile aside header h3 {
+  .overlay--mobile aside header .aside-title {
     font-size: 0.92rem;
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -618,7 +618,11 @@ html:has(.overlay.expanded) {
   padding: 0 20px;
 }
 
-.overlay aside header h3 {
+.overlay aside header .aside-title {
+  font-family: var(--font-classic);
+  font-size: 1.17em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   margin: 0;
 }
 
@@ -1946,7 +1950,8 @@ button.announcement-link {
   overflow: hidden;
 }
 
-.mega-menu-featured h3 {
+.mega-menu-featured .mega-menu-featured-title {
+  letter-spacing: -0.01em;
   color: #000;
   font-family: var(--font-display);
   font-size: clamp(2.25rem, 3vw, 3.2rem);
@@ -2106,7 +2111,7 @@ button.announcement-link {
     margin-top: 0;
   }
 
-  .mega-menu-featured h3 {
+  .mega-menu-featured .mega-menu-featured-title {
     font-size: clamp(1.9rem, 3vw, 2.5rem);
   }
 
@@ -2138,7 +2143,7 @@ button.announcement-link {
     padding: 1.25rem;
   }
 
-  .mega-menu-featured h3 {
+  .mega-menu-featured .mega-menu-featured-title {
     font-size: clamp(1.6rem, 3vw, 2rem);
   }
 
@@ -2987,8 +2992,8 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
   border-bottom: 0;
 }
 
-.overlay--cart aside header h3,
-.overlay--search aside header h3 {
+.overlay--cart aside header .aside-title,
+.overlay--search aside header .aside-title {
   font-size: 1.125rem;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -3879,7 +3884,7 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
   padding: 0 1.15rem;
 }
 
-.overlay--search aside header h3 {
+.overlay--search aside header .aside-title {
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.22em;
@@ -17501,6 +17506,7 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
 
 /* Keep non-sale cards level with sale cards without showing a fake saving. */
 .product-card-savings.is-placeholder {
+  min-height: calc(1lh + 0.8rem);
   visibility: hidden;
 }
 

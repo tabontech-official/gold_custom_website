@@ -786,7 +786,7 @@ function MegaMenuItem({
           </div>
 
           <div className="mega-menu-featured">
-            <h3>Best Sellers</h3>
+            <div className="mega-menu-featured-title">Best Sellers</div>
             <div
               className="mega-menu-product-grid"
               style={
@@ -1070,7 +1070,7 @@ function CartBadge({count}: {count: number | null}) {
   return (
     <a
       className="header-cta-icon"
-      aria-label="Cart"
+      aria-label={count === null ? 'Cart' : `Cart, ${count} ${count === 1 ? 'item' : 'items'}`}
       href="/cart"
       onClick={(e) => {
         e.preventDefault();
@@ -1084,7 +1084,9 @@ function CartBadge({count}: {count: number | null}) {
       }}
     >
       <BagIcon />
-      <span className="header-cart-count">{count === null ? '' : count}</span>
+      {count !== null && count > 0 && (
+        <span className="header-cart-count" aria-hidden="true">{count}</span>
+      )}
     </a>
   );
 }

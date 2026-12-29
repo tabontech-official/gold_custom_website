@@ -302,9 +302,7 @@ export function ProductItem({
           <div
             className="product-card-savings is-placeholder"
             aria-hidden="true"
-          >
-            Price saving
-          </div>
+          />
         )}
       </div>
       {showQuickAdd && <WishlistQuickAdd product={product} />}
