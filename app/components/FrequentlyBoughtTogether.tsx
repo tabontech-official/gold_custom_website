@@ -1,11 +1,13 @@
 import {Suspense} from 'react';
-import {Await, Link, useFetchers} from 'react-router';
+import {Await, Link, useFetchers, useRouteLoaderData} from 'react-router';
 import {Image, Money, useAnalytics} from '@shopify/hydrogen';
 import type {MoneyV2} from '@shopify/hydrogen/storefront-api-types';
 import {AddToCartButton} from './AddToCartButton';
 import {useAside} from './Aside';
 import {cdnLoader} from '~/lib/cdnImage';
 import {linesNotInCart} from '~/lib/cartLines';
+import {bundlePricing} from '~/lib/bundlePricing';
+import type {RootLoader} from '~/root';
 
 type OptimisticVariant = {
   id: string;
@@ -30,6 +32,8 @@ export type BundleItem = {
   imageUrl?: string | null;
   imageAlt?: string | null;
   price?: MoneyV2 | null;
+  compareAtPrice?: MoneyV2 | null;
+  collections?: {nodes: Array<{id: string}>} | null;
   variantId?: string | null;
   selectedVariant?: OptimisticVariant | null;
   /** Line item properties for this line (ring size, photo). */
@@ -75,6 +79,7 @@ export function FrequentlyBoughtTogether({
 function Bundle({items}: {items: BundleItem[]}) {
   const {open} = useAside();
   const {cart} = useAnalytics();
+  const root = useRouteLoaderData<RootLoader>('root');
   const cartActionPending = useFetchers().some(
     (fetcher) =>
       fetcher.state !== 'idle' &&
@@ -95,11 +100,8 @@ function Bundle({items}: {items: BundleItem[]}) {
   // one", and one of the two is what the buy panel above already sells.
   if (lines.length < 2) return null;
 
-  const currencyCode = items.find((i) => i.price)?.price?.currencyCode ?? 'USD';
-  const total = items.reduce(
-    (sum, item) => sum + Number(item.price?.amount ?? 0),
-    0,
-  );
+  const pricing = bundlePricing(items, root?.promotionalCampaigns);
+  if (!pricing) return null;
 
   return (
     <section className="fbt pdp-card">
@@ -115,14 +117,22 @@ function Bundle({items}: {items: BundleItem[]}) {
               )}
               <div className="fbt-thumb-item">
                 <Thumb item={item} />
-                {item.price && (
+                <div className="fbt-thumb-prices">
+                  {pricing.items[index].compareAtPrice && (
+                    <Money
+                      as="s"
+                      className="fbt-was"
+                      data={pricing.items[index].compareAtPrice!}
+                      withoutTrailingZeros
+                    />
+                  )}
                   <Money
                     as="span"
                     className="fbt-thumb-price"
-                    data={item.price}
+                    data={pricing.items[index].price}
                     withoutTrailingZeros
                   />
-                )}
+                </div>
               </div>
             </div>
           ))}
@@ -131,8 +141,11 @@ function Bundle({items}: {items: BundleItem[]}) {
         <div className="fbt-buy">
           <p className="fbt-total">
             <span>Total price</span>
+            {pricing.originalTotal && (
+              <Money as="s" className="fbt-was" data={pricing.originalTotal} />
+            )}
             <strong>
-              <Money as="span" data={{amount: total.toFixed(2), currencyCode}} />
+              <Money as="span" data={pricing.total} />
             </strong>
           </p>
           <AddToCartButton
@@ -144,10 +157,10 @@ function Bundle({items}: {items: BundleItem[]}) {
             {cartActionPending
               ? 'Updating bag…'
               : linesToAdd.length === 0
-              ? 'Already in bag'
-              : linesToAdd.length < lines.length
-                ? 'Add remaining item to bag'
-                : 'Add both to bag'}
+                ? 'Already in bag'
+                : linesToAdd.length < lines.length
+                  ? 'Add remaining item to bag'
+                  : 'Add both to bag'}
           </AddToCartButton>
         </div>
       </div>

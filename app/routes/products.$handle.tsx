@@ -618,6 +618,8 @@ async function loadBundlePartner(
       imageUrl: node.featuredImage?.url,
       imageAlt: node.featuredImage?.altText,
       price: selectedVariant?.price,
+      compareAtPrice: selectedVariant?.compareAtPrice,
+      collections: node.collections,
       variantId: selectedVariant?.id,
       selectedVariant: selectedVariant
         ? {
@@ -1018,6 +1020,8 @@ export default function Product() {
                 imageUrl: selectedVariant?.image?.url,
                 imageAlt: selectedVariant?.image?.altText,
                 price: selectedVariant?.price,
+                compareAtPrice: selectedVariant?.compareAtPrice,
+                collections: product.collections,
                 variantId: selectedVariant?.availableForSale
                   ? selectedVariant.id
                   : null,
@@ -2328,6 +2332,9 @@ const BUNDLE_PARTNER_QUERY = `#graphql
           id
           title
           handle
+          collections(first: 20) {
+            nodes { id }
+          }
           # Excludes the viewed product's own group — see loadBundlePartner.
           groupName: metafield(namespace: "custom", key: "group_name") {
             value
@@ -2347,6 +2354,10 @@ const BUNDLE_PARTNER_QUERY = `#graphql
             availableForSale
             title
             price {
+              amount
+              currencyCode
+            }
+            compareAtPrice {
               amount
               currencyCode
             }

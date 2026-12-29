@@ -10577,6 +10577,22 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
   color: var(--color-ink);
 }
 
+.fbt-thumb-prices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.15rem 0.4rem;
+}
+
+.fbt-was {
+  color: var(--color-ink-soft);
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .fbt-buy {
   display: flex;
   flex-direction: column;
@@ -10659,6 +10675,18 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
 
   .fbt-thumb {
     width: clamp(58px, 17vw, 84px);
+  }
+
+  .fbt-thumb-prices {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.2rem;
+    line-height: 1.2;
+  }
+
+  .fbt-thumb-prices > * {
+    white-space: nowrap;
   }
 
   .fbt-plus {
