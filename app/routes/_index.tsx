@@ -60,7 +60,9 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
       url: origin,
       jsonLd: data?.faqs?.length ? [buildFaqJsonLd(data.faqs)] : undefined,
     }),
-    ...(VIDEO_HERO || BLACK_FRIDAY_HOMEPAGE ? [] : heroPreloadTags(data?.hero ?? null)),
+    ...(VIDEO_HERO
+      ? [{tagName: 'link', rel: 'preload', as: 'image', href: '/new-year-fireworks-poster-v2.webp', fetchpriority: 'high'}]
+      : BLACK_FRIDAY_HOMEPAGE ? [] : heroPreloadTags(data?.hero ?? null)),
   ];
 };
 
@@ -198,7 +200,7 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
     context.storefront.query(SHOP_BY_CATEGORIES_QUERY, {
       cache: CacheContent(),
     }),
-    BLACK_FRIDAY_HOMEPAGE
+    VIDEO_HERO || BLACK_FRIDAY_HOMEPAGE
       ? Promise.resolve(null)
       : context.storefront
           .query(HERO_CONTENT_QUERY, {cache: CacheContent()})
@@ -416,6 +418,7 @@ function SaleVideoHero() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [animatedFallback, setAnimatedFallback] = useState(false);
+  const [heroVisible, setHeroVisible] = useState(true);
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -427,19 +430,24 @@ function SaleVideoHero() {
     video.setAttribute('playsinline', '');
     video.controls = false;
     video.disablePictureInPicture = true;
-    video.playbackRate = 1.5;
+    // The 1.5x timing and color adjustments are baked into these smaller files.
+    video.playbackRate = 1;
     let visible = true;
     let disposed = false;
+    let playPending = false;
     const sync = () => {
       if (disposed) return;
       if (visible && !document.hidden) {
         video.muted = true;
-        if (video.paused) void video.play().catch((error: DOMException) => {
-          if (!disposed && error.name !== 'AbortError') setAnimatedFallback(true);
-        });
+        if (video.paused && !playPending) {
+          playPending = true;
+          void video.play().catch((error: DOMException) => {
+            if (!disposed && error.name !== 'AbortError') setAnimatedFallback(true);
+          }).finally(() => { playPending = false; });
+        }
       } else video.pause();
     };
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; setHeroVisible(visible); sync(); });
     observer.observe(video.parentElement ?? video);
     video.addEventListener('loadedmetadata', sync);
     video.addEventListener('canplay', sync);
@@ -449,7 +457,7 @@ function SaleVideoHero() {
     document.addEventListener('pointerdown', sync, {passive: true});
     const fallbackTimer = window.setTimeout(() => {
       if (!disposed && video.paused && visible && !document.hidden) setAnimatedFallback(true);
-    }, 5000);
+    }, 1800);
     sync();
     return () => {
       clearTimeout(fallbackTimer);
@@ -466,11 +474,13 @@ function SaleVideoHero() {
   }, []);
   return (
     <section className="sale-video-hero" aria-labelledby="sale-video-title" data-video-playing={videoPlaying ? 'true' : 'false'}>
+      <img className="sale-video-media sale-video-poster" src="/new-year-fireworks-poster-v2.webp" alt="" width={768} height={432} {...{fetchpriority: 'high'}} aria-hidden="true" />
       <video ref={videoRef} className="sale-video-media" autoPlay muted loop playsInline preload="auto" controls={false} disablePictureInPicture disableRemotePlayback tabIndex={-1} aria-hidden="true" onPlaying={() => { setVideoPlaying(true); setAnimatedFallback(false); }} onError={() => setAnimatedFallback(true)}>
-        <source src="https://cdn.shopify.com/videos/c/o/v/5df03aa2f26c4abbae92a60e0319df8b.mp4" type="video/mp4" />
+        <source media="(max-width: 48em)" src="/new-year-fireworks-mobile-v2.mp4" type="video/mp4" />
+        <source src="/new-year-fireworks-desktop-v2.mp4" type="video/mp4" />
       </video>
-      {animatedFallback && !videoPlaying && (
-        <img className="sale-video-media sale-video-fallback" src="/new-year-fireworks-fallback.webp" alt="" width={768} height={432} aria-hidden="true" />
+      {animatedFallback && !videoPlaying && heroVisible && (
+        <img className="sale-video-media sale-video-fallback" src="/new-year-fireworks-light-v2.webp" alt="" width={384} height={216} aria-hidden="true" />
       )}
       <div className="sale-video-copy">
         <h1 id="sale-video-title"><span>New Year</span><br /><span className="sale-video-year">Sale 2027</span></h1>

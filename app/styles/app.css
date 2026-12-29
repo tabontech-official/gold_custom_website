@@ -18716,7 +18716,7 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
 }
 
 .sale-video-hero { position: relative; isolation: isolate; display: grid; place-items: center; width: 100%; overflow: hidden; background: #000; color: #fff; text-align: center; }
-.sale-video-media { position: absolute; inset: 0; width: min(100%, 768px); height: 100%; margin-inline: auto; object-fit: contain; filter: brightness(1.5) contrast(1.2) saturate(1.15); z-index: -2; }
+.sale-video-media { position: absolute; inset: 0; width: min(100%, 768px); height: 100%; margin-inline: auto; object-fit: contain; z-index: -2; }
 .sale-video-hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg,rgba(0,0,0,.25),rgba(0,0,0,.08) 65%,rgba(0,0,0,.15)); z-index: -1; }
 .sale-video-copy { width: 100%; max-width: 56rem; padding: 2.5rem 1.5rem 3.5rem; }
 .sale-video-brand { margin: 0 0 1.5rem; font-size: clamp(1rem,1.6vw,1.4rem); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
@@ -18764,3 +18764,9 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
   display: none !important;
   -webkit-appearance: none;
 }
+
+/* Colors are encoded in the media, avoiding a per-frame CSS filter on phones. */
+.sale-video-poster { z-index: -3; }
+.sale-video-fallback { z-index: -2; }
+.sale-video-copy { position: relative; z-index: 1; }
+.sale-video-hero[data-video-playing='true'] .sale-video-poster { visibility: hidden; }

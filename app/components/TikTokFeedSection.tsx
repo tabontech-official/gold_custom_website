@@ -119,7 +119,7 @@ export function TikTokFeedSection() {
         observer.disconnect();
         cancelWait = whenShopifyGlobalReady(mountWidget);
       },
-      {rootMargin: '100% 0px'},
+      {rootMargin: '200px 0px'},
     );
 
     observer.observe(el);
