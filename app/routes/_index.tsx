@@ -469,7 +469,7 @@ function SaleVideoHero() {
         <img className="sale-video-media sale-video-fallback" src="/new-year-fireworks-light-v2.webp" alt="" width={384} height={216} aria-hidden="true" />
       )}
       <div className="sale-video-copy">
-        <h1 id="sale-video-title"><span>New Year</span><br /><span className="sale-video-year">Sale 2027</span></h1>
+        <h1 id="sale-video-title"><span>New Year</span>{' '}<br /><span className="sale-video-year">Sale 2027</span><span className="sr-only">: Real 10K &amp; 14K Gold Jewelry</span></h1>
         <p className="sale-video-live">The New Year sale is live</p>
         <p className="sale-video-offer">Enjoy up to <strong>50% off sitewide</strong>.<br />Discover New Year savings across our entire collection.</p>
         <div className="sale-video-actions">
