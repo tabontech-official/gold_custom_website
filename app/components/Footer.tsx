@@ -71,10 +71,7 @@ export function Footer({footer: footerPromise, header}: FooterProps) {
 
               <div className="footer-mid">
                 <div className="footer-col">
-                  {/* h2, not h4: the page's own content ends at h2/h3, and
-                      jumping to h4 here skipped a level (axe heading-order).
-                      Styled by `.footer-col h2`, so the look is unchanged. */}
-                  <h2>Shop</h2>
+                  <div className="footer-col-title">Shop</div>
                   <ul>
                     <li>
                       <Link to="/collections/diamond">
@@ -100,7 +97,7 @@ export function Footer({footer: footerPromise, header}: FooterProps) {
                 </div>
 
                 <div className="footer-col">
-                  <h2>Services</h2>
+                  <div className="footer-col-title">Services</div>
                   <ul>
                     <li>
                       <Link to="/repairs">Repair Jewelry</Link>
@@ -115,7 +112,7 @@ export function Footer({footer: footerPromise, header}: FooterProps) {
                 </div>
 
                 <div className="footer-col">
-                  <h2>Customers</h2>
+                  <div className="footer-col-title">Customers</div>
                   <ul>
                     <li>
                       <Link to="/blogs">Blog</Link>
@@ -148,7 +145,7 @@ export function Footer({footer: footerPromise, header}: FooterProps) {
                 </div>
 
                 <div className="footer-col footer-contact-col">
-                    <h2>Stay Connected</h2>
+                    <div className="footer-col-title">Stay Connected</div>
                     <div className="footer-contact-grid">
                       <div>
                         <ul>

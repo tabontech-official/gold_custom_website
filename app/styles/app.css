@@ -2518,7 +2518,7 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
    global h2's `margin: 0` and `line-height: 1.2`, so the h4 values they used
    to compute — the global h4's 0.5rem top margin, the inherited line-height —
    are restated here to keep the footer pixel-identical. */
-.footer-col h2 {
+.footer-col .footer-col-title {
   color: var(--color-ink);
   font-family: var(--font-display);
   font-size: clamp(1rem, 1.25vw, 1.35rem);
@@ -2597,7 +2597,7 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
   color: var(--color-ink);
   font-family: var(--font-display);
   font-size: clamp(1.35rem, 1.8vw, 1.75rem);
-  /* 600, matching every other heading on the page — see .footer-col h2. */
+  /* Match the footer column titles. */
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.1;
