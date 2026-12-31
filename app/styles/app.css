@@ -2293,6 +2293,7 @@ button.announcement-link {
 }
 
 .header-search-results li a {
+  text-decoration: none;
   align-items: center;
   display: flex;
   gap: 0.75rem;
@@ -2300,6 +2301,7 @@ button.announcement-link {
 }
 
 .header-search-results li a:hover {
+  text-decoration: none;
   background: var(--color-bg-soft);
 }
 
@@ -4122,6 +4124,30 @@ html:has(.product-buy-column, .cart-page-head, .overlay--cart.expanded)
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   margin-top: 0.3rem;
+}
+
+.header-search-result-info .predictive-price,
+.predictive-search-result-item a .predictive-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.45rem;
+}
+
+.header-search-result-info .predictive-price s,
+.predictive-search-result-item a .predictive-price s {
+  color: #737373;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.header-search-result-info .predictive-price > span,
+.predictive-search-result-item a .predictive-price > span {
+  display: inline;
+  color: #171717;
+  font-size: inherit;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 /* --- The one action, pinned so it never hides behind a long result list --- */

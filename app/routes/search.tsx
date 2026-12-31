@@ -613,6 +613,11 @@ const PREDICTIVE_SEARCH_PRODUCT_FRAGMENT = `#graphql
   fragment PredictiveProduct on Product {
     __typename
     id
+    collections(first: 20) {
+      nodes {
+        id
+      }
+    }
     title
     handle
     # Products sharing a group name show once — see groupProducts.
@@ -638,6 +643,10 @@ const PREDICTIVE_SEARCH_PRODUCT_FRAGMENT = `#graphql
         altText
         width
         height
+      }
+      compareAtPrice {
+        amount
+        currencyCode
       }
       price {
         amount

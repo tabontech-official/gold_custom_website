@@ -40,6 +40,7 @@ import {
 import {SEARCH_ENDPOINT} from '~/components/SearchFormPredictive';
 import {cdnLoader, cdnWidth} from '~/lib/cdnImage';
 import {productCanonicalPath} from '~/lib/categories';
+import {PredictivePrice} from '~/components/PredictivePrice';
 
 interface HeaderProps {
   header: HeaderQuery;
@@ -398,7 +399,6 @@ function HeaderSearchBar() {
               <ul>
                 {items.products.map((product) => {
                   const image = product.selectedOrFirstAvailableVariant?.image;
-                  const price = product.selectedOrFirstAvailableVariant?.price;
                   return (
                     <li key={product.id}>
                       <Link
@@ -422,11 +422,7 @@ function HeaderSearchBar() {
                           <span className="header-search-result-title">
                             {product.title}
                           </span>
-                          {price && (
-                            <small>
-                              <Money as="span" data={price} />
-                            </small>
-                          )}
+                          <PredictivePrice product={product} />
                         </span>
                       </Link>
                     </li>

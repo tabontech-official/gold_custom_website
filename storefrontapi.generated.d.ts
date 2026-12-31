@@ -4865,6 +4865,7 @@ export type PredictiveProductFragment = {__typename: 'Product'} & Pick<
   StorefrontAPI.Product,
   'id' | 'title' | 'handle' | 'productType' | 'trackingParameters'
 > & {
+    collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'id'>>};
     groupName?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
     category?: StorefrontAPI.Maybe<
       Pick<StorefrontAPI.TaxonomyCategory, 'name'>
@@ -4873,6 +4874,9 @@ export type PredictiveProductFragment = {__typename: 'Product'} & Pick<
       Pick<StorefrontAPI.ProductVariant, 'id'> & {
         image?: StorefrontAPI.Maybe<
           Pick<StorefrontAPI.Image, 'url' | 'altText' | 'width' | 'height'>
+        >;
+        compareAtPrice?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
         >;
         price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
       }
@@ -4904,6 +4908,7 @@ export type QuickSearchQuery = {
         StorefrontAPI.Product,
         'id' | 'title' | 'handle' | 'productType' | 'trackingParameters'
       > & {
+          collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'id'>>};
           groupName?: StorefrontAPI.Maybe<
             Pick<StorefrontAPI.Metafield, 'value'>
           >;
@@ -4917,6 +4922,9 @@ export type QuickSearchQuery = {
                   StorefrontAPI.Image,
                   'url' | 'altText' | 'width' | 'height'
                 >
+              >;
+              compareAtPrice?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
               >;
               price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
             }
@@ -4930,6 +4938,7 @@ export type QuickSearchQuery = {
         StorefrontAPI.Product,
         'id' | 'title' | 'handle' | 'productType' | 'trackingParameters'
       > & {
+          collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'id'>>};
           groupName?: StorefrontAPI.Maybe<
             Pick<StorefrontAPI.Metafield, 'value'>
           >;
@@ -4943,6 +4952,9 @@ export type QuickSearchQuery = {
                   StorefrontAPI.Image,
                   'url' | 'altText' | 'width' | 'height'
                 >
+              >;
+              compareAtPrice?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
               >;
               price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
             }
@@ -4956,6 +4968,7 @@ export type QuickSearchQuery = {
         StorefrontAPI.Product,
         'id' | 'title' | 'handle' | 'productType' | 'trackingParameters'
       > & {
+          collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'id'>>};
           groupName?: StorefrontAPI.Maybe<
             Pick<StorefrontAPI.Metafield, 'value'>
           >;
@@ -4970,6 +4983,9 @@ export type QuickSearchQuery = {
                   'url' | 'altText' | 'width' | 'height'
                 >
               >;
+              compareAtPrice?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
+              >;
               price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
             }
           >;
@@ -4982,6 +4998,7 @@ export type QuickSearchQuery = {
         StorefrontAPI.Product,
         'id' | 'title' | 'handle' | 'productType' | 'trackingParameters'
       > & {
+          collections: {nodes: Array<Pick<StorefrontAPI.Collection, 'id'>>};
           groupName?: StorefrontAPI.Maybe<
             Pick<StorefrontAPI.Metafield, 'value'>
           >;
@@ -4995,6 +5012,9 @@ export type QuickSearchQuery = {
                   StorefrontAPI.Image,
                   'url' | 'altText' | 'width' | 'height'
                 >
+              >;
+              compareAtPrice?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
               >;
               price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
             }
@@ -5253,7 +5273,7 @@ interface GeneratedQueryTypes {
     return: SearchIndexQuery;
     variables: SearchIndexQueryVariables;
   };
-  '#graphql\n  query QuickSearch(\n    $country: CountryCode\n    $language: LanguageCode\n    $term: String!\n    $partialTerm: String!\n    $skuTerm: String!\n    $titleQuery: String!\n    $hasDecimal: Boolean!\n    $productCount: Int!\n  ) @inContext(country: $country, language: $language) {\n    products: search(\n      query: $term,\n      types: [PRODUCT],\n      first: $productCount,\n      unavailableProducts: LAST,\n    ) {\n      totalCount\n      nodes {\n        ...on Product {\n          ...PredictiveProduct\n        }\n      }\n    }\n    # Same search with the in-progress word wildcarded. Shopify matches whole\n    # tokens, so a shopper on their way to "oval" gets exactly zero results for\n    # "ova" — this alias is what keeps the list alive mid-word.\n    partial: search(\n      query: $partialTerm,\n      types: [PRODUCT],\n      first: $productCount,\n      unavailableProducts: LAST,\n    ) {\n      nodes {\n        ...on Product {\n          ...PredictiveProduct\n        }\n      }\n    }\n    # SKU is not a field Shopify\'s plain-text search matches — variants.sku:\n    # is (see skuQuery). A shopper who pastes a code deserves the same exact\n    # hit here as on the results page, not the OR-every-word noise everything\n    # above returns for it.\n    bySku: search(\n      query: $skuTerm,\n      types: [PRODUCT],\n      first: 10,\n      unavailableProducts: LAST,\n    ) {\n      nodes {\n        ...on Product {\n          ...PredictiveProduct\n        }\n      }\n    }\n    # Only for a decimal ("2.4"): search ranks the 2.4x titles among 1,000 loose\n    # hits, past the 250 fetched. This returns every one.\n    byTitle: products(first: $productCount, query: $titleQuery)\n      @include(if: $hasDecimal) {\n      nodes {\n        ...PredictiveProduct\n      }\n    }\n    predictiveSearch(\n      limit: 10,\n      limitScope: EACH,\n      query: $term,\n      types: [QUERY],\n    ) {\n      queries {\n        ...PredictiveQuery\n      }\n    }\n  }\n  #graphql\n  fragment PredictiveProduct on Product {\n    __typename\n    id\n    title\n    handle\n    # Products sharing a group name show once — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # Resolve each suggestion\'s canonical\n    # /collections/<category>/products/<handle> link, so picking one out of the\n    # dropdown doesn\'t cost a redirect.\n    productType\n    category {\n      name\n    }\n    trackingParameters\n    selectedOrFirstAvailableVariant(\n      selectedOptions: []\n      ignoreUnknownOptions: true\n      caseInsensitiveMatch: true\n    ) {\n      id\n      image {\n        url\n        altText\n        width\n        height\n      }\n      price {\n        amount\n        currencyCode\n      }\n    }\n  }\n\n  #graphql\n  fragment PredictiveQuery on SearchQuerySuggestion {\n    __typename\n    text\n    styledText\n    trackingParameters\n  }\n\n': {
+  '#graphql\n  query QuickSearch(\n    $country: CountryCode\n    $language: LanguageCode\n    $term: String!\n    $partialTerm: String!\n    $skuTerm: String!\n    $titleQuery: String!\n    $hasDecimal: Boolean!\n    $productCount: Int!\n  ) @inContext(country: $country, language: $language) {\n    products: search(\n      query: $term,\n      types: [PRODUCT],\n      first: $productCount,\n      unavailableProducts: LAST,\n    ) {\n      totalCount\n      nodes {\n        ...on Product {\n          ...PredictiveProduct\n        }\n      }\n    }\n    # Same search with the in-progress word wildcarded. Shopify matches whole\n    # tokens, so a shopper on their way to "oval" gets exactly zero results for\n    # "ova" — this alias is what keeps the list alive mid-word.\n    partial: search(\n      query: $partialTerm,\n      types: [PRODUCT],\n      first: $productCount,\n      unavailableProducts: LAST,\n    ) {\n      nodes {\n        ...on Product {\n          ...PredictiveProduct\n        }\n      }\n    }\n    # SKU is not a field Shopify\'s plain-text search matches — variants.sku:\n    # is (see skuQuery). A shopper who pastes a code deserves the same exact\n    # hit here as on the results page, not the OR-every-word noise everything\n    # above returns for it.\n    bySku: search(\n      query: $skuTerm,\n      types: [PRODUCT],\n      first: 10,\n      unavailableProducts: LAST,\n    ) {\n      nodes {\n        ...on Product {\n          ...PredictiveProduct\n        }\n      }\n    }\n    # Only for a decimal ("2.4"): search ranks the 2.4x titles among 1,000 loose\n    # hits, past the 250 fetched. This returns every one.\n    byTitle: products(first: $productCount, query: $titleQuery)\n      @include(if: $hasDecimal) {\n      nodes {\n        ...PredictiveProduct\n      }\n    }\n    predictiveSearch(\n      limit: 10,\n      limitScope: EACH,\n      query: $term,\n      types: [QUERY],\n    ) {\n      queries {\n        ...PredictiveQuery\n      }\n    }\n  }\n  #graphql\n  fragment PredictiveProduct on Product {\n    __typename\n    id\n    collections(first: 20) {\n      nodes {\n        id\n      }\n    }\n    title\n    handle\n    # Products sharing a group name show once — see groupProducts.\n    groupName: metafield(namespace: "custom", key: "group_name") {\n      value\n    }\n    # Resolve each suggestion\'s canonical\n    # /collections/<category>/products/<handle> link, so picking one out of the\n    # dropdown doesn\'t cost a redirect.\n    productType\n    category {\n      name\n    }\n    trackingParameters\n    selectedOrFirstAvailableVariant(\n      selectedOptions: []\n      ignoreUnknownOptions: true\n      caseInsensitiveMatch: true\n    ) {\n      id\n      image {\n        url\n        altText\n        width\n        height\n      }\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n      price {\n        amount\n        currencyCode\n      }\n    }\n  }\n\n  #graphql\n  fragment PredictiveQuery on SearchQuerySuggestion {\n    __typename\n    text\n    styledText\n    trackingParameters\n  }\n\n': {
     return: QuickSearchQuery;
     variables: QuickSearchQueryVariables;
   };

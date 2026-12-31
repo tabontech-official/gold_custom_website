@@ -1,5 +1,6 @@
 import {Link, useFetcher, type Fetcher} from 'react-router';
-import {Image, Money} from '@shopify/hydrogen';
+import {Image} from '@shopify/hydrogen';
+import {PredictivePrice} from '~/components/PredictivePrice';
 import {cdnLoader} from '~/lib/cdnImage';
 import React, {useRef, useEffect} from 'react';
 import {
@@ -96,7 +97,6 @@ function SearchResultsPredictiveProducts({
             term: term.current,
           });
 
-          const price = product?.selectedOrFirstAvailableVariant?.price;
           const image = product?.selectedOrFirstAvailableVariant?.image;
           return (
             <li className="predictive-search-result-item" key={product.id}>
@@ -112,7 +112,7 @@ function SearchResultsPredictiveProducts({
                 )}
                 <div>
                   <p>{product.title}</p>
-                  <small>{price && <Money as="span" data={price} />}</small>
+                  <PredictivePrice product={product} />
                 </div>
               </Link>
             </li>
