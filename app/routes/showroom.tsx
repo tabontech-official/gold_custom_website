@@ -3,7 +3,7 @@ import {Link} from 'react-router';
 import type {Route} from './+types/showroom';
 import {AppointmentModal} from '~/components/AppointmentModal';
 import {boxToggle} from '~/components/FaqAccordion';
-import {PHONE, SITE, absoluteUrl, pageSeo, rootDataFrom, siteOrigin} from '~/lib/seo';
+import {PHONE, absoluteUrl, pageSeo, rootDataFrom, siteOrigin} from '~/lib/seo';
 
 /* Condensed display face for the hero headline only. */
 export const links: Route.LinksFunction = () => [
@@ -16,9 +16,9 @@ export const links: Route.LinksFunction = () => [
 
 export const meta: Route.MetaFunction = ({matches}) =>
   pageSeo({
-    title: 'Gold Jewelry Store in the LA Jewelry District | Gold Custom',
+    title: 'Gold Jewelry Store in the LA Jewelry District | Gold Custom Showroom',
     preserveBrandSuffix: true,
-    description: `Visit the ${SITE.name} showroom at 550 S Hill St #660 in the Los Angeles Jewelry District. Try on chains, rings and custom pieces, or book a private appointment.`,
+    description: "Visit our gold jewelry store at 550 S Hill St #660 in Downtown LA's Jewelry District. Walk in Mon–Sat 12–5 to try on real 10K and 14K gold. (323) 688-8837.",
     url: absoluteUrl(siteOrigin(rootDataFrom(matches)), '/showroom'),
   });
 
